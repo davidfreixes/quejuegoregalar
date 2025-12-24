@@ -1,0 +1,41 @@
+// Configuración de variables de entorno para QueJuegoRegalar
+export const ENV_CONFIG = {
+  // NVIDIA API (ÚNICA API de IA)
+  NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
+  AI_MODEL: process.env.AI_MODEL || 'meta/llama-3.1-8b-instruct',
+
+  // Supabase
+  SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+  SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+
+  // Amazon Associates / Product Advertising API
+  AMAZON_ACCESS_KEY: process.env.AMAZON_ACCESS_KEY,
+  AMAZON_SECRET_KEY: process.env.AMAZON_SECRET_KEY,
+  AMAZON_ASSOCIATE_TAG: process.env.AMAZON_ASSOCIATE_TAG,
+  AMAZON_PARTNER_TAG: process.env.AMAZON_PARTNER_TAG,
+  AMAZON_MARKETPLACE: process.env.AMAZON_MARKETPLACE || 'es',
+
+  // App URL
+  NEXT_PUBLIC_APP_URL:
+    process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+
+  // Entorno
+  NODE_ENV: process.env.NODE_ENV || 'development',
+} as const;
+
+// Validar variables de entorno requeridas
+export function validateEnvConfig() {
+  const required = ['NVIDIA_API_KEY'];
+
+  const missing = required.filter((key) => !process.env[key]);
+
+  if (missing.length > 0) {
+    console.warn(
+      `Missing required environment variables: ${missing.join(', ')}`
+    );
+  }
+
+  return missing.length === 0;
+}
+

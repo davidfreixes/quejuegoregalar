@@ -1,78 +1,107 @@
-import Image from "next/image";
-import { Geist, Geist_Mono } from "next/font/google";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import React from "react";
+import ModernHeader from "@client/landing/components/modern-header";
+import ModernHeroSection from "@client/landing/components/modern-hero-section";
+import SearchInput from "@client/landing/components/search-input";
+import AudienceButtons from "@client/landing/components/audience-buttons";
+import HowItWorksSection from "@client/landing/components/how-it-works-section";
+import BenefitsSection from "@client/landing/components/benefits-section";
+import TestimonialsSection from "@client/landing/components/testimonials-section";
+import FinalCTASection from "@client/landing/components/final-cta-section";
+import Footer from "@client/landing/components/footer";
+import { StarIcon, UserGroupIcon, ClockIcon } from "@heroicons/react/24/solid";
 
 export default function Home() {
+  const handleSearch = (query: string) => {
+    // TODO: Implementar navegación al flujo de chat
+    console.log("Search:", query);
+  };
+
+  const handleAudienceSelect = (audience: string) => {
+    // TODO: Implementar navegación al flujo de chat con audiencia seleccionada
+    console.log("Audience selected:", audience);
+  };
+
+  const handleStart = () => {
+    // TODO: Implementar navegación al flujo de chat
+    console.log("Start clicked");
+  };
+
   return (
-    <div
-      className={`${geistSans.className} ${geistMono.className} flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black`}
-    >
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the index.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen">
+      {/* Header */}
+      <ModernHeader onStart={handleStart} />
+
+      {/* Hero Section - Título y Chat con imagen de fondo */}
+      <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12 pt-24">
+        {/* Background con blur - solo en hero */}
+        <div
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: "url('/img/hero.jpg')",
+          }}
+        >
+          <div className="absolute inset-0 bg-white/60 backdrop-blur-md" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs/pages/getting-started?utm_source=create-next-app&utm_medium=default-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        {/* Contenedor principal con glassmorphism - compacto y centrado */}
+        <div className="relative z-10 w-full max-w-4xl bg-white/30 backdrop-blur-sm rounded-2xl shadow-2xl p-8 md:p-10 border border-white/30">
+          {/* Título */}
+          <ModernHeroSection className="mb-8" />
+
+          {/* Chat - PROTAGONISTA */}
+          <div className="space-y-6 mb-8">
+            {/* Search Input - Más prominente */}
+            <div className="flex justify-center">
+              <SearchInput onSearch={handleSearch} onStart={handleStart} />
+            </div>
+
+            {/* Audience Buttons - Justo debajo del chat */}
+            <div>
+              <AudienceButtons onSelect={handleAudienceSelect} />
+            </div>
+          </div>
+
+          {/* Línea de separación */}
+          <div className="border-t border-slate-200/80 my-8"></div>
+
+          {/* Features Section - 3 características */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="flex flex-col items-center text-center">
+              <StarIcon className="h-12 w-12 text-yellow-500 mb-3" />
+              <p className="text-slate-700 font-medium">Bien valorados</p>
+            </div>
+            <div className="flex flex-col items-center text-center">
+              <UserGroupIcon className="h-12 w-12 text-blue-500 mb-3" />
+              <p className="text-slate-700 font-medium">
+                Funciona para casi todo el mundo
+              </p>
+            </div>
+            <div className="flex flex-col items-center text-center">
+              <ClockIcon className="h-12 w-12 text-blue-500 mb-3" />
+              <p className="text-slate-700 font-medium">
+                Fáciles de explicar y jugar
+              </p>
+            </div>
+          </div>
         </div>
-      </main>
+      </div>
+
+      {/* Secciones adicionales - Scroll hacia abajo */}
+      <div className="relative">
+        {/* Cómo funciona */}
+        <HowItWorksSection />
+
+        {/* Beneficios */}
+        <BenefitsSection />
+
+        {/* Testimonios */}
+        <TestimonialsSection />
+
+        {/* CTA Final */}
+        <FinalCTASection onStart={handleStart} />
+
+        {/* Footer */}
+        <Footer />
+      </div>
     </div>
   );
 }

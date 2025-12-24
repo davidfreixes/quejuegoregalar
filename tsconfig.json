@@ -14,8 +14,58 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@/*": ["./*"]
-    }
+      "@tailwind": [
+        "./tailwind.config.js"
+      ],
+      "@components/*": [
+        "./components/*"
+      ],
+      "@pages/*": [
+        "./pages/*"
+      ],
+      "@styles/*": [
+        "./styles/*"
+      ],
+      "@utils/*": [
+        "./utils/*"
+      ],
+      "@context/*": [
+        "./context/*"
+      ],
+      "@interfaces/*": [
+        "./interfaces/*"
+      ],
+      "@entities/*": [
+        "./entities/*"
+      ],
+      "@lib/*": [
+        "./lib/*"
+      ],
+      "@middlewares/*": [
+        "./middlewares/*"
+      ],
+      "@public/*": [
+        "./public/*"
+      ],
+      "@features/*": [
+        "./features/*"
+      ],
+      "@server/*": [
+        "./server/*"
+      ],
+      "@public-api/*": [
+        "./public-api/*"
+      ],
+      "@emails/*": [
+        "./emails/*"
+      ],
+      "@tailwind/*": [
+        "./tailwind/*"
+      ],
+      "@client/*": [
+        "./client/*"
+      ]
+    },
   },
   "include": [
     "next-env.d.ts",

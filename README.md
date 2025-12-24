@@ -1,40 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# QueJuegoRegalar.com
 
-## Getting Started
+Plataforma de recomendación de juegos de mesa usando IA para ayudar a encontrar el regalo perfecto.
 
-First, run the development server:
+## 🚀 Stack Tecnológico
+
+- **Frontend**: Next.js 16+ con TypeScript
+- **Styling**: Tailwind CSS 4
+- **IA**: NVIDIA API (NIM API) para recomendaciones estructuradas
+- **Base de Datos**: Supabase (PostgreSQL) para cachear datos de BGG
+- **Datos**: BoardGameGeek XML API (para ratings y datos de juegos)
+- **Afiliados**: Amazon Product Advertising API 5.0 (PA-API 5.0)
+
+## 📦 Instalación
+
+1. Instalar dependencias:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+yarn install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Instalar dependencias adicionales requeridas:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```bash
+yarn add @heroicons/react axios @tanstack/react-query yup @supabase/supabase-js @supabase/ssr
+```
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+3. Configurar variables de entorno:
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Editar `.env.local` con tus credenciales.
 
-## Learn More
+## 🏃 Desarrollo
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+yarn dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
+Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 📁 Estructura del Proyecto
 
-## Deploy on Vercel
+```
+├── client/
+│   └── landing/
+│       ├── components/     # Componentes de la landing page
+│       └── types/          # Tipos TypeScript
+├── lib/
+│   ├── env.config.ts       # Configuración de variables de entorno
+│   └── constants.ts        # Constantes y textos
+├── pages/
+│   └── index.tsx          # Landing page principal
+└── styles/
+    └── globals.css        # Estilos globales
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🎨 Componentes de Landing Page
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- **HeroSection**: Headline principal con "IA" destacado en naranja
+- **SearchInput**: Campo de búsqueda con botón "EMPEZAR"
+- **AudienceButtons**: Botones para seleccionar audiencia (familia, amigo, niño, pareja)
+- **FeaturesSection**: Sección de características (bien valorados, funciona para todos, fáciles de jugar)
+
+## 🔧 Próximos Pasos (Fase 2)
+
+1. Implementar flujo de chat con 5 preguntas
+2. Integrar NVIDIA API para generar recomendaciones
+3. Consultar Supabase/BGG API para obtener datos de juegos
+4. Integrar Amazon PA-API para links de afiliado
+5. Página de resultados con lista ordenada por rating BGG
+
+## 📝 Notas
+
+- El proyecto usa **SOLO NVIDIA API** (no requiere suscripción de Anthropic)
+- Los datos de BGG se cachean en Supabase para mejor performance
+- Todos los links de compra incluyen tracking de Amazon Associates
