@@ -1,4 +1,5 @@
 import React from "react";
+import { useRouter } from "next/router";
 import ModernHeader from "@client/landing/components/modern-header";
 import ModernHeroSection from "@client/landing/components/modern-hero-section";
 import SearchInput from "@client/landing/components/search-input";
@@ -11,19 +12,18 @@ import Footer from "@client/landing/components/footer";
 import { StarIcon, UserGroupIcon, ClockIcon } from "@heroicons/react/24/solid";
 
 export default function Home() {
-  const handleSearch = (query: string) => {
-    // TODO: Implementar navegación al flujo de chat
-    console.log("Search:", query);
+  const router = useRouter();
+
+  const handleSearch = () => {
+    router.push("/chat");
   };
 
-  const handleAudienceSelect = (audience: string) => {
-    // TODO: Implementar navegación al flujo de chat con audiencia seleccionada
-    console.log("Audience selected:", audience);
+  const handleAudienceSelect = () => {
+    router.push("/chat");
   };
 
   const handleStart = () => {
-    // TODO: Implementar navegación al flujo de chat
-    console.log("Start clicked");
+    router.push("/chat");
   };
 
   return (
