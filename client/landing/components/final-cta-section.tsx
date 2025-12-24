@@ -25,7 +25,7 @@ const FinalCTASection: React.FC<FinalCTASectionProps> = ({
           </p>
           <button
             onClick={onStart}
-            className="group inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 text-base font-semibold text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700"
+            className="group inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 text-base font-semibold text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer"
           >
             <span>Empezar ahora</span>
             <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />

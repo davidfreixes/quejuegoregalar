@@ -1,4 +1,4 @@
-// Configuración de variables de entorno para QueJuegoRegalar
+// Configuración de variables de entorno para RegalarJuego
 export const ENV_CONFIG = {
   // NVIDIA API (ÚNICA API de IA)
   NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,

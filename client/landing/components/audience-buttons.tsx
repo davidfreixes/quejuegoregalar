@@ -62,7 +62,7 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
             key={option.id}
             onClick={() => handleClick(option.id)}
             className={`
-              flex items-center gap-2 px-6 py-3 rounded-xl border-2 transition-all duration-200
+              flex items-center gap-2 px-6 py-3 rounded-xl border-2 transition-all duration-200 cursor-pointer
               ${
                 isSelected
                   ? 'border-orange-500 bg-orange-50 text-orange-600 shadow-md'

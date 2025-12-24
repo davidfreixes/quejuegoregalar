@@ -1,4 +1,4 @@
-# QueJuegoRegalar.com
+# RegalarJuego.com
 
 Plataforma de recomendación de juegos de mesa usando IA para ayudar a encontrar el regalo perfecto.
 

@@ -7,7 +7,7 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div>
-            <h3 className="text-2xl font-bold mb-4">QueJuegoRegalar.com</h3>
+            <h3 className="text-2xl font-bold mb-4">RegalarJuego.com</h3>
             <p className="text-slate-400 text-sm">
               Encuentra el juego de mesa perfecto con IA
             </p>
@@ -71,7 +71,7 @@ const Footer: React.FC = () => {
         {/* Bottom */}
         <div className="border-t border-slate-800 pt-8 text-center">
           <p className="text-sm text-slate-500">
-            © {new Date().getFullYear()} QueJuegoRegalar.com - Todos los
+            © {new Date().getFullYear()} RegalarJuego.com - Todos los
             derechos reservados
           </p>
           <p className="text-xs text-slate-600 mt-2">

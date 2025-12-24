@@ -1,4 +1,4 @@
-// Constantes para QueJuegoRegalar.com
+// Constantes para RegalarJuego.com
 
 export const COLORS = {
   primary: {

@@ -42,7 +42,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
       </div>
       <button
         type="submit"
-        className="px-8 py-4 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-all duration-200 uppercase tracking-wide shadow-md hover:shadow-lg"
+        className="px-8 py-4 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-all duration-200 uppercase tracking-wide shadow-md hover:shadow-lg cursor-pointer"
       >
         EMPEZAR
       </button>

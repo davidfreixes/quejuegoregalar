@@ -22,14 +22,14 @@ const ModernCTASection: React.FC<ModernCTASectionProps> = ({ onStart }) => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center px-4">
             <button
               onClick={onStart}
-              className="group inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 text-base font-semibold text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700"
+              className="group inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 text-base font-semibold text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer"
             >
               <span>Empezar ahora</span>
               <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <button
               onClick={onStart}
-              className="group inline-flex items-center justify-center gap-3 rounded-xl border-2 border-orange-500/50 bg-white px-8 py-4 text-base font-semibold text-orange-600 transition-all duration-200 shadow-md hover:-translate-y-0.5 hover:border-orange-500 hover:bg-orange-50"
+              className="group inline-flex items-center justify-center gap-3 rounded-xl border-2 border-orange-500/50 bg-white px-8 py-4 text-base font-semibold text-orange-600 transition-all duration-200 shadow-md hover:-translate-y-0.5 hover:border-orange-500 hover:bg-orange-50 cursor-pointer"
             >
               <span>Ver cómo funciona</span>
             </button>

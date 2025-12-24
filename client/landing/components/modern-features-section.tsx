@@ -76,7 +76,7 @@ const ModernFeaturesSection: React.FC = () => {
           <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-4 md:mb-6 leading-tight tracking-tight px-4">
             ¿Por qué elegir{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600">
-              QueJuegoRegalar?
+              RegalarJuego?
             </span>
           </h2>
           <p className="text-base sm:text-lg text-slate-600 max-w-4xl mx-auto leading-relaxed px-4">
