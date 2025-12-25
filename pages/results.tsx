@@ -3,19 +3,85 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import ModernHeader from '@client/landing/components/modern-header';
-import { StarIcon, ShoppingCartIcon } from '@heroicons/react/24/outline';
-
-interface GameResult {
-  name: string;
-  bggRating?: number;
-  amazonLink?: string;
-}
+import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
 
 export default function ResultsPage() {
   const router = useRouter();
   const [games, setGames] = useState<string[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+
+  const fetchProducts = async (gameNames: string[]) => {
+    setIsLoadingProducts(true);
+    try {
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          searchTerms: gameNames.map(name => `${name} juego de mesa`),
+          marketplace: 'es',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.products) {
+        setProducts(data.products);
+      } else {
+        console.error('Error fetching products:', data.error);
+        // Crear productos básicos con los nombres de los juegos
+        const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
+        setProducts(
+          gameNames.map((name, index) => {
+            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
+            const amazonUrl = affiliateTag 
+              ? (baseUrl.includes('?') 
+                  ? `${baseUrl}&tag=${affiliateTag}`
+                  : `${baseUrl}?tag=${affiliateTag}`)
+              : baseUrl;
+            
+            return {
+              id: `game-${index}`,
+              title: name,
+              price: undefined,
+              imageUrl: undefined,
+              amazonUrl: amazonUrl,
+              delivery: 'Entrega rápida',
+            };
+          })
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      // Crear productos básicos en caso de error
+      const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
+      setProducts(
+        gameNames.map((name, index) => {
+          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
+          const amazonUrl = affiliateTag 
+            ? (baseUrl.includes('?') 
+                ? `${baseUrl}&tag=${affiliateTag}`
+                : `${baseUrl}?tag=${affiliateTag}`)
+            : baseUrl;
+          
+          return {
+            id: `game-${index}`,
+            title: name,
+            price: undefined,
+            imageUrl: undefined,
+            amazonUrl: amazonUrl,
+            delivery: 'Entrega rápida',
+          };
+        })
+      );
+    } finally {
+      setIsLoadingProducts(false);
+    }
+  };
 
   useEffect(() => {
     // Obtener datos del sessionStorage
@@ -24,7 +90,13 @@ export default function ResultsPage() {
 
     if (savedGames) {
       try {
-        setGames(JSON.parse(savedGames));
+        const parsedGames = JSON.parse(savedGames);
+        setGames(parsedGames);
+        
+        // Cargar productos de Amazon para los juegos recomendados
+        if (Array.isArray(parsedGames) && parsedGames.length > 0) {
+          fetchProducts(parsedGames);
+        }
       } catch (error) {
         console.error('Error parsing games:', error);
       }
@@ -44,6 +116,7 @@ export default function ResultsPage() {
     if (!savedGames) {
       router.push('/');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const handleStartOver = () => {
@@ -78,45 +151,35 @@ export default function ResultsPage() {
           </p>
         </div>
 
-        {/* Games List */}
-        <div className="space-y-4 mb-8">
-          {games.map((gameName, index) => (
-            <div
-              key={index}
-              className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 border border-slate-200 hover:shadow-xl transition-all duration-300"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span className="text-2xl font-bold text-orange-500">
-                      #{index + 1}
-                    </span>
-                    <h3 className="text-xl font-semibold text-slate-900">
-                      {gameName}
-                    </h3>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm text-slate-600">
-                    <div className="flex items-center gap-1">
-                      <StarIcon className="w-4 h-4 text-yellow-500" />
-                      <span>Bien valorado en BGG</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="ml-4">
-                  <a
-                    href={`https://www.amazon.es/s?k=${encodeURIComponent(gameName + ' juego de mesa')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-all duration-200 shadow-md hover:shadow-lg"
-                  >
-                    <ShoppingCartIcon className="w-5 h-5" />
-                    Ver en Amazon
-                  </a>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        {/* Productos en carrusel */}
+        {isLoadingProducts ? (
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
+            <p className="text-lg font-semibold text-slate-900">Cargando productos...</p>
+          </div>
+        ) : products.length > 0 ? (
+          <div className="mb-12">
+            <ProductCarousel
+              products={products}
+              onLike={(product) => {
+                console.log('Producto liked:', product);
+              }}
+              onDislike={(product) => {
+                console.log('Producto disliked:', product);
+              }}
+              onFavorite={(product) => {
+                console.log('Producto favorited:', product);
+              }}
+              onShare={(product) => {
+                console.log('Producto shared:', product);
+              }}
+            />
+          </div>
+        ) : (
+          <div className="text-center py-12">
+            <p className="text-slate-600">No se encontraron productos</p>
+          </div>
+        )}
 
         {/* Actions */}
         <div className="text-center">

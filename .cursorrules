@@ -1,0 +1,49 @@
+# Cursor Rules para QueJuegoRegalar
+
+## Imágenes
+- SIEMPRE usar `Image` de `next/image` en lugar de `<img>` tags
+- Importar: `import Image from 'next/image'`
+- Para imágenes con dimensiones conocidas: usar `width` y `height` con `className="w-auto h-auto"`
+- Para imágenes que deben llenar un contenedor: usar `fill` con contenedor `relative` y `className="object-cover"` o `object-contain`
+- Siempre incluir `alt` descriptivo
+- Para imágenes externas (como Amazon): usar `unoptimized={true}` si es necesario
+- Usar `sizes` prop cuando se use `fill` para optimización responsive
+
+Ejemplo con dimensiones:
+```tsx
+import Image from 'next/image';
+
+<Image
+  src="/path/to/image.jpg"
+  alt="Descripción"
+  width={300}
+  height={300}
+  className="w-auto h-auto"
+/>
+```
+
+Ejemplo con fill:
+```tsx
+<div className="relative w-full h-64">
+  <Image
+    src="/path/to/image.jpg"
+    alt="Descripción"
+    fill
+    className="object-cover"
+    sizes="(max-width: 768px) 100vw, 50vw"
+  />
+</div>
+```
+
+## Estilo de Código
+- Usar TypeScript estricto
+- Preferir componentes funcionales con hooks
+- Usar Tailwind CSS para estilos
+- Mantener componentes pequeños y reutilizables
+
+## Convenciones
+- Nombres de componentes en PascalCase
+- Archivos de componentes en kebab-case
+- Usar interfaces para tipos de props
+- Exportar tipos cuando sean reutilizables
+

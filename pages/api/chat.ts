@@ -18,16 +18,17 @@ export interface ChatRequest {
 export interface ChatResponse {
   success: boolean;
   message?: string;
-  nextQuestionType?: 'age' | 'players' | 'experience' | 'feeling' | 'budget' | null;
+  nextQuestionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null;
   recommendationsReady?: boolean;
   games?: string[];
   error?: string;
 }
 
 // Mapeo de respuestas a tipos de pregunta
-const QUESTION_SEQUENCE: Array<'age' | 'players' | 'experience' | 'feeling' | 'budget'> = [
+const QUESTION_SEQUENCE: Array<'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget'> = [
   'age',
   'players',
+  'duration',
   'experience',
   'feeling',
   'budget',
@@ -36,6 +37,7 @@ const QUESTION_SEQUENCE: Array<'age' | 'players' | 'experience' | 'feeling' | 'b
 const QUESTION_KEYWORDS = {
   age: ['edad', 'años', 'niño', 'niña', 'adulto', 'familia', 'persona'],
   players: ['jugadores', 'personas', 'cuántos', 'cuántas', 'número'],
+  duration: ['duración', 'tiempo', 'minutos', 'horas', 'cuánto dura', 'ronda', 'partida'],
   experience: ['experiencia', 'jugado', 'conocen', 'saben', 'nivel'],
   feeling: ['sensación', 'gustaría', 'quieres', 'prefieres', 'tipo'],
   budget: ['presupuesto', 'precio', 'coste', 'cuánto', 'euros', '€'],
@@ -66,6 +68,7 @@ export default async function handler(
     const collectedInfo: Record<string, boolean> = {
       age: false,
       players: false,
+      duration: false,
       experience: false,
       feeling: false,
       budget: false,
@@ -75,22 +78,24 @@ export default async function handler(
     userMessages.forEach((msg, index) => {
       const content = msg.content.toLowerCase();
       
-      // Si es la primera respuesta, probablemente es sobre edad
+      // Detectar por índice (secuencial)
       if (index === 0) {
         collectedInfo.age = true;
       } else if (index === 1) {
         collectedInfo.players = true;
       } else if (index === 2) {
-        collectedInfo.experience = true;
+        collectedInfo.duration = true;
       } else if (index === 3) {
-        collectedInfo.feeling = true;
+        collectedInfo.experience = true;
       } else if (index === 4) {
+        collectedInfo.feeling = true;
+      } else if (index === 5) {
         collectedInfo.budget = true;
       }
     });
 
     // Determinar la siguiente pregunta
-    let nextQuestionType: 'age' | 'players' | 'experience' | 'feeling' | 'budget' | null = null;
+    let nextQuestionType: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null = null;
     for (const questionType of QUESTION_SEQUENCE) {
       if (!collectedInfo[questionType]) {
         nextQuestionType = questionType;
@@ -104,19 +109,28 @@ export default async function handler(
     if (allCollected) {
       // Generar recomendaciones
       const systemPrompt = `Eres un experto en juegos de mesa. Basándote en la conversación con el usuario, genera recomendaciones de juegos de mesa específicos.
-Responde con un mensaje amigable seguido de un array JSON con nombres de juegos en español.
-Formato: "¡Perfecto! Tengo toda la información que necesito. Aquí están tus recomendaciones: [\"Juego1\", \"Juego2\", \"Juego3\"]"
-Recomienda entre 5 y 10 juegos de mesa específicos y populares.`;
+
+IMPORTANTE: Responde SOLO con un array JSON válido de nombres de juegos en español, sin texto adicional antes o después.
+Formato exacto: ["Juego1", "Juego2", "Juego3", "Juego4", "Juego5"]
+Recomienda entre 5 y 10 juegos de mesa específicos y populares basados en las preferencias del usuario.`;
 
       const conversationContext = messages
         .filter(m => m.role !== 'system')
         .map(m => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`)
         .join('\n');
 
-      const userPrompt = `Basándote en esta conversación, genera recomendaciones de juegos de mesa:
+      const userPrompt = `Basándote en esta conversación, genera recomendaciones de juegos de mesa. La conversación incluye información sobre:
+- Edad de la persona
+- Número de jugadores
+- Duración de partida deseada
+- Experiencia con juegos de mesa
+- Sensación deseada
+- Presupuesto
+
+Conversación:
 ${conversationContext}
 
-Responde con un mensaje amigable seguido de un array JSON con nombres de juegos en español.`;
+Responde SOLO con un array JSON válido de nombres de juegos en español, sin texto adicional. Ejemplo: ["Catan", "Ticket to Ride", "Azul"]`;
 
       const aiMessages = [
         { role: 'system' as const, content: systemPrompt },
@@ -130,21 +144,78 @@ Responde con un mensaje amigable seguido de un array JSON con nombres de juegos 
 
       const aiResponse = response.content;
 
-      // Extraer el array JSON de juegos
-      const jsonMatch = aiResponse.match(/\[.*?\]/);
+      // Extraer el array JSON de juegos - intentar múltiples estrategias
       let games: string[] = [];
       
-      if (jsonMatch) {
+      // Estrategia 1: Buscar array JSON simple en una línea
+      const singleLineMatch = aiResponse.match(/\[[^\]]*\]/);
+      if (singleLineMatch) {
         try {
-          games = JSON.parse(jsonMatch[0]);
+          games = JSON.parse(singleLineMatch[0]);
         } catch (error) {
-          console.error('Error parsing games:', error);
+          console.error('Error parsing single line games:', error);
         }
       }
+      
+      // Estrategia 2: Buscar array JSON multilínea
+      if (games.length === 0) {
+        const multilineMatch = aiResponse.match(/\[[\s\S]*?\]/);
+        if (multilineMatch) {
+          try {
+            games = JSON.parse(multilineMatch[0]);
+          } catch (error) {
+            console.error('Error parsing multiline games:', error);
+          }
+        }
+      }
+      
+      // Estrategia 3: Buscar después de "recomendaciones:" o similar
+      if (games.length === 0) {
+        const afterColonMatch = aiResponse.match(/:\s*(\[[\s\S]*?\])/);
+        if (afterColonMatch && afterColonMatch[1]) {
+          try {
+            games = JSON.parse(afterColonMatch[1]);
+          } catch (error) {
+            console.error('Error parsing after colon games:', error);
+          }
+        }
+      }
+      
+      // Estrategia 4: Intentar parsear todo el mensaje como JSON
+      if (games.length === 0) {
+        try {
+          const fullJson = JSON.parse(aiResponse);
+          if (Array.isArray(fullJson)) {
+            games = fullJson;
+          }
+        } catch (error) {
+          // No es JSON completo, está bien
+        }
+      }
+      
+      // Estrategia 5: Si la respuesta es solo un array JSON (sin texto)
+      if (games.length === 0) {
+        const trimmedResponse = aiResponse.trim();
+        if (trimmedResponse.startsWith('[') && trimmedResponse.endsWith(']')) {
+          try {
+            games = JSON.parse(trimmedResponse);
+          } catch (error) {
+            console.error('Error parsing direct JSON response:', error);
+          }
+        }
+      }
+      
+      console.log('Extracted games:', games);
+      console.log('Games count:', games.length);
+
+      // Crear un mensaje amigable sin el array JSON
+      const friendlyMessage = games.length > 0
+        ? "¡Perfecto! Tengo toda la información que necesito. Preparando tus recomendaciones personalizadas..."
+        : "¡Perfecto! Preparando tus recomendaciones...";
 
       return res.status(200).json({
         success: true,
-        message: aiResponse,
+        message: friendlyMessage,
         recommendationsReady: true,
         games: games.length > 0 ? games : undefined,
       });
@@ -153,36 +224,40 @@ Responde con un mensaje amigable seguido de un array JSON con nombres de juegos 
     // Construir el contexto del sistema para hacer preguntas
     const systemPrompt = `Eres un asistente experto en juegos de mesa que ayuda a encontrar el juego perfecto para regalar.
 
-Tu objetivo es hacer preguntas naturales y conversacionales para obtener esta información (en este orden):
-1. Edad de la persona (2-4 años, 5-7 años, 8-11 años, 12+ años, o familia)
-2. Número de jugadores (2, 3-4, 5 o más)
-3. Experiencia con juegos de mesa (No/casi nada, Un poco, Sí pero no expertos, Expertos)
-4. Sensación deseada (Reírse y pasarlo bien, Jugar todos juntos, Algo tranquilo, Algo diferente)
-5. Presupuesto (<20€, 20-30€, 30-45€, Me da igual)
+Tu objetivo es hacer preguntas DIRECTAS y CLARAS, sin opiniones ni explicaciones adicionales. Haz UNA pregunta a la vez siguiendo este orden:
+1. Edad: "¿Qué edad tiene la persona a la que va dirigido el juego?"
+2. Jugadores: "¿Cuántas personas suelen jugar juntas?"
+3. Duración: "¿Cuánto tiempo quieres que dure una partida?"
+4. Experiencia: "¿Han jugado antes a juegos de mesa modernos?"
+5. Sensación: "¿Qué sensación te gustaría que tuviera el regalo?"
+6. Presupuesto: "Presupuesto máximo"
 
 IMPORTANTE:
-- Haz UNA pregunta a la vez de forma natural y conversacional
-- Sé amigable y entusiasta
-- Adapta tu lenguaje al contexto de la conversación
-- NO menciones que necesitas información específica, solo haz la pregunta de forma natural`;
+- Haz SOLO la pregunta directa, sin explicaciones ni opiniones
+- No agregues texto adicional como "¡Genial!" o "Perfecto"
+- Sé breve y directo
+- NO menciones opciones en la pregunta, solo haz la pregunta`;
 
     // Generar la pregunta apropiada según el tipo
     let questionPrompt = '';
     switch (nextQuestionType) {
       case 'age':
-        questionPrompt = 'Haz una pregunta natural sobre la edad de la persona para la que es el regalo. No menciones opciones específicas, solo pregunta de forma conversacional.';
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué edad tiene la persona a la que va dirigido el juego?"';
         break;
       case 'players':
-        questionPrompt = 'Haz una pregunta natural sobre cuántas personas suelen jugar juntas. No menciones opciones específicas, solo pregunta de forma conversacional.';
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuántas personas suelen jugar juntas?"';
+        break;
+      case 'duration':
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuánto tiempo quieres que dure una partida?"';
         break;
       case 'experience':
-        questionPrompt = 'Haz una pregunta natural sobre si han jugado antes a juegos de mesa modernos. No menciones opciones específicas, solo pregunta de forma conversacional.';
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Han jugado antes a juegos de mesa modernos?"';
         break;
       case 'feeling':
-        questionPrompt = 'Haz una pregunta natural sobre qué tipo de sensación o experiencia quieren tener con el juego. No menciones opciones específicas, solo pregunta de forma conversacional.';
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué sensación te gustaría que tuviera el regalo?"';
         break;
       case 'budget':
-        questionPrompt = 'Haz una pregunta natural sobre el presupuesto disponible para el regalo. No menciones opciones específicas, solo pregunta de forma conversacional.';
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "Presupuesto máximo"';
         break;
     }
 

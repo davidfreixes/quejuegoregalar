@@ -12,7 +12,6 @@ export const ENV_CONFIG = {
   // Amazon Associates / Product Advertising API
   AMAZON_ACCESS_KEY: process.env.AMAZON_ACCESS_KEY,
   AMAZON_SECRET_KEY: process.env.AMAZON_SECRET_KEY,
-  AMAZON_ASSOCIATE_TAG: process.env.AMAZON_ASSOCIATE_TAG,
   AMAZON_PARTNER_TAG: process.env.AMAZON_PARTNER_TAG,
   AMAZON_MARKETPLACE: process.env.AMAZON_MARKETPLACE || 'es',
 

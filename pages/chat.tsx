@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import ModernHeader from '@client/landing/components/modern-header';
+import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 
 interface Message {
@@ -10,15 +11,17 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  questionType?: 'age' | 'players' | 'experience' | 'feeling' | 'budget' | null;
+  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null;
+  games?: string[]; // Juegos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
-  age: ['2-4 años', '5-7 años', '8-11 años', '12+ años', 'Familia'],
-  players: ['2', '3-4', '5 o más'],
+  age: ['2–4 años', '5–7 años', '8–11 años', '12+ años', 'Familia'],
+  players: ['2', '3–4', '5 o más'],
+  duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
   feeling: ['Reírse y pasarlo bien', 'Jugar todos juntos', 'Algo tranquilo', 'Algo diferente'],
-  budget: ['<20 €', '20-30 €', '30-45 €', 'Me da igual'],
+  budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
 };
 
 export default function ChatPage() {
@@ -27,6 +30,8 @@ export default function ChatPage() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -35,7 +40,7 @@ export default function ChatPage() {
     const welcomeMessage: Message = {
       id: '1',
       role: 'assistant',
-      content: '¡Hola! 👋 Soy tu asistente para encontrar el juego de mesa perfecto. Te haré algunas preguntas para conocerte mejor y recomendarte los mejores juegos.\n\n¿Para quién es el regalo?',
+      content: '¡Hola! 👋 Te ayudo a encontrar el juego de mesa perfecto.\n\n¿Qué edad tiene la persona a la que va dirigido el juego?',
       timestamp: new Date(),
       questionType: 'age',
     };
@@ -70,6 +75,11 @@ export default function ChatPage() {
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
+
+    // Si hay productos mostrados, limpiarlos al enviar un nuevo mensaje
+    if (recommendedProducts.length > 0) {
+      setRecommendedProducts([]);
+    }
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -115,17 +125,27 @@ export default function ChatPage() {
           content: data.message,
           timestamp: new Date(),
           questionType: data.nextQuestionType || null,
+          games: data.games || undefined,
         };
 
         setMessages((prev) => [...prev, assistantMessage]);
 
-        // Si la IA indica que tiene todas las respuestas, redirigir a resultados
-        if (data.recommendationsReady && data.games) {
+        // Si la IA indica que tiene todas las respuestas, cargar productos
+        if (data.recommendationsReady && data.games && data.games.length > 0) {
           sessionStorage.setItem('recommendedGames', JSON.stringify(data.games));
           sessionStorage.setItem('chatHistory', JSON.stringify([...currentMessages, assistantMessage]));
-          setTimeout(() => {
-            router.push('/results');
-          }, 2000);
+          // Cargar productos en lugar de redirigir
+          fetchProducts(data.games);
+        } else if (data.recommendationsReady) {
+          // Si recommendationsReady es true pero no hay juegos, mostrar error
+          console.error('No se pudieron extraer los juegos de la respuesta');
+          const errorMessage: Message = {
+            id: (Date.now() + 2).toString(),
+            role: 'assistant',
+            content: 'Lo siento, hubo un problema al procesar las recomendaciones. Por favor, intenta de nuevo.',
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, errorMessage]);
         }
       } else {
         const errorMessage: Message = {
@@ -161,6 +181,91 @@ export default function ChatPage() {
   const getOptionsForQuestion = (questionType: string | null | undefined): string[] => {
     if (!questionType || !(questionType in QUESTION_OPTIONS)) return [];
     return QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+  };
+
+  const fetchProducts = async (gameNames: string[]) => {
+    setIsLoadingProducts(true);
+    try {
+      const response = await fetch('/api/products', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          searchTerms: gameNames.map(name => `${name} juego de mesa`),
+          marketplace: 'es',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.products) {
+        setRecommendedProducts(data.products);
+      } else {
+        console.error('Error fetching products:', data.error);
+        // Crear productos básicos con los nombres de los juegos
+        const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
+        setRecommendedProducts(
+          gameNames.map((name, index) => {
+            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
+            const amazonUrl = affiliateTag 
+              ? (baseUrl.includes('?') 
+                  ? `${baseUrl}&tag=${affiliateTag}`
+                  : `${baseUrl}?tag=${affiliateTag}`)
+              : baseUrl;
+            
+            return {
+              id: `game-${index}`,
+              title: name,
+              price: undefined,
+              imageUrl: undefined,
+              amazonUrl: amazonUrl,
+              delivery: 'Entrega rápida',
+            };
+          })
+        );
+      }
+    } catch (error) {
+      console.error('Error fetching products:', error);
+      // Crear productos básicos en caso de error
+      const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
+      setRecommendedProducts(
+        gameNames.map((name, index) => {
+          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
+          const amazonUrl = affiliateTag 
+            ? (baseUrl.includes('?') 
+                ? `${baseUrl}&tag=${affiliateTag}`
+                : `${baseUrl}?tag=${affiliateTag}`)
+            : baseUrl;
+          
+          return {
+            id: `game-${index}`,
+            title: name,
+            price: undefined,
+            imageUrl: undefined,
+            amazonUrl: amazonUrl,
+            delivery: 'Entrega rápida',
+          };
+        })
+      );
+    } finally {
+      setIsLoadingProducts(false);
+    }
+  };
+
+  const handleRegenerateRecommendations = () => {
+    setRecommendedProducts([]);
+    // El usuario puede seguir hablando para modificar la petición
+    const regenerateMessage: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: 'Quiero ver otras opciones o modificar mis preferencias',
+      timestamp: new Date(),
+    };
+    const updatedMessages = [...messages, regenerateMessage];
+    setMessages(updatedMessages);
+    setIsLoading(true);
+    sendMessage(updatedMessages, null);
   };
 
   return (
@@ -204,11 +309,53 @@ export default function ChatPage() {
                           key={index}
                           onClick={() => handleOptionClick(option, message.questionType!)}
                           disabled={isLoading}
-                          className="px-4 py-2 bg-white border-2 border-slate-200 rounded-xl hover:border-orange-500 hover:bg-orange-50 text-slate-900 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                          className="cursor-pointer px-4 py-2 bg-white border-2 border-slate-200 rounded-xl hover:border-orange-500 hover:bg-orange-50 text-slate-900 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
                         >
                           {option}
                         </button>
                       ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Mostrar productos si este mensaje tiene recomendaciones */}
+                {message.games && message.games.length > 0 && (
+                  <div className="flex justify-start mt-4 mb-6">
+                    <div className="w-full max-w-[90%]">
+                      {isLoadingProducts ? (
+                        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
+                          <div className="flex items-center justify-center gap-3">
+                            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+                            <p className="text-slate-600">Cargando productos...</p>
+                          </div>
+                        </div>
+                      ) : recommendedProducts.length > 0 ? (
+                        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-slate-200 shadow-lg">
+                          <ProductCarousel
+                            products={recommendedProducts}
+                            onLike={(product) => {
+                              console.log('Producto liked:', product);
+                            }}
+                            onDislike={(product) => {
+                              console.log('Producto disliked:', product);
+                            }}
+                            onFavorite={(product) => {
+                              console.log('Producto favorited:', product);
+                            }}
+                            onShare={(product) => {
+                              console.log('Producto shared:', product);
+                            }}
+                          />
+                          <div className="mt-4 pt-4 border-t border-slate-200">
+                            <button
+                              onClick={handleRegenerateRecommendations}
+                              className="w-full px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-all duration-200"
+                            >
+                              Ver otras opciones o modificar preferencias
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                 )}
