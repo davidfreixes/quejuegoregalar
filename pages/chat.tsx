@@ -67,10 +67,13 @@ export default function ChatPage() {
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
     setIsLoading(true);
 
-    sendMessage([...messages, userMessage], questionType);
+    // Usar el questionType del último mensaje del asistente (que es la pregunta que se está respondiendo)
+    // El questionType pasado como parámetro es el mismo que el del último mensaje del asistente
+    sendMessage(currentMessages, questionType);
   };
 
   const handleSend = async () => {
@@ -111,6 +114,7 @@ export default function ChatPage() {
           messages: currentMessages.map((msg) => ({
             role: msg.role,
             content: msg.content,
+            questionType: msg.questionType || undefined,
           })),
           lastQuestionType: questionType,
         }),
@@ -130,12 +134,44 @@ export default function ChatPage() {
 
         setMessages((prev) => [...prev, assistantMessage]);
 
-        // Si la IA indica que tiene todas las respuestas, cargar productos
-        if (data.recommendationsReady && data.games && data.games.length > 0) {
-          sessionStorage.setItem('recommendedGames', JSON.stringify(data.games));
-          sessionStorage.setItem('chatHistory', JSON.stringify([...currentMessages, assistantMessage]));
-          // Cargar productos en lugar de redirigir
-          fetchProducts(data.games);
+        // Si la IA indica que tiene todas las respuestas, guardar datos
+        if (data.recommendationsReady) {
+          // Guardar juegos (para compatibilidad)
+          if (data.games && data.games.length > 0) {
+            sessionStorage.setItem('recommendedGames', JSON.stringify(data.games));
+          }
+          
+          // Guardar productos completos si están disponibles (preferido)
+          if (data.products && data.products.length > 0) {
+            sessionStorage.setItem('recommendedProducts', JSON.stringify(data.products));
+            // Usar productos directamente sin necesidad de buscar
+            // Validar y limpiar productos antes de establecerlos
+            const validatedProducts = data.products.map((p: any) => {
+              // Asegurar que amazonUrl sea válida
+              let amazonUrl = p.amazonUrl;
+              if (!amazonUrl || !amazonUrl.startsWith('http')) {
+                if (p.asin) {
+                  amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+                } else {
+                  amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+                }
+              }
+              
+              return {
+                id: p.asin || `product-${Date.now()}-${Math.random()}`,
+                title: p.title || p.gameName || 'Producto sin título',
+                price: p.price,
+                imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+                amazonUrl: amazonUrl,
+                delivery: p.delivery || 'Entrega rápida',
+              };
+            });
+            setRecommendedProducts(validatedProducts);
+          } else if (data.games && data.games.length > 0) {
+            // Si no hay productos pero sí hay nombres de juegos, buscar productos
+            sessionStorage.setItem('chatHistory', JSON.stringify([...currentMessages, assistantMessage]));
+            fetchProducts(data.games);
+          }
         } else if (data.recommendationsReady) {
           // Si recommendationsReady es true pero no hay juegos, mostrar error
           console.error('No se pudieron extraer los juegos de la respuesta');

@@ -75,31 +75,67 @@ async function searchAmazonProducts(
     
     if (localProducts.length > 0) {
       // Convertir ProductData a AmazonProduct y agregar tag de afiliado
-      return localProducts.map((product): AmazonProduct => ({
-        asin: product.asin,
-        title: product.title,
-        price: product.price,
-        imageUrl: product.imageUrl,
-        amazonUrl: addAffiliateTag(product.amazonUrl, AMAZON_CONFIG.partnerTag),
-        delivery: product.delivery || 'Entrega rápida',
-        rating: product.rating,
-        reviewsCount: product.reviewsCount,
-      }));
+      return localProducts.map((product): AmazonProduct => {
+        // Validar URLs
+        let imageUrl = product.imageUrl;
+        if (imageUrl && !imageUrl.startsWith('http')) {
+          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
+          imageUrl = undefined;
+        }
+        
+        let amazonUrl = product.amazonUrl;
+        if (!amazonUrl || !amazonUrl.startsWith('http')) {
+          // Si no hay URL válida, crear una basada en el ASIN
+          amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
+        }
+        
+        // Agregar tag de afiliado
+        amazonUrl = addAffiliateTag(amazonUrl, AMAZON_CONFIG.partnerTag);
+        
+        return {
+          asin: product.asin,
+          title: product.title,
+          price: product.price,
+          imageUrl: imageUrl,
+          amazonUrl: amazonUrl,
+          delivery: product.delivery || 'Entrega rápida',
+          rating: product.rating,
+          reviewsCount: product.reviewsCount,
+        };
+      });
     }
     
     // Si no hay coincidencias, retornar productos aleatorios
     const randomProducts = getRandomProducts(2);
     if (randomProducts.length > 0) {
-      return randomProducts.map((product): AmazonProduct => ({
-        asin: product.asin,
-        title: product.title,
-        price: product.price,
-        imageUrl: product.imageUrl,
-        amazonUrl: addAffiliateTag(product.amazonUrl, AMAZON_CONFIG.partnerTag),
-        delivery: product.delivery || 'Entrega rápida',
-        rating: product.rating,
-        reviewsCount: product.reviewsCount,
-      }));
+      return randomProducts.map((product): AmazonProduct => {
+        // Validar URLs
+        let imageUrl = product.imageUrl;
+        if (imageUrl && !imageUrl.startsWith('http')) {
+          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
+          imageUrl = undefined;
+        }
+        
+        let amazonUrl = product.amazonUrl;
+        if (!amazonUrl || !amazonUrl.startsWith('http')) {
+          // Si no hay URL válida, crear una basada en el ASIN
+          amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
+        }
+        
+        // Agregar tag de afiliado
+        amazonUrl = addAffiliateTag(amazonUrl, AMAZON_CONFIG.partnerTag);
+        
+        return {
+          asin: product.asin,
+          title: product.title,
+          price: product.price,
+          imageUrl: imageUrl,
+          amazonUrl: amazonUrl,
+          delivery: product.delivery || 'Entrega rápida',
+          rating: product.rating,
+          reviewsCount: product.reviewsCount,
+        };
+      });
     }
     
     // Fallback a datos mock con tag de afiliado

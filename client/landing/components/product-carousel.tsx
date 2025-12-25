@@ -35,6 +35,7 @@ export default function ProductCarousel({
   const [likedProducts, setLikedProducts] = useState<Set<string>>(new Set());
   const [dislikedProducts, setDislikedProducts] = useState<Set<string>>(new Set());
   const [favoriteProducts, setFavoriteProducts] = useState<Set<string>>(new Set());
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -158,18 +159,29 @@ export default function ProductCarousel({
               className="flex-shrink-0 w-64 bg-white/90 backdrop-blur-sm rounded-xl shadow-md border border-slate-200 overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300"
             >
               {/* Imagen del producto */}
-              <div className="w-full h-48 bg-slate-100 flex items-center justify-center overflow-hidden">
-                {product.imageUrl ? (
+              <div className="w-full h-48 bg-slate-100 flex items-center justify-center overflow-hidden relative">
+                {product.imageUrl && !failedImages.has(productId) ? (
                   <Image
                     src={product.imageUrl}
                     alt={product.title}
                     width={256}
                     height={192}
                     className="w-auto h-auto max-w-full max-h-full object-cover"
-                    unoptimized
+                    unoptimized={true}
+                    priority={index < 3} // Priorizar las primeras 3 imágenes
+                    onError={(e) => {
+                      console.error(`Error loading image for ${product.title}:`, product.imageUrl);
+                      // Marcar esta imagen como fallida
+                      setFailedImages((prev) => new Set(prev).add(productId));
+                    }}
+                    onLoad={() => {
+                      console.log(`Image loaded successfully for ${product.title}`);
+                    }}
                   />
                 ) : (
-                  <div className="text-slate-400 text-xs">Sin imagen</div>
+                  <div className="text-slate-400 text-xs absolute inset-0 flex items-center justify-center bg-slate-100">
+                    {product.imageUrl ? 'Imagen no disponible' : 'Sin imagen'}
+                  </div>
                 )}
               </div>
 
@@ -206,15 +218,27 @@ export default function ProductCarousel({
                 </details>
 
                 {/* Botón Ver más en Amazon */}
-                {product.amazonUrl && (
+                {product.amazonUrl ? (
                   <a
                     href={product.amazonUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block w-full text-center px-3 py-2 text-xs font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-2"
+                    onClick={(e) => {
+                      // Verificar que la URL sea válida antes de abrir
+                      if (!product.amazonUrl || !product.amazonUrl.startsWith('http')) {
+                        e.preventDefault();
+                        console.error('Invalid Amazon URL:', product.amazonUrl);
+                        alert('URL de Amazon no válida');
+                      }
+                    }}
                   >
                     Ver más en Amazon
                   </a>
+                ) : (
+                  <div className="text-xs text-slate-500 text-center mb-2">
+                    Enlace no disponible
+                  </div>
                 )}
 
                 {/* Iconos de interacción */}

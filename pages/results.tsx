@@ -30,7 +30,31 @@ export default function ResultsPage() {
       const data = await response.json();
 
       if (data.success && data.products) {
-        setProducts(data.products);
+        // Validar y limpiar productos antes de establecerlos
+        const validatedProducts = data.products.map((p: any) => {
+          // Asegurar que amazonUrl sea válida
+          let amazonUrl = p.amazonUrl;
+          if (!amazonUrl || !amazonUrl.startsWith('http')) {
+            // Si no hay URL válida, crear una basada en el ASIN o nombre
+            if (p.asin) {
+              amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+            } else {
+              amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+            }
+          }
+          
+          return {
+            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            title: p.title || p.gameName || 'Producto sin título',
+            price: p.price,
+            imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+            amazonUrl: amazonUrl,
+            delivery: p.delivery || 'Entrega rápida',
+            asin: p.asin,
+          };
+        });
+        
+        setProducts(validatedProducts);
       } else {
         console.error('Error fetching products:', data.error);
         // Crear productos básicos con los nombres de los juegos
@@ -85,9 +109,61 @@ export default function ResultsPage() {
 
   useEffect(() => {
     // Obtener datos del sessionStorage
+    const savedProducts = sessionStorage.getItem('recommendedProducts');
     const savedGames = sessionStorage.getItem('recommendedGames');
     const savedAnswers = sessionStorage.getItem('chatAnswers');
 
+    // Prioridad 1: Usar productos completos si están disponibles
+    if (savedProducts) {
+      try {
+        const parsedProducts = JSON.parse(savedProducts);
+        if (Array.isArray(parsedProducts) && parsedProducts.length > 0) {
+          // Convertir productos al formato esperado
+          // Convertir productos al formato esperado y validar URLs
+          setProducts(parsedProducts.map((p: any) => {
+            // Asegurar que amazonUrl sea válida
+            let amazonUrl = p.amazonUrl;
+            if (!amazonUrl || !amazonUrl.startsWith('http')) {
+              if (p.asin) {
+                amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+              } else {
+                amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+              }
+            }
+            
+            return {
+              id: p.asin || p.gameName || `product-${Date.now()}-${Math.random()}`,
+              title: p.title || p.gameName || 'Producto sin título',
+              price: p.price,
+              imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+              amazonUrl: amazonUrl,
+              delivery: p.delivery || 'Entrega rápida',
+            };
+          }));
+          
+          // También guardar nombres de juegos para compatibilidad
+          if (parsedProducts[0]?.gameName) {
+            setGames(parsedProducts.map((p: any) => p.gameName));
+          }
+          
+          setIsLoading(false);
+          
+          if (savedAnswers) {
+            try {
+              setAnswers(JSON.parse(savedAnswers));
+            } catch (error) {
+              console.error('Error parsing answers:', error);
+            }
+          }
+          
+          return; // Salir temprano si tenemos productos
+        }
+      } catch (error) {
+        console.error('Error parsing products:', error);
+      }
+    }
+
+    // Prioridad 2: Si no hay productos, buscar por nombres de juegos
     if (savedGames) {
       try {
         const parsedGames = JSON.parse(savedGames);
@@ -113,7 +189,7 @@ export default function ResultsPage() {
     setIsLoading(false);
 
     // Si no hay datos, redirigir al inicio
-    if (!savedGames) {
+    if (!savedProducts && !savedGames) {
       router.push('/');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -121,6 +197,7 @@ export default function ResultsPage() {
 
   const handleStartOver = () => {
     sessionStorage.removeItem('recommendedGames');
+    sessionStorage.removeItem('recommendedProducts');
     sessionStorage.removeItem('chatAnswers');
     router.push('/chat');
   };

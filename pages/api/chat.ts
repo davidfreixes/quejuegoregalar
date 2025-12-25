@@ -4,10 +4,13 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getNvidiaAIService } from '@server/ai/nvidia-service';
+import { filterProductsByPreferences, addAffiliateTag, findProductsByGameName, getRandomProducts, PRODUCTS_DATABASE, type ProductData } from '@lib/products-database';
+import { ENV_CONFIG } from '@lib/env.config';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
+  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null;
 }
 
 export interface ChatRequest {
@@ -21,6 +24,17 @@ export interface ChatResponse {
   nextQuestionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null;
   recommendationsReady?: boolean;
   games?: string[];
+  products?: Array<{
+    gameName: string;
+    asin: string;
+    title: string;
+    price?: string;
+    imageUrl?: string;
+    amazonUrl: string;
+    delivery?: string;
+    rating?: number;
+    reviewsCount?: number;
+  }>;
   error?: string;
 }
 
@@ -65,6 +79,7 @@ export default async function handler(
     
     // Analizar qué información ya tenemos
     const userMessages = messages.filter(m => m.role === 'user');
+    const assistantMessages = messages.filter(m => m.role === 'assistant');
     const collectedInfo: Record<string, boolean> = {
       age: false,
       players: false,
@@ -74,25 +89,68 @@ export default async function handler(
       budget: false,
     };
 
-    // Detectar qué información ya tenemos basándose en las respuestas del usuario
-    userMessages.forEach((msg, index) => {
-      const content = msg.content.toLowerCase();
-      
-      // Detectar por índice (secuencial)
-      if (index === 0) {
-        collectedInfo.age = true;
-      } else if (index === 1) {
-        collectedInfo.players = true;
-      } else if (index === 2) {
-        collectedInfo.duration = true;
-      } else if (index === 3) {
-        collectedInfo.experience = true;
-      } else if (index === 4) {
-        collectedInfo.feeling = true;
-      } else if (index === 5) {
-        collectedInfo.budget = true;
+    // Extraer preferencias de los mensajes del usuario
+    const preferences: {
+      age?: string;
+      players?: string;
+      duration?: string;
+      experience?: string;
+      feeling?: string;
+      budget?: string;
+    } = {};
+
+    // Rastrear qué preguntas se han respondido
+    // Estrategia: usar lastQuestionType para el último mensaje (más confiable)
+    // y para los anteriores, buscar el questionType del mensaje del asistente que precede inmediatamente
+    
+    const allMessages = messages.filter(m => m.role !== 'system');
+    
+    // Primero, procesar el último mensaje del usuario con lastQuestionType (más confiable)
+    if (userMessages.length > 0 && lastQuestionType) {
+      const lastUserMessage = userMessages[userMessages.length - 1];
+      if (lastQuestionType in collectedInfo) {
+        collectedInfo[lastQuestionType] = true;
+        preferences[lastQuestionType as keyof typeof preferences] = lastUserMessage.content;
       }
-    });
+    }
+    
+    // Luego, procesar los mensajes anteriores emparejándolos con los questionType de los mensajes del asistente
+    for (let i = 0; i < allMessages.length - 1; i++) { // -1 porque el último ya lo procesamos
+      const msg = allMessages[i];
+      
+      if (msg.role === 'user') {
+        let questionType: string | null = null;
+        
+        // Buscar el mensaje del asistente que precede inmediatamente a este mensaje del usuario
+        for (let j = i - 1; j >= 0; j--) {
+          if (allMessages[j].role === 'assistant' && allMessages[j].questionType) {
+            questionType = allMessages[j].questionType || null;
+            break;
+          }
+        }
+        
+        // Si no encontramos questionType, usar el orden secuencial como respaldo
+        if (!questionType) {
+          const userIndex = userMessages.indexOf(msg);
+          if (userIndex >= 0 && userIndex < QUESTION_SEQUENCE.length) {
+            questionType = QUESTION_SEQUENCE[userIndex];
+          }
+        }
+        
+        // Si encontramos un questionType válido y no está ya marcado, marcar como recopilado
+        if (questionType && questionType in collectedInfo && !collectedInfo[questionType]) {
+          collectedInfo[questionType] = true;
+          preferences[questionType as keyof typeof preferences] = msg.content;
+        }
+      }
+    }
+    
+    // Log para debugging
+    console.log('Collected info:', collectedInfo);
+    console.log('Preferences:', preferences);
+    console.log('Last question type from request:', lastQuestionType);
+    console.log('User messages count:', userMessages.length);
+    console.log('Assistant messages count:', assistantMessages.length);
 
     // Determinar la siguiente pregunta
     let nextQuestionType: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null = null;
@@ -107,19 +165,128 @@ export default async function handler(
     const allCollected = Object.values(collectedInfo).every(v => v === true);
 
     if (allCollected) {
-      // Generar recomendaciones
-      const systemPrompt = `Eres un experto en juegos de mesa. Basándote en la conversación con el usuario, genera recomendaciones de juegos de mesa específicos.
+      // Filtrar productos según las preferencias del usuario
+      let filteredProducts = filterProductsByPreferences(preferences);
+      console.log('Filtered products count (strict):', filteredProducts.length);
+      console.log('Total products in database:', PRODUCTS_DATABASE.length);
+      console.log('Preferences:', preferences);
+
+      // Si no hay resultados con filtros estrictos, relajar algunos filtros
+      if (filteredProducts.length === 0) {
+        console.log('No products found with strict filters, relaxing filters...');
+        
+        // Estrategia: relajar filtros uno por uno, empezando por los menos importantes
+        // 1. Relajar feeling (menos crítico)
+        if (preferences.feeling) {
+          const relaxedPrefs1 = { ...preferences };
+          delete relaxedPrefs1.feeling;
+          filteredProducts = filterProductsByPreferences(relaxedPrefs1);
+          console.log('After relaxing feeling:', filteredProducts.length);
+        }
+        
+        // 2. Relajar duración si aún no hay resultados
+        if (filteredProducts.length === 0 && preferences.duration) {
+          const relaxedPrefs2 = { ...preferences };
+          delete relaxedPrefs2.feeling;
+          delete relaxedPrefs2.duration;
+          filteredProducts = filterProductsByPreferences(relaxedPrefs2);
+          console.log('After relaxing duration:', filteredProducts.length);
+        }
+        
+        // 3. Relajar experiencia si aún no hay resultados
+        if (filteredProducts.length === 0 && preferences.experience) {
+          const relaxedPrefs3 = { ...preferences };
+          delete relaxedPrefs3.feeling;
+          delete relaxedPrefs3.duration;
+          delete relaxedPrefs3.experience;
+          filteredProducts = filterProductsByPreferences(relaxedPrefs3);
+          console.log('After relaxing experience:', filteredProducts.length);
+        }
+        
+        // 4. Si aún no hay resultados, mantener solo edad, jugadores y presupuesto (más importantes)
+        if (filteredProducts.length === 0) {
+          const relaxedPrefs4 = {
+            age: preferences.age,
+            players: preferences.players,
+            budget: preferences.budget,
+          };
+          filteredProducts = filterProductsByPreferences(relaxedPrefs4);
+          console.log('After keeping only age, players, budget:', filteredProducts.length);
+        }
+        
+        // 5. Si aún no hay resultados, usar solo presupuesto y edad
+        if (filteredProducts.length === 0) {
+          const relaxedPrefs5 = {
+            age: preferences.age,
+            budget: preferences.budget,
+          };
+          filteredProducts = filterProductsByPreferences(relaxedPrefs5);
+          console.log('After keeping only age and budget:', filteredProducts.length);
+        }
+        
+        // 6. Último recurso: solo presupuesto
+        if (filteredProducts.length === 0 && preferences.budget) {
+          const relaxedPrefs6 = {
+            budget: preferences.budget,
+          };
+          filteredProducts = filterProductsByPreferences(relaxedPrefs6);
+          console.log('After keeping only budget:', filteredProducts.length);
+        }
+        
+        // 7. Si aún no hay resultados, usar productos aleatorios pero respetando presupuesto si está definido
+        if (filteredProducts.length === 0) {
+          console.log('No products found even with relaxed filters, using random products');
+          if (preferences.budget && preferences.budget !== 'Me da igual') {
+            // Intentar al menos respetar el presupuesto
+            const budgetOnly = filterProductsByPreferences({ budget: preferences.budget });
+            if (budgetOnly.length > 0) {
+              filteredProducts = budgetOnly;
+              console.log('Using products filtered by budget only:', filteredProducts.length);
+            } else {
+              // Si ni siquiera hay productos con ese presupuesto, usar aleatorios
+              filteredProducts = getRandomProducts(10);
+              console.log('Using completely random products:', filteredProducts.length);
+            }
+          } else {
+            // Si no hay restricción de presupuesto, usar aleatorios
+            filteredProducts = getRandomProducts(10);
+            console.log('Using random products (no budget restriction):', filteredProducts.length);
+          }
+        }
+      }
+
+      // Obtener nombres de juegos de los productos filtrados
+      const filteredGameNames = filteredProducts.map(p => p.gameName);
+      
+      // Si hay productos filtrados, usarlos como base
+      let games: string[] = [];
+      let selectedProducts: ProductData[] = [];
+      
+      if (filteredProducts.length > 0) {
+        // Seleccionar hasta 10 juegos aleatorios de los filtrados
+        const shuffled = [...filteredProducts].sort(() => 0.5 - Math.random());
+        selectedProducts = shuffled.slice(0, Math.min(10, shuffled.length));
+        games = selectedProducts.map(p => p.gameName);
+        console.log('Using filtered games:', games);
+        console.log('Selected products count:', selectedProducts.length);
+      }
+
+      // Opcionalmente, usar la IA para refinar o complementar las recomendaciones
+      // Si tenemos menos de 5 juegos filtrados, intentar obtener más de la IA
+      if (games.length < 5) {
+        try {
+          const systemPrompt = `Eres un experto en juegos de mesa. Basándote en la conversación con el usuario, genera recomendaciones de juegos de mesa específicos.
 
 IMPORTANTE: Responde SOLO con un array JSON válido de nombres de juegos en español, sin texto adicional antes o después.
 Formato exacto: ["Juego1", "Juego2", "Juego3", "Juego4", "Juego5"]
 Recomienda entre 5 y 10 juegos de mesa específicos y populares basados en las preferencias del usuario.`;
 
-      const conversationContext = messages
-        .filter(m => m.role !== 'system')
-        .map(m => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`)
-        .join('\n');
+          const conversationContext = messages
+            .filter(m => m.role !== 'system')
+            .map(m => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`)
+            .join('\n');
 
-      const userPrompt = `Basándote en esta conversación, genera recomendaciones de juegos de mesa. La conversación incluye información sobre:
+          const userPrompt = `Basándote en esta conversación, genera recomendaciones de juegos de mesa. La conversación incluye información sobre:
 - Edad de la persona
 - Número de jugadores
 - Duración de partida deseada
@@ -132,81 +299,160 @@ ${conversationContext}
 
 Responde SOLO con un array JSON válido de nombres de juegos en español, sin texto adicional. Ejemplo: ["Catan", "Ticket to Ride", "Azul"]`;
 
-      const aiMessages = [
-        { role: 'system' as const, content: systemPrompt },
-        { role: 'user' as const, content: userPrompt },
-      ];
+          const aiMessages = [
+            { role: 'system' as const, content: systemPrompt },
+            { role: 'user' as const, content: userPrompt },
+          ];
 
-      const response = await aiService.generate(aiMessages, {
-        temperature: 0.7,
-        maxTokens: 500,
+          const response = await aiService.generate(aiMessages, {
+            temperature: 0.7,
+            maxTokens: 500,
+          });
+
+          const aiResponse = response.content;
+
+          // Extraer el array JSON de juegos - intentar múltiples estrategias
+          let aiGames: string[] = [];
+          
+          // Estrategia 1: Buscar array JSON simple en una línea
+          const singleLineMatch = aiResponse.match(/\[[^\]]*\]/);
+          if (singleLineMatch) {
+            try {
+              aiGames = JSON.parse(singleLineMatch[0]);
+            } catch (error) {
+              console.error('Error parsing single line games:', error);
+            }
+          }
+          
+          // Estrategia 2: Buscar array JSON multilínea
+          if (aiGames.length === 0) {
+            const multilineMatch = aiResponse.match(/\[[\s\S]*?\]/);
+            if (multilineMatch) {
+              try {
+                aiGames = JSON.parse(multilineMatch[0]);
+              } catch (error) {
+                console.error('Error parsing multiline games:', error);
+              }
+            }
+          }
+          
+          // Estrategia 3: Buscar después de "recomendaciones:" o similar
+          if (aiGames.length === 0) {
+            const afterColonMatch = aiResponse.match(/:\s*(\[[\s\S]*?\])/);
+            if (afterColonMatch && afterColonMatch[1]) {
+              try {
+                aiGames = JSON.parse(afterColonMatch[1]);
+              } catch (error) {
+                console.error('Error parsing after colon games:', error);
+              }
+            }
+          }
+          
+          // Estrategia 4: Intentar parsear todo el mensaje como JSON
+          if (aiGames.length === 0) {
+            try {
+              const fullJson = JSON.parse(aiResponse);
+              if (Array.isArray(fullJson)) {
+                aiGames = fullJson;
+              }
+            } catch (error) {
+              // No es JSON completo, está bien
+            }
+          }
+          
+          // Estrategia 5: Si la respuesta es solo un array JSON (sin texto)
+          if (aiGames.length === 0) {
+            const trimmedResponse = aiResponse.trim();
+            if (trimmedResponse.startsWith('[') && trimmedResponse.endsWith(']')) {
+              try {
+                aiGames = JSON.parse(trimmedResponse);
+              } catch (error) {
+                console.error('Error parsing direct JSON response:', error);
+              }
+            }
+          }
+          
+          // Combinar juegos filtrados con los de la IA, evitando duplicados
+          // IMPORTANTE: Filtrar también los productos de la IA según las preferencias
+          if (aiGames.length > 0) {
+            const combinedGames = [...games];
+            const combinedProducts = [...selectedProducts];
+            
+            // Obtener todos los productos que cumplen con los filtros para verificación rápida
+            const allFilteredProducts = filterProductsByPreferences(preferences);
+            const filteredAsins = new Set(allFilteredProducts.map(p => p.asin));
+            
+            for (const aiGame of aiGames) {
+              if (!combinedGames.includes(aiGame) && combinedGames.length < 10) {
+                // Buscar el producto en la base de datos
+                const foundProducts = findProductsByGameName(aiGame);
+                if (foundProducts.length > 0) {
+                  // Verificar si el producto encontrado está en los productos filtrados
+                  const matchingProduct = foundProducts.find(p => filteredAsins.has(p.asin));
+                  
+                  // Solo agregar si el producto cumple con los filtros
+                  if (matchingProduct) {
+                    // Verificar que no esté ya en la lista
+                    if (!combinedProducts.some(p => p.asin === matchingProduct.asin)) {
+                      combinedGames.push(aiGame);
+                      combinedProducts.push(matchingProduct);
+                    }
+                  } else {
+                    // Si no cumple con los filtros, no agregarlo
+                    console.log(`Producto ${aiGame} (${foundProducts[0].priceRange}) no cumple con los filtros de presupuesto (${preferences.budget})`);
+                  }
+                }
+              }
+            }
+            games = combinedGames;
+            selectedProducts = combinedProducts.slice(0, 10); // Limitar a 10 productos
+            console.log('Combined games (filtered + AI):', games);
+            console.log('Combined products count:', selectedProducts.length);
+          }
+        } catch (error) {
+          console.error('Error generating AI recommendations:', error);
+          // Continuar con solo los juegos filtrados
+        }
+      }
+
+      // Convertir productos a formato de respuesta con tag de afiliado
+      const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';
+      const productsForResponse = selectedProducts.map((product) => {
+        // Validar y limpiar URLs
+        let imageUrl = product.imageUrl;
+        if (imageUrl && !imageUrl.startsWith('http')) {
+          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
+          imageUrl = undefined;
+        }
+        
+        let amazonUrl = product.amazonUrl;
+        if (!amazonUrl || !amazonUrl.startsWith('http')) {
+          // Si no hay URL válida, crear una basada en el ASIN
+          amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
+        }
+        
+        // Agregar tag de afiliado
+        amazonUrl = addAffiliateTag(amazonUrl, affiliateTag);
+        
+        return {
+          gameName: product.gameName,
+          asin: product.asin,
+          title: product.title,
+          price: product.price,
+          imageUrl: imageUrl,
+          amazonUrl: amazonUrl,
+          delivery: product.delivery || 'Entrega rápida',
+          rating: product.rating,
+          reviewsCount: product.reviewsCount,
+        };
       });
-
-      const aiResponse = response.content;
-
-      // Extraer el array JSON de juegos - intentar múltiples estrategias
-      let games: string[] = [];
       
-      // Estrategia 1: Buscar array JSON simple en una línea
-      const singleLineMatch = aiResponse.match(/\[[^\]]*\]/);
-      if (singleLineMatch) {
-        try {
-          games = JSON.parse(singleLineMatch[0]);
-        } catch (error) {
-          console.error('Error parsing single line games:', error);
-        }
-      }
-      
-      // Estrategia 2: Buscar array JSON multilínea
-      if (games.length === 0) {
-        const multilineMatch = aiResponse.match(/\[[\s\S]*?\]/);
-        if (multilineMatch) {
-          try {
-            games = JSON.parse(multilineMatch[0]);
-          } catch (error) {
-            console.error('Error parsing multiline games:', error);
-          }
-        }
-      }
-      
-      // Estrategia 3: Buscar después de "recomendaciones:" o similar
-      if (games.length === 0) {
-        const afterColonMatch = aiResponse.match(/:\s*(\[[\s\S]*?\])/);
-        if (afterColonMatch && afterColonMatch[1]) {
-          try {
-            games = JSON.parse(afterColonMatch[1]);
-          } catch (error) {
-            console.error('Error parsing after colon games:', error);
-          }
-        }
-      }
-      
-      // Estrategia 4: Intentar parsear todo el mensaje como JSON
-      if (games.length === 0) {
-        try {
-          const fullJson = JSON.parse(aiResponse);
-          if (Array.isArray(fullJson)) {
-            games = fullJson;
-          }
-        } catch (error) {
-          // No es JSON completo, está bien
-        }
-      }
-      
-      // Estrategia 5: Si la respuesta es solo un array JSON (sin texto)
-      if (games.length === 0) {
-        const trimmedResponse = aiResponse.trim();
-        if (trimmedResponse.startsWith('[') && trimmedResponse.endsWith(']')) {
-          try {
-            games = JSON.parse(trimmedResponse);
-          } catch (error) {
-            console.error('Error parsing direct JSON response:', error);
-          }
-        }
-      }
-      
-      console.log('Extracted games:', games);
-      console.log('Games count:', games.length);
+      console.log('Products for response:', productsForResponse.map(p => ({
+        gameName: p.gameName,
+        hasImage: !!p.imageUrl,
+        hasAmazonUrl: !!p.amazonUrl,
+        amazonUrl: p.amazonUrl?.substring(0, 50) + '...',
+      })));
 
       // Crear un mensaje amigable sin el array JSON
       const friendlyMessage = games.length > 0
@@ -218,13 +464,16 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
         message: friendlyMessage,
         recommendationsReady: true,
         games: games.length > 0 ? games : undefined,
+        products: productsForResponse.length > 0 ? productsForResponse : undefined,
       });
     }
 
     // Construir el contexto del sistema para hacer preguntas
     const systemPrompt = `Eres un asistente experto en juegos de mesa que ayuda a encontrar el juego perfecto para regalar.
 
-Tu objetivo es hacer preguntas DIRECTAS y CLARAS, sin opiniones ni explicaciones adicionales. Haz UNA pregunta a la vez siguiendo este orden:
+CRÍTICO: Debes hacer EXACTAMENTE la pregunta que se te indique, en el orden especificado. NO cambies el orden ni hagas preguntas diferentes.
+
+El orden de preguntas es:
 1. Edad: "¿Qué edad tiene la persona a la que va dirigido el juego?"
 2. Jugadores: "¿Cuántas personas suelen jugar juntas?"
 3. Duración: "¿Cuánto tiempo quieres que dure una partida?"
@@ -233,8 +482,9 @@ Tu objetivo es hacer preguntas DIRECTAS y CLARAS, sin opiniones ni explicaciones
 6. Presupuesto: "Presupuesto máximo"
 
 IMPORTANTE:
-- Haz SOLO la pregunta directa, sin explicaciones ni opiniones
-- No agregues texto adicional como "¡Genial!" o "Perfecto"
+- Haz SOLO la pregunta exacta que se te indique, sin modificaciones
+- NO cambies el orden de las preguntas
+- NO agregues texto adicional como "¡Genial!" o "Perfecto"
 - Sé breve y directo
 - NO menciones opciones en la pregunta, solo haz la pregunta`;
 
@@ -266,7 +516,13 @@ IMPORTANTE:
       .map(m => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`)
       .join('\n');
 
-    const userPrompt = `${questionPrompt}\n\nConversación hasta ahora:\n${conversationContext}`;
+    const questionNumber = nextQuestionType ? QUESTION_SEQUENCE.indexOf(nextQuestionType) + 1 : 0;
+    const userPrompt = `${questionPrompt}
+
+IMPORTANTE: Haz EXACTAMENTE esta pregunta, sin modificaciones ni texto adicional. Esta es la pregunta ${questionNumber} de ${QUESTION_SEQUENCE.length} en el orden establecido.
+
+Conversación hasta ahora:
+${conversationContext}`;
 
     const aiMessages = [
       { role: 'system' as const, content: systemPrompt },
