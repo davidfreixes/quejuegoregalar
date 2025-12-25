@@ -273,7 +273,7 @@ export default function ChatPage() {
       <ModernHeader onStart={() => router.push('/')} />
 
       {/* Chat Container */}
-      <div className="flex-1 flex flex-col max-w-4xl mx-auto w-full px-4 pt-24 pb-8">
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
         {/* Messages */}
         <div className="flex-1 overflow-y-auto space-y-6 mb-6">
           {messages.map((message) => {
@@ -302,14 +302,14 @@ export default function ChatPage() {
 
                 {/* Options Buttons */}
                 {showOptions && (
-                  <div className="flex justify-start mt-3 mb-6">
-                    <div className="max-w-[80%] md:max-w-[70%] flex flex-wrap gap-2">
+                  <div className="flex justify-start mt-2 mb-4">
+                    <div className="max-w-[80%] md:max-w-[70%] flex flex-wrap gap-1.5">
                       {options.map((option, index) => (
                         <button
                           key={index}
                           onClick={() => handleOptionClick(option, message.questionType!)}
                           disabled={isLoading}
-                          className="cursor-pointer px-4 py-2 bg-white border-2 border-slate-200 rounded-xl hover:border-orange-500 hover:bg-orange-50 text-slate-900 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                          className="cursor-pointer px-3 py-1.5 text-sm bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg hover:border-orange-400 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 text-slate-700 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md hover:-translate-y-0.5"
                         >
                           {option}
                         </button>
@@ -321,7 +321,7 @@ export default function ChatPage() {
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (
                   <div className="flex justify-start mt-4 mb-6">
-                    <div className="w-full max-w-[90%]">
+                    <div className="w-full">
                       {isLoadingProducts ? (
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
                           <div className="flex items-center justify-center gap-3">
