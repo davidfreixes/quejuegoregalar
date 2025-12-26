@@ -3,7 +3,10 @@
  * Ejecutar con: npx ts-node scripts/validate-products.ts
  */
 
-import { validateAllProducts, PRODUCTS_DATABASE } from '../lib/products-database';
+import {
+  validateAllProducts,
+  PRODUCTS_DATABASE,
+} from '../lib/products-database';
 
 console.log('🔍 Validando productos en la base de datos...\n');
 
@@ -70,22 +73,26 @@ let issues = 0;
 PRODUCTS_DATABASE.forEach((product) => {
   // Validar que minPlayers <= maxPlayers
   if (product.minPlayers > product.maxPlayers) {
-    console.log(`⚠️  ${product.gameName}: minPlayers (${product.minPlayers}) > maxPlayers (${product.maxPlayers})`);
+    console.log(
+      `⚠️  ${product.gameName}: minPlayers (${product.minPlayers}) > maxPlayers (${product.maxPlayers})`
+    );
     issues++;
   }
-  
+
   // Validar que minDuration <= maxDuration
   if (product.minDuration > product.maxDuration) {
-    console.log(`⚠️  ${product.gameName}: minDuration (${product.minDuration}) > maxDuration (${product.maxDuration})`);
+    console.log(
+      `⚠️  ${product.gameName}: minDuration (${product.minDuration}) > maxDuration (${product.maxDuration})`
+    );
     issues++;
   }
-  
+
   // Validar que ageRange no esté vacío
   if (product.ageRange.length === 0) {
     console.log(`⚠️  ${product.gameName}: ageRange está vacío`);
     issues++;
   }
-  
+
   // Validar que feeling no esté vacío
   if (product.feeling.length === 0) {
     console.log(`⚠️  ${product.gameName}: feeling está vacío`);
@@ -96,8 +103,9 @@ PRODUCTS_DATABASE.forEach((product) => {
 if (issues === 0) {
   console.log('✅ Todas las características de filtrado son coherentes!\n');
 } else {
-  console.log(`\n⚠️  Se encontraron ${issues} problemas con las características de filtrado\n`);
+  console.log(
+    `\n⚠️  Se encontraron ${issues} problemas con las características de filtrado\n`
+  );
 }
 
 console.log('✨ Validación completada!');
-
