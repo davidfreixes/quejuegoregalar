@@ -40,12 +40,12 @@ export default function Home() {
             backgroundImage: "url('/img/hero.jpg')",
           }}
         >
-          <div className="absolute inset-0 bg-white/60 backdrop-blur-md" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
         </div>
         {/* Contenedor principal con glassmorphism - compacto y centrado */}
-        <div className="relative z-10 w-full max-w-4xl bg-white/30 backdrop-blur-sm rounded-2xl shadow-2xl p-8 md:p-10 border border-white/30">
+        <div className="relative z-10 w-full max-w-5xl bg-white/40 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-10 border border-white/50">
           {/* Título */}
-          <ModernHeroSection className="mb-8" />
+          <ModernHeroSection className="mb-10" />
 
           {/* Chat - PROTAGONISTA */}
           <div className="space-y-6 mb-8">
@@ -55,31 +55,38 @@ export default function Home() {
             </div>
 
             {/* Audience Buttons - Justo debajo del chat */}
-            <div>
-              <AudienceButtons onSelect={handleAudienceSelect} />
-            </div>
+            <AudienceButtons onSelect={handleAudienceSelect} />
           </div>
 
           {/* Línea de separación */}
-          <div className="border-t border-slate-200/80 my-8"></div>
+          <div className="border-t border-slate-300/60 my-8"></div>
 
           {/* Features Section - 3 características */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex flex-col items-center text-center">
-              <StarIcon className="h-12 w-12 text-yellow-500 mb-3" />
-              <p className="text-slate-700 font-medium">Bien valorados</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="flex flex-col items-center text-center group">
+              <div className="p-3 rounded-2xl bg-yellow-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
+                <StarIcon className="h-10 w-10 text-yellow-600" />
+              </div>
+              <p className="text-slate-800 font-semibold text-lg">Bien valorados</p>
+              <p className="text-slate-600 text-sm mt-1">Juegos con excelentes reseñas</p>
             </div>
-            <div className="flex flex-col items-center text-center">
-              <UserGroupIcon className="h-12 w-12 text-blue-500 mb-3" />
-              <p className="text-slate-700 font-medium">
-                Funciona para casi todo el mundo
+            <div className="flex flex-col items-center text-center group">
+              <div className="p-3 rounded-2xl bg-blue-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
+                <UserGroupIcon className="h-10 w-10 text-blue-600" />
+              </div>
+              <p className="text-slate-800 font-semibold text-lg">
+                Para todos
               </p>
+              <p className="text-slate-600 text-sm mt-1">Funciona para cualquier tipo de jugador</p>
             </div>
-            <div className="flex flex-col items-center text-center">
-              <ClockIcon className="h-12 w-12 text-blue-500 mb-3" />
-              <p className="text-slate-700 font-medium">
-                Fáciles de explicar y jugar
+            <div className="flex flex-col items-center text-center group">
+              <div className="p-3 rounded-2xl bg-orange-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
+                <ClockIcon className="h-10 w-10 text-orange-600" />
+              </div>
+              <p className="text-slate-800 font-semibold text-lg">
+                Fáciles de jugar
               </p>
+              <p className="text-slate-600 text-sm mt-1">Rápido de aprender y explicar</p>
             </div>
           </div>
         </div>

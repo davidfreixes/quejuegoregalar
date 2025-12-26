@@ -37,13 +37,25 @@ export default function ChatPage() {
 
   // Inicializar con mensaje de bienvenida de la IA
   useEffect(() => {
+    const context = router.query.context as string | undefined;
+    
+    let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
+    
+    if (context) {
+      // Si hay contexto, mencionarlo en el mensaje de bienvenida
+      welcomeContent += `Veo que estás buscando algo para: ${context.toLowerCase()}.\n\n`;
+    }
+    
+    welcomeContent += 'Para empezar, ¿qué edad tiene la persona a la que va dirigido el juego?';
+    
     const welcomeMessage: Message = {
       id: '1',
       role: 'assistant',
-      content: '¡Hola! 👋 Te ayudo a encontrar el juego de mesa perfecto.\n\n¿Qué edad tiene la persona a la que va dirigido el juego?',
+      content: welcomeContent,
       timestamp: new Date(),
       questionType: 'age',
     };
+    
     setMessages([welcomeMessage]);
     setIsInitializing(false);
     
@@ -51,7 +63,7 @@ export default function ChatPage() {
     setTimeout(() => {
       inputRef.current?.focus();
     }, 500);
-  }, []);
+  }, [router.query.context]);
 
   // Scroll automático al final cuando hay nuevos mensajes
   useEffect(() => {
@@ -326,11 +338,11 @@ export default function ChatPage() {
                   <div
                     className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-6 py-4 ${
                       message.role === 'user'
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-white/90 backdrop-blur-sm text-slate-900 border border-slate-200 shadow-lg'
+                        ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg'
+                        : 'bg-white/95 backdrop-blur-sm text-slate-900 border border-slate-200/80 shadow-md'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap leading-relaxed">
+                    <p className="whitespace-pre-wrap leading-relaxed text-base">
                       {message.content}
                     </p>
                   </div>
@@ -345,7 +357,7 @@ export default function ChatPage() {
                           key={index}
                           onClick={() => handleOptionClick(option, message.questionType!)}
                           disabled={isLoading}
-                          className="cursor-pointer px-3 py-1.5 text-sm bg-white/90 backdrop-blur-sm border border-slate-200 rounded-lg hover:border-orange-400 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 text-slate-700 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                          className="cursor-pointer px-4 py-2.5 text-sm bg-white/95 backdrop-blur-sm border-2 border-slate-200 rounded-xl hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95"
                         >
                           {option}
                         </button>
@@ -431,7 +443,7 @@ export default function ChatPage() {
             <button
               onClick={handleSend}
               disabled={!input.trim() || isLoading || isInitializing}
-              className="px-6 py-3 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-6 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
             >
               <PaperAirplaneIcon className="w-5 h-5" />
               <span className="hidden sm:inline">Enviar</span>

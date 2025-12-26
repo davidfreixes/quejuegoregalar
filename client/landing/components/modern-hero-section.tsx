@@ -1,24 +1,29 @@
-"use client";
+'use client';
 
-import React from "react";
+import React from 'react';
 
 interface ModernHeroSectionProps {
   className?: string;
 }
 
 const ModernHeroSection: React.FC<ModernHeroSectionProps> = ({
-  className = "",
+  className = '',
 }) => {
   return (
     <div className={`text-center ${className}`}>
-      <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3 leading-tight">
-        La <span className="text-orange-500">IA</span> que te ayuda a acertar
-        con un juego de mesa en 1 minuto
+      <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 mb-4 leading-tight">
+        Encuentra el juego perfecto
+        <br />
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600">
+          en menos de 1 minuto
+        </span>
       </h1>
 
       {/* Subtitle */}
-      <p className="text-base sm:text-lg text-slate-700">
-        Sin saber de juegos. Resultados muy seguros.
+      <p className="text-base sm:text-base text-slate-600 max-w-2xl mx-auto">
+        Responde unas preguntas rápidas y nuestra{' '}
+        <span className="font-semibold text-slate-800">IA</span> te recomendará
+        los mejores juegos de mesa
       </p>
     </div>
   );
