@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import ModernHeader from '@client/landing/components/modern-header';
+import ChatHeader from '@client/landing/components/chat-header';
 import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
 
@@ -316,9 +316,45 @@ export default function ChatPage() {
     sendMessage(updatedMessages, null);
   };
 
+  const handleNewChat = () => {
+    // Limpiar el estado del chat
+    setMessages([]);
+    setRecommendedProducts([]);
+    setInput('');
+    setIsLoading(false);
+    setIsInitializing(true);
+    
+    // Reiniciar con mensaje de bienvenida
+    const context = router.query.context as string | undefined;
+    
+    let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
+    
+    if (context) {
+      welcomeContent += `Veo que estás buscando algo para: ${context.toLowerCase()}.\n\n`;
+    }
+    
+    welcomeContent += 'Para empezar, ¿qué edad tiene la persona a la que va dirigido el juego?';
+    
+    const welcomeMessage: Message = {
+      id: '1',
+      role: 'assistant',
+      content: welcomeContent,
+      timestamp: new Date(),
+      questionType: 'age',
+    };
+    
+    setMessages([welcomeMessage]);
+    setIsInitializing(false);
+    
+    // Focus en el input después de un momento
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 500);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
-      <ModernHeader onStart={() => router.push('/')} />
+      <ChatHeader onNewChat={handleNewChat} />
 
       {/* Chat Container */}
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
