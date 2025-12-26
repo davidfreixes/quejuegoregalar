@@ -418,12 +418,9 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
       // Convertir productos a formato de respuesta con tag de afiliado
       const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';
       const productsForResponse = selectedProducts.map((product) => {
-        // Validar y limpiar URLs
+        // Validar y limpiar URLs - permitir rutas locales (empiezan con /) y URLs externas (http/https)
         let imageUrl = product.imageUrl;
-        if (imageUrl && !imageUrl.startsWith('http')) {
-          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
-          imageUrl = undefined;
-        }
+        
         
         let amazonUrl = product.amazonUrl;
         if (!amazonUrl || !amazonUrl.startsWith('http')) {

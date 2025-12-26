@@ -171,6 +171,7 @@ export default function ProductCarousel({
                     priority={index < 3} // Priorizar las primeras 3 imágenes
                     onError={(e) => {
                       console.error(`Error loading image for ${product.title}:`, product.imageUrl);
+                      console.error('Error details:', e);
                       // Marcar esta imagen como fallida
                       setFailedImages((prev) => new Set(prev).add(productId));
                     }}

@@ -161,7 +161,7 @@ export default function ChatPage() {
                 id: p.asin || `product-${Date.now()}-${Math.random()}`,
                 title: p.title || p.gameName || 'Producto sin título',
                 price: p.price,
-                imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+                imageUrl: p.imageUrl,
                 amazonUrl: amazonUrl,
                 delivery: p.delivery || 'Entrega rápida',
               };

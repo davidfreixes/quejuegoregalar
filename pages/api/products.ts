@@ -76,12 +76,8 @@ async function searchAmazonProducts(
     if (localProducts.length > 0) {
       // Convertir ProductData a AmazonProduct y agregar tag de afiliado
       return localProducts.map((product): AmazonProduct => {
-        // Validar URLs
+        // Las imágenes son locales, no necesitan validación
         let imageUrl = product.imageUrl;
-        if (imageUrl && !imageUrl.startsWith('http')) {
-          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
-          imageUrl = undefined;
-        }
         
         let amazonUrl = product.amazonUrl;
         if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -109,12 +105,8 @@ async function searchAmazonProducts(
     const randomProducts = getRandomProducts(2);
     if (randomProducts.length > 0) {
       return randomProducts.map((product): AmazonProduct => {
-        // Validar URLs
+        // Las imágenes son locales, no necesitan validación
         let imageUrl = product.imageUrl;
-        if (imageUrl && !imageUrl.startsWith('http')) {
-          console.warn(`Invalid imageUrl for ${product.gameName}: ${imageUrl}`);
-          imageUrl = undefined;
-        }
         
         let amazonUrl = product.amazonUrl;
         if (!amazonUrl || !amazonUrl.startsWith('http')) {

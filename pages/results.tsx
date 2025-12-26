@@ -47,7 +47,7 @@ export default function ResultsPage() {
             id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
             title: p.title || p.gameName || 'Producto sin título',
             price: p.price,
-            imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+            imageUrl: p.imageUrl,
             amazonUrl: amazonUrl,
             delivery: p.delivery || 'Entrega rápida',
             asin: p.asin,
@@ -135,7 +135,7 @@ export default function ResultsPage() {
               id: p.asin || p.gameName || `product-${Date.now()}-${Math.random()}`,
               title: p.title || p.gameName || 'Producto sin título',
               price: p.price,
-              imageUrl: p.imageUrl && p.imageUrl.startsWith('http') ? p.imageUrl : undefined,
+              imageUrl: p.imageUrl,
               amazonUrl: amazonUrl,
               delivery: p.delivery || 'Entrega rápida',
             };
