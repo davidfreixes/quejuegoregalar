@@ -27,23 +27,23 @@ const SearchInput: React.FC<SearchInputProps> = ({
 
   return (
     <div className={`w-full max-w-2xl ${className}`}>
-      <form onSubmit={handleSubmit} className="flex gap-3 w-full">
+      <form onSubmit={handleSubmit} className="flex gap-2 w-full">
         <div className="flex-1 relative">
-          <SparklesIcon className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-orange-500" />
+          <SparklesIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orange-500" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ej: Para mi sobrino de 8 años..."
-            className="w-full pl-12 pr-4 py-4 rounded-xl border-2 border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-slate-700 placeholder-slate-400 bg-white shadow-sm hover:border-slate-300 transition-colors text-base"
+            className="w-full pl-10 pr-3 py-3 rounded-lg border-2 border-slate-200 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 text-slate-700 placeholder-slate-400 bg-white shadow-sm hover:border-slate-300 transition-colors text-sm"
           />
         </div>
         <button
           type="submit"
-          className="px-6 py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center gap-2 whitespace-nowrap"
+          className="px-5 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center gap-2 whitespace-nowrap text-sm"
         >
           <span>Empezar</span>
-          <ArrowRightIcon className="w-5 h-5" />
+          <ArrowRightIcon className="w-4 h-4" />
         </button>
       </form>
     </div>

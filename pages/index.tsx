@@ -32,7 +32,7 @@ export default function Home() {
       <ModernHeader onStart={handleStart} />
 
       {/* Hero Section - Título y Chat con imagen de fondo */}
-      <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-12 pt-24">
+      <div className="relative min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 pt-20">
         {/* Background con blur - solo en hero */}
         <div
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -43,12 +43,12 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
         </div>
         {/* Contenedor principal con glassmorphism - compacto y centrado */}
-        <div className="relative z-10 w-full max-w-5xl bg-white/40 backdrop-blur-xl rounded-3xl shadow-2xl p-8 md:p-10 border border-white/50">
+        <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-2xl shadow-2xl p-6 md:p-8 border border-white/50">
           {/* Título */}
-          <ModernHeroSection className="mb-10" />
+          <ModernHeroSection className="mb-6" />
 
           {/* Chat - PROTAGONISTA */}
-          <div className="space-y-6 mb-8">
+          <div className="space-y-4 mb-6">
             {/* Search Input - Más prominente */}
             <div className="flex justify-center">
               <SearchInput onSearch={handleSearch} onStart={handleStart} />
@@ -59,34 +59,34 @@ export default function Home() {
           </div>
 
           {/* Línea de separación */}
-          <div className="border-t border-slate-300/60 my-8"></div>
+          <div className="border-t border-slate-300/60 my-5"></div>
 
           {/* Features Section - 3 características */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="flex flex-col items-center text-center group">
-              <div className="p-3 rounded-2xl bg-yellow-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
-                <StarIcon className="h-10 w-10 text-yellow-600" />
+              <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
+                <StarIcon className="h-7 w-7 text-yellow-600" />
               </div>
-              <p className="text-slate-800 font-semibold text-lg">Bien valorados</p>
-              <p className="text-slate-600 text-sm mt-1">Juegos con excelentes reseñas</p>
+              <p className="text-slate-800 font-semibold text-base">Bien valorados</p>
+              <p className="text-slate-600 text-xs mt-1">Juegos con excelentes reseñas</p>
             </div>
             <div className="flex flex-col items-center text-center group">
-              <div className="p-3 rounded-2xl bg-blue-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
-                <UserGroupIcon className="h-10 w-10 text-blue-600" />
+              <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
+                <UserGroupIcon className="h-7 w-7 text-blue-600" />
               </div>
-              <p className="text-slate-800 font-semibold text-lg">
+              <p className="text-slate-800 font-semibold text-base">
                 Para todos
               </p>
-              <p className="text-slate-600 text-sm mt-1">Funciona para cualquier tipo de jugador</p>
+              <p className="text-slate-600 text-xs mt-1">Funciona para cualquier tipo de jugador</p>
             </div>
             <div className="flex flex-col items-center text-center group">
-              <div className="p-3 rounded-2xl bg-orange-100/80 backdrop-blur-sm mb-4 group-hover:scale-110 transition-transform">
-                <ClockIcon className="h-10 w-10 text-orange-600" />
+              <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
+                <ClockIcon className="h-7 w-7 text-orange-600" />
               </div>
-              <p className="text-slate-800 font-semibold text-lg">
+              <p className="text-slate-800 font-semibold text-base">
                 Fáciles de jugar
               </p>
-              <p className="text-slate-600 text-sm mt-1">Rápido de aprender y explicar</p>
+              <p className="text-slate-600 text-xs mt-1">Rápido de aprender y explicar</p>
             </div>
           </div>
         </div>
