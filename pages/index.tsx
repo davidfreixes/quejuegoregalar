@@ -1,4 +1,6 @@
-import React from "react";
+'use client';
+
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import ModernHeader from "@client/landing/components/modern-header";
 import ModernHeroSection from "@client/landing/components/modern-hero-section";
@@ -9,10 +11,12 @@ import BenefitsSection from "@client/landing/components/benefits-section";
 import TestimonialsSection from "@client/landing/components/testimonials-section";
 import FinalCTASection from "@client/landing/components/final-cta-section";
 import Footer from "@client/landing/components/footer";
+import PageLoader from "@client/landing/components/page-loader";
 import { StarIcon, UserGroupIcon, ClockIcon } from "@heroicons/react/24/solid";
 
 export default function Home() {
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleSearch = () => {
     router.push("/chat");
@@ -26,8 +30,94 @@ export default function Home() {
     router.push("/chat");
   };
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const checkImagesLoaded = () => {
+      const imageLoadPromises: Promise<void>[] = [];
+
+      // Verificar imágenes normales
+      const images = document.querySelectorAll('img');
+      images.forEach((img) => {
+        if (img.complete) {
+          return;
+        }
+        const promise = new Promise<void>((resolve) => {
+          img.addEventListener('load', () => resolve(), { once: true });
+          img.addEventListener('error', () => resolve(), { once: true });
+        });
+        imageLoadPromises.push(promise);
+      });
+
+      // Verificar imagen de fondo del hero
+      const heroBgDiv = document.querySelector('[style*="background-image"]');
+      if (heroBgDiv) {
+        const bgImage = window.getComputedStyle(heroBgDiv).backgroundImage;
+        const urlMatch = bgImage.match(/url\(['"]?([^'"]+)['"]?\)/);
+        
+        if (urlMatch && urlMatch[1]) {
+          const img = new Image();
+          const promise = new Promise<void>((resolve) => {
+            if (img.complete) {
+              resolve();
+            } else {
+              img.addEventListener('load', () => resolve(), { once: true });
+              img.addEventListener('error', () => resolve(), { once: true });
+            }
+          });
+          img.src = urlMatch[1];
+          imageLoadPromises.push(promise);
+        }
+      }
+
+      // Si no hay imágenes que cargar, ocultar loader inmediatamente
+      if (imageLoadPromises.length === 0) {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+        return;
+      }
+
+      // Esperar a que todas las imágenes se carguen
+      Promise.all(imageLoadPromises).then(() => {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      });
+    };
+
+    // Esperar a que el DOM esté listo
+    if (document.readyState === 'complete') {
+      setTimeout(checkImagesLoaded, 150);
+    } else {
+      const handleLoad = () => {
+        setTimeout(checkImagesLoaded, 150);
+      };
+      window.addEventListener('load', handleLoad);
+      
+      return () => {
+        isMounted = false;
+        window.removeEventListener('load', handleLoad);
+      };
+    }
+
+    // Timeout de seguridad: ocultar loader después de 3 segundos máximo
+    const timeout = setTimeout(() => {
+      if (isMounted) {
+        setIsLoading(false);
+      }
+    }, 3000);
+
+    return () => {
+      isMounted = false;
+      clearTimeout(timeout);
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen">
+    <>
+      <PageLoader isLoading={isLoading} />
+      <div className={`min-h-screen ${isLoading ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}>
       {/* Header */}
       <ModernHeader onStart={handleStart} />
 
@@ -110,5 +200,6 @@ export default function Home() {
         <Footer />
       </div>
     </div>
+    </>
   );
 }
