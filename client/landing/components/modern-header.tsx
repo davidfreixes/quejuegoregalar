@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRightIcon } from "@heroicons/react/24/outline";
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 interface ModernHeaderProps {
   onStart?: () => void;
@@ -16,9 +16,9 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
       setIsScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener('scroll', handleScroll);
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener('scroll', handleScroll);
     };
   }, []);
 
@@ -26,8 +26,8 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
     <header
       className={`fixed w-full ${
         isScrolled
-          ? "bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm"
-          : "bg-transparent"
+          ? 'bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm'
+          : 'bg-transparent'
       } z-50 transition-all duration-300`}
     >
       <div className="max-w-7xl mx-auto px-6">
@@ -37,10 +37,10 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
             <Link href="/">
               <h2
                 className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 ${
-                  isScrolled ? "text-xl" : "text-2xl"
+                  isScrolled ? 'text-xl' : 'text-2xl'
                 } text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
               >
-                QueJuegoRegalar
+                RegalarJuego
               </h2>
             </Link>
           </div>

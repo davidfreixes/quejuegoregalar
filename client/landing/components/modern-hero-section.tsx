@@ -11,7 +11,7 @@ const ModernHeroSection: React.FC<ModernHeroSectionProps> = ({
 }) => {
   return (
     <div className={`text-center ${className}`}>
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3 leading-tight">
+      <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-3 leading-tight">
         Encuentra el juego perfecto
         <br />
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600">

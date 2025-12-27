@@ -40,10 +40,10 @@ const SearchInput: React.FC<SearchInputProps> = ({
         </div>
         <button
           type="submit"
-          className="px-5 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center gap-2 whitespace-nowrap text-sm"
+          className="px-3 py-3 md:px-5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap text-sm"
         >
-          <span>Empezar</span>
-          <ArrowRightIcon className="w-4 h-4" />
+          <span className="hidden md:inline">Empezar</span>
+          <ArrowRightIcon className="w-4 h-4 md:w-4 md:h-4" />
         </button>
       </form>
     </div>
