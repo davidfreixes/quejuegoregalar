@@ -11,18 +11,29 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | null;
+  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
   games?: string[]; // Juegos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
-  age: ['2–4 años', '5–7 años', '8–11 años', '12+ años', 'Familia'],
+  age: ['2–4 años', '5–7 años', '8–11 años', '12+ años'],
   players: ['2', '3–4', '5 o más'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
-  feeling: ['Reírse y pasarlo bien', 'Jugar todos juntos', 'Algo tranquilo', 'Algo diferente'],
+  feeling: [
+    'Pensar y planificar (estrategia, lógica)',
+    'Resolver retos o acertijos (puzzles, deducción)',
+    'Competir de forma ligera (ganar/perder sin estrés)',
+    'Jugar cooperando (todos juntos contra el juego)',
+    'Reírse y sorprenderse (party, social)',
+    'No lo sé / algo sencillo (fallback seguro)',
+  ],
   budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
+  additional: ['Sí, quiero añadir algo', 'No, ya está todo'],
 };
+
+// Tipos de preguntas que permiten múltiples selecciones
+const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling'> = ['duration', 'feeling'];
 
 export default function ChatPage() {
   const router = useRouter();
@@ -34,6 +45,7 @@ export default function ChatPage() {
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
 
   // Inicializar con mensaje de bienvenida de la IA
   useEffect(() => {
@@ -71,20 +83,60 @@ export default function ChatPage() {
   }, [messages]);
 
   const handleOptionClick = (option: string, questionType: string) => {
-    // Enviar la opción seleccionada como si fuera un mensaje del usuario
+    const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(questionType as 'duration' | 'feeling');
+    
+    if (allowsMultiple) {
+      // Para preguntas de selección múltiple, agregar/quitar de la lista
+      setSelectedOptions((prev) => {
+        const currentSelections = prev[questionType] || [];
+        const isSelected = currentSelections.includes(option);
+        const newSelections = isSelected
+          ? currentSelections.filter((o) => o !== option)
+          : [...currentSelections, option];
+        
+        return {
+          ...prev,
+          [questionType]: newSelections,
+        };
+      });
+    } else {
+      // Para preguntas de selección única, enviar inmediatamente
+      const userMessage: Message = {
+        id: Date.now().toString(),
+        role: 'user',
+        content: option,
+        timestamp: new Date(),
+      };
+
+      const currentMessages = [...messages, userMessage];
+      setMessages(currentMessages);
+      setIsLoading(true);
+      sendMessage(currentMessages, questionType);
+    }
+  };
+
+  const handleConfirmMultipleSelection = (questionType: string) => {
+    const selections = selectedOptions[questionType] || [];
+    if (selections.length === 0) return;
+
     const userMessage: Message = {
       id: Date.now().toString(),
       role: 'user',
-      content: option,
+      content: selections.join(', '),
       timestamp: new Date(),
     };
 
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
     setIsLoading(true);
-
-    // Usar el questionType del último mensaje del asistente (que es la pregunta que se está respondiendo)
-    // El questionType pasado como parámetro es el mismo que el del último mensaje del asistente
+    
+    // Limpiar selecciones
+    setSelectedOptions((prev) => {
+      const newState = { ...prev };
+      delete newState[questionType];
+      return newState;
+    });
+    
     sendMessage(currentMessages, questionType);
   };
 
@@ -228,6 +280,8 @@ export default function ChatPage() {
 
   const getOptionsForQuestion = (questionType: string | null | undefined): string[] => {
     if (!questionType || !(questionType in QUESTION_OPTIONS)) return [];
+    // La pregunta 'additional-info' es abierta, no tiene opciones
+    if (questionType === 'additional-info') return [];
     return QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
   };
 
@@ -385,22 +439,48 @@ export default function ChatPage() {
                 </div>
 
                 {/* Options Buttons */}
-                {showOptions && (
-                  <div className="flex justify-start mt-2 mb-4">
-                    <div className="max-w-[80%] md:max-w-[70%] flex flex-wrap gap-1.5">
-                      {options.map((option, index) => (
-                        <button
-                          key={index}
-                          onClick={() => handleOptionClick(option, message.questionType!)}
-                          disabled={isLoading}
-                          className="cursor-pointer px-4 py-2.5 text-sm bg-white/95 backdrop-blur-sm border-2 border-slate-200 rounded-xl hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700 font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95"
-                        >
-                          {option}
-                        </button>
-                      ))}
+                {showOptions && (() => {
+                  const questionType = message.questionType!;
+                  const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(questionType as 'duration' | 'feeling');
+                  const currentSelections = selectedOptions[questionType] || [];
+                  
+                  return (
+                    <div className="flex justify-start mt-2 mb-4">
+                      <div className="max-w-[80%] md:max-w-[70%]">
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {options.map((option, index) => {
+                            const isSelected = currentSelections.includes(option);
+                            return (
+                              <button
+                                key={index}
+                                onClick={() => handleOptionClick(option, questionType)}
+                                disabled={isLoading}
+                                className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
+                                  isSelected && allowsMultiple
+                                    ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
+                                    : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
+                                }`}
+                              >
+                                {option}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {allowsMultiple && currentSelections.length > 0 && (
+                          <div className="mt-2">
+                            <button
+                              onClick={() => handleConfirmMultipleSelection(questionType)}
+                              disabled={isLoading}
+                              className="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+                            >
+                              Continuar ({currentSelections.length} seleccionada{currentSelections.length > 1 ? 's' : ''})
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (

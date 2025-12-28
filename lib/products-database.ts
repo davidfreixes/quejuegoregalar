@@ -44,7 +44,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['divertido'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -107,7 +107,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'cooperativo'],
+    feeling: ['divertido'], // Party/social - deducción y risas
     priceRange: '20-30',
   },
   {
@@ -128,7 +128,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 70,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['tranquilo', 'diferente'], // Puzzle/estrategia
     priceRange: '45+',
   },
   {
@@ -170,7 +170,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['divertido', 'tranquilo'], // Competir de forma ligera
     priceRange: '20-30',
   },
   {
@@ -191,7 +191,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'intermediate',
-    feeling: ['divertido'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -212,7 +212,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'diferente'],
+    feeling: ['divertido'], // Party/social - creatividad y risas
     priceRange: '30-45',
   },
   {
@@ -233,7 +233,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['divertido', 'tranquilo'], // Competir de forma ligera
     priceRange: '20-30',
   },
   {
@@ -254,7 +254,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['divertido'], // Party/social
     priceRange: '30-45',
   },
   {
@@ -296,7 +296,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['divertido'], // Party/social
     priceRange: '<20',
   },
   {
@@ -317,7 +317,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'intermediate',
-    feeling: ['divertido', 'diferente'],
+    feeling: ['divertido'], // Party/social - deducción y risas
     priceRange: '20-30',
   },
   {
@@ -359,7 +359,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['tranquilo', 'diferente'], // Puzzle/estrategia
     priceRange: '20-30',
   },
   {
@@ -380,7 +380,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['diferente'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -422,7 +422,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo', 'divertido'],
+    feeling: ['cooperativo'], // Cooperativo puro
     priceRange: '<20',
   },
   {
@@ -464,7 +464,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['divertido'], // Party/social - empujar su suerte
     priceRange: '45+',
   },
   {
@@ -485,7 +485,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -504,7 +504,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 150,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -542,7 +542,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 120,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -656,7 +656,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 60,
     experienceLevel: 'intermediate',
-    feeling: ['divertido', 'diferente'],
+    feeling: ['divertido'], // Party/social - temática única y divertida
     priceRange: '45+',
   },
   {
@@ -694,7 +694,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 115,
     experienceLevel: 'advanced',
-    feeling: ['diferente'],
+    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -1691,9 +1691,9 @@ export function getRandomProducts(count: number = 2): ProductData[] {
 export function filterProductsByPreferences(preferences: {
   age?: string;
   players?: string;
-  duration?: string;
+  duration?: string | string[];
   experience?: string;
-  feeling?: string;
+  feeling?: string | string[];
   budget?: string;
 }): ProductData[] {
   let filtered = [...PRODUCTS_DATABASE];
@@ -1730,7 +1730,7 @@ export function filterProductsByPreferences(preferences: {
     }
   }
 
-  // Filtrar por duración
+  // Filtrar por duración (soporta selecciones múltiples)
   if (preferences.duration) {
     const durationMapping: Record<string, { min: number; max: number }> = {
       '15-30 minutos': { min: 15, max: 30 },
@@ -1738,13 +1738,24 @@ export function filterProductsByPreferences(preferences: {
       '1-2 horas': { min: 60, max: 120 },
       'Más de 2 horas': { min: 120, max: 999 },
     };
-    const targetDuration = durationMapping[preferences.duration];
-    if (targetDuration) {
-      filtered = filtered.filter(
-        (product) =>
+    
+    // Manejar selecciones múltiples (array) o selección única (string)
+    const durations = Array.isArray(preferences.duration) 
+      ? preferences.duration 
+      : [preferences.duration];
+    
+    const targetDurations = durations
+      .map(d => durationMapping[d])
+      .filter(d => d !== undefined);
+    
+    if (targetDurations.length > 0) {
+      filtered = filtered.filter((product) => {
+        // Un producto coincide si su duración se solapa con cualquiera de las duraciones seleccionadas
+        return targetDurations.some((targetDuration) =>
           product.minDuration <= targetDuration.max &&
           product.maxDuration >= targetDuration.min
-      );
+        );
+      });
     }
   }
 
@@ -1771,18 +1782,36 @@ export function filterProductsByPreferences(preferences: {
     }
   }
 
-  // Filtrar por feeling/sensación
+  // Filtrar por feeling/tipo de juegos (soporta selecciones múltiples)
   if (preferences.feeling) {
     const feelingMapping: Record<string, string[]> = {
-      'Reírse y pasarlo bien': ['divertido'],
-      'Jugar todos juntos': ['cooperativo'],
-      'Algo tranquilo': ['tranquilo'],
-      'Algo diferente': ['diferente'],
+      'Pensar y planificar (estrategia, lógica)': ['divertido', 'tranquilo'],
+      'Resolver retos o acertijos (puzzles, deducción)': ['diferente', 'tranquilo'],
+      'Competir de forma ligera (ganar/perder sin estrés)': ['divertido', 'tranquilo'],
+      'Jugar cooperando (todos juntos contra el juego)': ['cooperativo'],
+      'Reírse y sorprenderse (party, social)': ['divertido'],
+      'No lo sé / algo sencillo (fallback seguro)': ['divertido', 'cooperativo', 'tranquilo', 'diferente'],
     };
-    const targetFeelings = feelingMapping[preferences.feeling] || [];
-    if (targetFeelings.length > 0) {
+    
+    // Manejar selecciones múltiples (array) o selección única (string)
+    const feelings = Array.isArray(preferences.feeling) 
+      ? preferences.feeling 
+      : [preferences.feeling];
+    
+    // Recopilar todos los feelings objetivo de todas las selecciones
+    const allTargetFeelings = new Set<string>();
+    feelings.forEach(feeling => {
+      const mappedFeelings = feelingMapping[feeling] || [];
+      mappedFeelings.forEach(f => allTargetFeelings.add(f));
+    });
+    
+    // Si hay "No lo sé / algo sencillo", no filtrar (aceptar todos)
+    if (feelings.includes('No lo sé / algo sencillo (fallback seguro)')) {
+      // No filtrar por feeling
+    } else if (allTargetFeelings.size > 0) {
+      // Un producto coincide si tiene al menos uno de los feelings objetivo
       filtered = filtered.filter((product) =>
-        targetFeelings.some((feeling) => product.feeling.includes(feeling))
+        Array.from(allTargetFeelings).some((feeling) => product.feeling.includes(feeling))
       );
     }
   }
@@ -1792,8 +1821,8 @@ export function filterProductsByPreferences(preferences: {
     const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> =
       {
         '<20 €': ['<20'],
-        '20–30 €': ['<20', '20-30'], // Solo incluir juegos de menos de 20 y de 20-30, NO de 30-45 o más
-        '30–45 €': ['<20', '20-30', '30-45'], // Incluir todos hasta 45, pero NO de 45+
+        '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
+        '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
         'Me da igual': ['<20', '20-30', '30-45', '45+'],
       };
     const targetBudgets = budgetMapping[preferences.budget] || [];
