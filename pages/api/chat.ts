@@ -10,7 +10,7 @@ import { ENV_CONFIG } from '@lib/env.config';
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
-  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
+  questionType?: 'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
 }
 
 export interface ChatRequest {
@@ -21,7 +21,7 @@ export interface ChatRequest {
 export interface ChatResponse {
   success: boolean;
   message?: string;
-  nextQuestionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
+  nextQuestionType?: 'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
   recommendationsReady?: boolean;
   games?: string[];
   products?: Array<{
@@ -39,7 +39,8 @@ export interface ChatResponse {
 }
 
 // Mapeo de respuestas a tipos de pregunta
-const QUESTION_SEQUENCE: Array<'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional'> = [
+const QUESTION_SEQUENCE: Array<'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional'> = [
+  'recipient',
   'age',
   'players',
   'duration',
@@ -82,6 +83,7 @@ export default async function handler(
     const userMessages = messages.filter(m => m.role === 'user');
     const assistantMessages = messages.filter(m => m.role === 'assistant');
     const collectedInfo: Record<string, boolean> = {
+      recipient: false,
       age: false,
       players: false,
       duration: false,
@@ -94,6 +96,7 @@ export default async function handler(
 
     // Extraer preferencias de los mensajes del usuario
     const preferences: {
+      recipient?: string;
       age?: string;
       players?: string;
       duration?: string | string[];
@@ -140,6 +143,8 @@ export default async function handler(
             } else if (lastQuestionType === 'feeling') {
               preferences.feeling = selections.length > 1 ? selections : selections[0] || '';
             }
+          } else if (lastQuestionType === 'recipient') {
+            preferences.recipient = lastUserMessage.content;
           } else if (lastQuestionType === 'age') {
             preferences.age = lastUserMessage.content;
           } else if (lastQuestionType === 'players') {
@@ -204,6 +209,8 @@ export default async function handler(
               } else if (questionType === 'feeling') {
                 preferences.feeling = selections.length > 1 ? selections : selections[0] || '';
               }
+            } else if (questionType === 'recipient') {
+              preferences.recipient = msg.content;
             } else if (questionType === 'age') {
               preferences.age = msg.content;
             } else if (questionType === 'players') {
@@ -226,7 +233,7 @@ export default async function handler(
     console.log('Assistant messages count:', assistantMessages.length);
 
     // Determinar la siguiente pregunta
-    let nextQuestionType: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null = null;
+    let nextQuestionType: 'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null = null;
     
     // Verificar si el usuario seleccionó "Sí, quiero añadir algo" en la pregunta additional
     if (lastQuestionType === 'additional' && userMessages.length > 0) {
@@ -593,13 +600,14 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
 CRÍTICO: Debes hacer EXACTAMENTE la pregunta que se te indique, en el orden especificado. NO cambies el orden ni hagas preguntas diferentes.
 
 El orden de preguntas es:
-1. Edad: "¿Qué edad tiene la persona a la que va dirigido el juego?"
-2. Jugadores: "¿Cuántas personas suelen jugar juntas?"
-3. Duración: "¿Cuánto tiempo quieres que dure una partida?" (pueden seleccionarse varias opciones)
-4. Experiencia: "¿Han jugado antes a juegos de mesa modernos?"
-5. Tipo de juegos: "¿Qué tipo de juegos le suelen gustar más?" (pueden seleccionarse varias opciones)
-6. Presupuesto: "Presupuesto máximo"
-7. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional)
+1. Destinatario: "¿Para quién va dirigido el juego?"
+2. Edad: "¿Qué edad tiene la persona a la que va dirigido el juego?"
+3. Jugadores: "¿Cuántas personas suelen jugar juntas?"
+4. Duración: "¿Cuánto tiempo quieres que dure una partida?" (pueden seleccionarse varias opciones)
+5. Experiencia: "¿Han jugado antes a juegos de mesa modernos?"
+6. Tipo de juegos: "¿Qué tipo de juegos le suelen gustar más?" (pueden seleccionarse varias opciones)
+7. Presupuesto: "Presupuesto máximo"
+8. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional)
 
 IMPORTANTE:
 - Haz SOLO la pregunta exacta que se te indique, sin modificaciones
@@ -612,6 +620,9 @@ IMPORTANTE:
     // Generar la pregunta apropiada según el tipo
     let questionPrompt = '';
     switch (nextQuestionType) {
+      case 'recipient':
+        questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Para quién va dirigido el juego?"';
+        break;
       case 'age':
         questionPrompt = 'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué edad tiene la persona a la que va dirigido el juego?"';
         break;

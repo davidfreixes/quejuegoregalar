@@ -11,11 +11,12 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  questionType?: 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
+  questionType?: 'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
   games?: string[]; // Juegos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
+  recipient: ['Para mí', 'Para un amigo/a', 'Para un niño/a', 'Para mi pareja', 'Para una familia'],
   age: ['2–4 años', '5–7 años', '8–11 años', '12+ años'],
   players: ['2', '3–4', '5 o más'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
@@ -47,29 +48,94 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
 
+  // Mapeo de contexto del hero a opciones de recipient
+  const contextToRecipient: Record<string, string> = {
+    'Necesito un juego para una familia': 'Para una familia',
+    'Quiero un regalo para un amigo': 'Para un amigo/a',
+    'Busco un juego para un niño': 'Para un niño/a',
+    'Quiero un juego para mi pareja': 'Para mi pareja',
+  };
+
   // Inicializar con mensaje de bienvenida de la IA
   useEffect(() => {
     const context = router.query.context as string | undefined;
     
     let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
     
-    if (context) {
-      // Si hay contexto, mencionarlo en el mensaje de bienvenida
-      welcomeContent += `Veo que estás buscando algo para: ${context.toLowerCase()}.\n\n`;
+    // Si hay contexto del hero, responder automáticamente la primera pregunta
+    let autoAnswer: string | null = null;
+    
+    if (context && contextToRecipient[context]) {
+      autoAnswer = contextToRecipient[context];
+      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}.\n\n`;
     }
     
-    welcomeContent += 'Para empezar, ¿qué edad tiene la persona a la que va dirigido el juego?';
+    welcomeContent += '¿Para quién va dirigido el juego?';
     
     const welcomeMessage: Message = {
       id: '1',
       role: 'assistant',
       content: welcomeContent,
       timestamp: new Date(),
-      questionType: 'age',
+      questionType: 'recipient',
     };
     
-    setMessages([welcomeMessage]);
+    const initialMessages: Message[] = [welcomeMessage];
+    
+    // Si hay respuesta automática, agregarla como mensaje del usuario
+    if (autoAnswer) {
+      const autoUserMessage: Message = {
+        id: '2',
+        role: 'user',
+        content: autoAnswer,
+        timestamp: new Date(),
+      };
+      initialMessages.push(autoUserMessage);
+    }
+    
+    setMessages(initialMessages);
     setIsInitializing(false);
+    
+    // Si hay respuesta automática, enviarla después de un breve delay
+    if (autoAnswer) {
+      setTimeout(() => {
+        setIsLoading(true);
+        // Usar el array de mensajes actualizado
+        const messagesToSend = [...initialMessages];
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: messagesToSend.map((msg) => ({
+              role: msg.role,
+              content: msg.content,
+              questionType: msg.questionType || undefined,
+            })),
+            lastQuestionType: 'recipient',
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              const assistantMessage: Message = {
+                id: (Date.now() + 1).toString(),
+                role: 'assistant',
+                content: data.message,
+                timestamp: new Date(),
+                questionType: data.nextQuestionType || null,
+              };
+              setMessages((prev) => [...prev, assistantMessage]);
+            }
+            setIsLoading(false);
+          })
+          .catch((error) => {
+            console.error('Error:', error);
+            setIsLoading(false);
+          });
+      }, 800);
+    }
     
     // Focus en el input después de un momento
     setTimeout(() => {
@@ -383,22 +449,77 @@ export default function ChatPage() {
     
     let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
     
-    if (context) {
-      welcomeContent += `Veo que estás buscando algo para: ${context.toLowerCase()}.\n\n`;
+    let autoAnswer: string | null = null;
+    if (context && contextToRecipient[context]) {
+      autoAnswer = contextToRecipient[context];
+      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}.\n\n`;
     }
     
-    welcomeContent += 'Para empezar, ¿qué edad tiene la persona a la que va dirigido el juego?';
+    welcomeContent += '¿Para quién va dirigido el juego?';
     
     const welcomeMessage: Message = {
       id: '1',
       role: 'assistant',
       content: welcomeContent,
       timestamp: new Date(),
-      questionType: 'age',
+      questionType: 'recipient',
     };
     
-    setMessages([welcomeMessage]);
+    const initialMessages: Message[] = [welcomeMessage];
+    
+    // Si hay respuesta automática, agregarla como mensaje del usuario
+    if (autoAnswer) {
+      const autoUserMessage: Message = {
+        id: '2',
+        role: 'user',
+        content: autoAnswer,
+        timestamp: new Date(),
+      };
+      initialMessages.push(autoUserMessage);
+    }
+    
+    setMessages(initialMessages);
     setIsInitializing(false);
+    
+    // Si hay respuesta automática, enviarla después de un breve delay
+    if (autoAnswer) {
+      setTimeout(() => {
+        setIsLoading(true);
+        const messagesToSend = [...initialMessages];
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            messages: messagesToSend.map((msg) => ({
+              role: msg.role,
+              content: msg.content,
+              questionType: msg.questionType || undefined,
+            })),
+            lastQuestionType: 'recipient',
+          }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.success) {
+              const assistantMessage: Message = {
+                id: (Date.now() + 1).toString(),
+                role: 'assistant',
+                content: data.message,
+                timestamp: new Date(),
+                questionType: data.nextQuestionType || null,
+              };
+              setMessages((prev) => [...prev, assistantMessage]);
+            }
+            setIsLoading(false);
+          })
+          .catch((error) => {
+            console.error('Error:', error);
+            setIsLoading(false);
+          });
+      }, 800);
+    }
     
     // Focus en el input después de un momento
     setTimeout(() => {
