@@ -1705,7 +1705,7 @@ export function filterProductsByPreferences(preferences: {
       '5–7 años': ['5-7'],
       '8–11 años': ['8-11'],
       '12+ años': ['12+'],
-      Familia: ['familia', '8-11', '12+'],
+      Familia: ['2-4', '5-7', '8-11', '12+', 'familia'], // Incluir todas las edades para juegos familiares
     };
     const targetAges = ageMapping[preferences.age] || [];
     if (targetAges.length > 0) {
@@ -1738,22 +1738,23 @@ export function filterProductsByPreferences(preferences: {
       '1-2 horas': { min: 60, max: 120 },
       'Más de 2 horas': { min: 120, max: 999 },
     };
-    
+
     // Manejar selecciones múltiples (array) o selección única (string)
-    const durations = Array.isArray(preferences.duration) 
-      ? preferences.duration 
+    const durations = Array.isArray(preferences.duration)
+      ? preferences.duration
       : [preferences.duration];
-    
+
     const targetDurations = durations
-      .map(d => durationMapping[d])
-      .filter(d => d !== undefined);
-    
+      .map((d) => durationMapping[d])
+      .filter((d) => d !== undefined);
+
     if (targetDurations.length > 0) {
       filtered = filtered.filter((product) => {
         // Un producto coincide si su duración se solapa con cualquiera de las duraciones seleccionadas
-        return targetDurations.some((targetDuration) =>
-          product.minDuration <= targetDuration.max &&
-          product.maxDuration >= targetDuration.min
+        return targetDurations.some(
+          (targetDuration) =>
+            product.minDuration <= targetDuration.max &&
+            product.maxDuration >= targetDuration.min
         );
       });
     }
@@ -1786,32 +1787,45 @@ export function filterProductsByPreferences(preferences: {
   if (preferences.feeling) {
     const feelingMapping: Record<string, string[]> = {
       'Pensar y planificar (estrategia, lógica)': ['divertido', 'tranquilo'],
-      'Resolver retos o acertijos (puzzles, deducción)': ['diferente', 'tranquilo'],
-      'Competir de forma ligera (ganar/perder sin estrés)': ['divertido', 'tranquilo'],
+      'Resolver retos o acertijos (puzzles, deducción)': [
+        'diferente',
+        'tranquilo',
+      ],
+      'Competir de forma ligera (ganar/perder sin estrés)': [
+        'divertido',
+        'tranquilo',
+      ],
       'Jugar cooperando (todos juntos contra el juego)': ['cooperativo'],
       'Reírse y sorprenderse (party, social)': ['divertido'],
-      'No lo sé / algo sencillo (fallback seguro)': ['divertido', 'cooperativo', 'tranquilo', 'diferente'],
+      'No lo sé / algo sencillo (fallback seguro)': [
+        'divertido',
+        'cooperativo',
+        'tranquilo',
+        'diferente',
+      ],
     };
-    
+
     // Manejar selecciones múltiples (array) o selección única (string)
-    const feelings = Array.isArray(preferences.feeling) 
-      ? preferences.feeling 
+    const feelings = Array.isArray(preferences.feeling)
+      ? preferences.feeling
       : [preferences.feeling];
-    
+
     // Recopilar todos los feelings objetivo de todas las selecciones
     const allTargetFeelings = new Set<string>();
-    feelings.forEach(feeling => {
+    feelings.forEach((feeling) => {
       const mappedFeelings = feelingMapping[feeling] || [];
-      mappedFeelings.forEach(f => allTargetFeelings.add(f));
+      mappedFeelings.forEach((f) => allTargetFeelings.add(f));
     });
-    
+
     // Si hay "No lo sé / algo sencillo", no filtrar (aceptar todos)
     if (feelings.includes('No lo sé / algo sencillo (fallback seguro)')) {
       // No filtrar por feeling
     } else if (allTargetFeelings.size > 0) {
       // Un producto coincide si tiene al menos uno de los feelings objetivo
       filtered = filtered.filter((product) =>
-        Array.from(allTargetFeelings).some((feeling) => product.feeling.includes(feeling))
+        Array.from(allTargetFeelings).some((feeling) =>
+          product.feeling.includes(feeling)
+        )
       );
     }
   }

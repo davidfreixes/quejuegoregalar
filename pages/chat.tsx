@@ -11,13 +11,12 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  questionType?: 'recipient' | 'age' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
+  questionType?: 'recipient' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
   games?: string[]; // Juegos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
   recipient: ['Para mí', 'Para un amigo/a', 'Para un niño/a', 'Para mi pareja', 'Para una familia'],
-  age: ['2–4 años', '5–7 años', '8–11 años', '12+ años'],
   players: ['2', '3–4', '5 o más'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
@@ -56,9 +55,44 @@ export default function ChatPage() {
     'Quiero un juego para mi pareja': 'Para mi pareja',
   };
 
+  // Ref para rastrear si ya se inicializó para evitar ejecuciones duplicadas
+  const initializedRef = useRef<string | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   // Inicializar con mensaje de bienvenida de la IA
   useEffect(() => {
+    // Limpiar timeout anterior si existe
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
+    // Esperar a que el router esté listo antes de procesar el contexto
+    if (!router.isReady) return;
+    
     const context = router.query.context as string | undefined;
+    const contextKey = context || 'no-context';
+    
+    // Si el contexto cambió, limpiar el ref para permitir reinicialización
+    if (initializedRef.current !== contextKey) {
+      initializedRef.current = null;
+    }
+    
+    // Si ya se inicializó con este contexto y hay mensajes, no hacer nada
+    if (initializedRef.current === contextKey && messages.length > 0) {
+      return;
+    }
+    
+    // Limpiar estado anterior cuando cambia el contexto o es la primera vez
+    setMessages([]);
+    setRecommendedProducts([]);
+    setInput('');
+    setSelectedOptions({});
+    setIsLoading(false);
+    setIsInitializing(true);
+    
+    // Marcar como inicializado
+    initializedRef.current = contextKey;
     
     let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
     
@@ -67,10 +101,12 @@ export default function ChatPage() {
     
     if (context && contextToRecipient[context]) {
       autoAnswer = contextToRecipient[context];
-      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}.\n\n`;
+      // Mostrar primero la pregunta, luego indicar que ya se detectó la respuesta
+      welcomeContent += '¿Para quién va dirigido el juego?\n\n';
+      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}. Perfecto, continuemos.`;
+    } else {
+      welcomeContent += '¿Para quién va dirigido el juego?';
     }
-    
-    welcomeContent += '¿Para quién va dirigido el juego?';
     
     const welcomeMessage: Message = {
       id: '1',
@@ -98,7 +134,7 @@ export default function ChatPage() {
     
     // Si hay respuesta automática, enviarla después de un breve delay
     if (autoAnswer) {
-      setTimeout(() => {
+      timeoutRef.current = setTimeout(() => {
         setIsLoading(true);
         // Usar el array de mensajes actualizado
         const messagesToSend = [...initialMessages];
@@ -134,6 +170,7 @@ export default function ChatPage() {
             console.error('Error:', error);
             setIsLoading(false);
           });
+        timeoutRef.current = null;
       }, 800);
     }
     
@@ -141,7 +178,15 @@ export default function ChatPage() {
     setTimeout(() => {
       inputRef.current?.focus();
     }, 500);
-  }, [router.query.context]);
+    
+    // Cleanup function
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    };
+  }, [router.isReady, router.query.context]);
 
   // Scroll automático al final cuando hay nuevos mensajes
   useEffect(() => {
@@ -167,6 +212,13 @@ export default function ChatPage() {
       });
     } else {
       // Para preguntas de selección única, enviar inmediatamente
+      // Limpiar selecciones para esta pregunta antes de enviar
+      setSelectedOptions((prev) => {
+        const newState = { ...prev };
+        delete newState[questionType];
+        return newState;
+      });
+
       const userMessage: Message = {
         id: Date.now().toString(),
         role: 'user',
@@ -437,24 +489,28 @@ export default function ChatPage() {
   };
 
   const handleNewChat = () => {
+    // Limpiar el ref para permitir reinicialización
+    initializedRef.current = null;
+    
+    // Limpiar timeout si existe
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    
+    // Navegar a /chat sin contexto para limpiar el parámetro de la URL
+    router.push('/chat', undefined, { shallow: true });
+    
     // Limpiar el estado del chat
     setMessages([]);
     setRecommendedProducts([]);
     setInput('');
+    setSelectedOptions({});
     setIsLoading(false);
     setIsInitializing(true);
     
-    // Reiniciar con mensaje de bienvenida
-    const context = router.query.context as string | undefined;
-    
+    // Reiniciar con mensaje de bienvenida sin contexto
     let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
-    
-    let autoAnswer: string | null = null;
-    if (context && contextToRecipient[context]) {
-      autoAnswer = contextToRecipient[context];
-      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}.\n\n`;
-    }
-    
     welcomeContent += '¿Para quién va dirigido el juego?';
     
     const welcomeMessage: Message = {
@@ -465,61 +521,8 @@ export default function ChatPage() {
       questionType: 'recipient',
     };
     
-    const initialMessages: Message[] = [welcomeMessage];
-    
-    // Si hay respuesta automática, agregarla como mensaje del usuario
-    if (autoAnswer) {
-      const autoUserMessage: Message = {
-        id: '2',
-        role: 'user',
-        content: autoAnswer,
-        timestamp: new Date(),
-      };
-      initialMessages.push(autoUserMessage);
-    }
-    
-    setMessages(initialMessages);
+    setMessages([welcomeMessage]);
     setIsInitializing(false);
-    
-    // Si hay respuesta automática, enviarla después de un breve delay
-    if (autoAnswer) {
-      setTimeout(() => {
-        setIsLoading(true);
-        const messagesToSend = [...initialMessages];
-        fetch('/api/chat', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            messages: messagesToSend.map((msg) => ({
-              role: msg.role,
-              content: msg.content,
-              questionType: msg.questionType || undefined,
-            })),
-            lastQuestionType: 'recipient',
-          }),
-        })
-          .then((response) => response.json())
-          .then((data) => {
-            if (data.success) {
-              const assistantMessage: Message = {
-                id: (Date.now() + 1).toString(),
-                role: 'assistant',
-                content: data.message,
-                timestamp: new Date(),
-                questionType: data.nextQuestionType || null,
-              };
-              setMessages((prev) => [...prev, assistantMessage]);
-            }
-            setIsLoading(false);
-          })
-          .catch((error) => {
-            console.error('Error:', error);
-            setIsLoading(false);
-          });
-      }, 800);
-    }
     
     // Focus en el input después de un momento
     setTimeout(() => {
@@ -535,9 +538,28 @@ export default function ChatPage() {
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
         {/* Messages */}
         <div className="flex-1 overflow-y-auto space-y-6 mb-6">
-          {messages.map((message) => {
+          {messages.map((message, index) => {
             const options = getOptionsForQuestion(message.questionType);
-            const showOptions = message.role === 'assistant' && options.length > 0 && !isLoading;
+            
+            // Solo mostrar opciones para el último mensaje del asistente con questionType
+            // que no tenga respuesta del usuario después
+            let showOptions = false;
+            
+            if (message.role === 'assistant' && message.questionType && options.length > 0) {
+              // Verificar si hay un mensaje del usuario después de este
+              const hasUserResponseAfter = messages.slice(index + 1).some(m => m.role === 'user');
+              
+              // Verificar si hay un mensaje del asistente después de este con questionType
+              const hasAssistantAfter = messages.slice(index + 1).some(
+                m => m.role === 'assistant' && m.questionType !== null && m.questionType !== undefined
+              );
+              
+              // Solo mostrar opciones si:
+              // 1. No hay respuesta del usuario después
+              // 2. No hay otro mensaje del asistente con questionType después
+              // 3. No está cargando
+              showOptions = !hasUserResponseAfter && !hasAssistantAfter && !isLoading;
+            }
 
             return (
               <div key={message.id}>
@@ -592,7 +614,7 @@ export default function ChatPage() {
                             <button
                               onClick={() => handleConfirmMultipleSelection(questionType)}
                               disabled={isLoading}
-                              className="px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+                              className="cursor-pointer px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
                             >
                               Continuar ({currentSelections.length} seleccionada{currentSelections.length > 1 ? 's' : ''})
                             </button>

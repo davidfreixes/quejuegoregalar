@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React from "react";
-import { ArrowLeftIcon, PlusIcon } from "@heroicons/react/24/outline";
-import { useRouter } from "next/router";
+import React from 'react';
+import { ArrowLeftIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { useRouter } from 'next/router';
 
 interface ChatHeaderProps {
   onNewChat?: () => void;
@@ -12,7 +12,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ onNewChat }) => {
   const router = useRouter();
 
   const handleGoHome = () => {
-    router.push("/");
+    router.push('/');
   };
 
   const handleNewChat = () => {
@@ -20,7 +20,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ onNewChat }) => {
       onNewChat();
     } else {
       // Limpiar el estado y reiniciar el chat
-      router.push("/chat");
+      router.push('/chat');
     }
   };
 
