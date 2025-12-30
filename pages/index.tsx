@@ -12,6 +12,7 @@ import TestimonialsSection from '@client/landing/components/testimonials-section
 import FinalCTASection from '@client/landing/components/final-cta-section';
 import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
+import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 
 export default function Home() {
@@ -19,15 +20,15 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
 
   const handleSearch = () => {
-    router.push('/chat');
+    router.push(WEBSITE_NAVIGATION.CHAT);
   };
 
   const handleAudienceSelect = () => {
-    router.push('/chat');
+    router.push(WEBSITE_NAVIGATION.CHAT);
   };
 
   const handleStart = () => {
-    router.push('/chat');
+    router.push(WEBSITE_NAVIGATION.CHAT);
   };
 
   useEffect(() => {

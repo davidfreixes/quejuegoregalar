@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
 interface ModernHeaderProps {
   onStart?: () => void;
@@ -34,7 +35,7 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <Link href="/">
+            <Link href={WEBSITE_NAVIGATION.HOME}>
               <h2
                 className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 ${
                   isScrolled ? 'text-xl' : 'text-2xl'

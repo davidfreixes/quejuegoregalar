@@ -58,6 +58,8 @@ export default function ChatPage() {
   // Ref para rastrear si ya se inicializó para evitar ejecuciones duplicadas
   const initializedRef = useRef<string | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Ref para rastrear la última ruta completa para detectar navegaciones
+  const lastRouteRef = useRef<string>('');
 
   // Inicializar con mensaje de bienvenida de la IA
   useEffect(() => {
@@ -73,13 +75,19 @@ export default function ChatPage() {
     const context = router.query.context as string | undefined;
     const contextKey = context || 'no-context';
     
-    // Si el contexto cambió, limpiar el ref para permitir reinicialización
-    if (initializedRef.current !== contextKey) {
+    // Usar router.asPath para detectar cuando se navega al chat (incluso con el mismo contexto)
+    // Esto asegura que se reinicialice cuando vuelves de la landing
+    const currentRoute = router.asPath;
+    const routeChanged = lastRouteRef.current !== currentRoute;
+    
+    // Si la ruta cambió (navegación nueva al chat), limpiar el ref para permitir reinicialización
+    if (routeChanged) {
       initializedRef.current = null;
+      lastRouteRef.current = currentRoute;
     }
     
-    // Si ya se inicializó con este contexto y hay mensajes, no hacer nada
-    if (initializedRef.current === contextKey && messages.length > 0) {
+    // Si ya se inicializó con este contexto y hay mensajes, y la ruta no cambió, no hacer nada
+    if (initializedRef.current === contextKey && messages.length > 0 && !routeChanged) {
       return;
     }
     
@@ -186,7 +194,7 @@ export default function ChatPage() {
         timeoutRef.current = null;
       }
     };
-  }, [router.isReady, router.query.context]);
+  }, [router.isReady, router.query.context, router.asPath]);
 
   // Scroll automático al final cuando hay nuevos mensajes
   useEffect(() => {

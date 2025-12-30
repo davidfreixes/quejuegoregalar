@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/router';
+import { useQueryParams } from '@client/hooks/useQueryParams';
 import {
   UserGroupIcon,
   GiftIcon,
   FaceSmileIcon,
   HeartIcon,
 } from '@heroicons/react/24/outline';
+import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
 export type AudienceType = 'family' | 'friend' | 'child' | 'partner';
 
@@ -51,14 +52,12 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
   onSelect,
   className = '',
 }) => {
-  const router = useRouter();
+  const { navigateWithQuery } = useQueryParams<{ context: string }>();
 
   const handleClick = (audience: AudienceType, context: string) => {
-    // Pasar el contexto como query param para que el chat pueda usarlo
-    router.push({
-      pathname: '/chat',
-      query: { context },
-    });
+    // Usar navigateWithQuery para navegar a /chat con el parámetro context
+    // Esto asegura que el query param se incluya correctamente en la URL
+    navigateWithQuery(WEBSITE_NAVIGATION.CHAT, { context });
 
     if (onSelect) {
       onSelect(audience, context);
