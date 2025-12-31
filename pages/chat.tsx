@@ -102,6 +102,7 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showGoBackModal, setShowGoBackModal] = useState(false);
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
@@ -121,74 +122,74 @@ export default function ChatPage() {
   // Ref para rastrear si ya se intentó restaurar
   const hasTriedRestoreRef = useRef(false);
 
-  // Guardar estado en localStorage cuando cambie
-  useEffect(() => {
-    // No guardar si estamos en el servidor
-    if (typeof window === 'undefined') {
-      console.log('⚠️ Guardado bloqueado: servidor');
-      return;
-    }
-    
-    // No guardar si estamos restaurando
-    if (isRestoringRef.current) {
-      console.log('⚠️ Guardado bloqueado: restaurando');
-      return;
-    }
-    
-    // No guardar si no hay mensajes
-    if (messages.length === 0) {
-      console.log('⚠️ Guardado bloqueado: sin mensajes');
-      return;
-    }
+  // Guardar estado en localStorage cuando cambie - COMENTADO: No guardamos el chat cuando el usuario se va
+  // useEffect(() => {
+  //   // No guardar si estamos en el servidor
+  //   if (typeof window === 'undefined') {
+  //     console.log('⚠️ Guardado bloqueado: servidor');
+  //     return;
+  //   }
+  //   
+  //   // No guardar si estamos restaurando
+  //   if (isRestoringRef.current) {
+  //     console.log('⚠️ Guardado bloqueado: restaurando');
+  //     return;
+  //   }
+  //   
+  //   // No guardar si no hay mensajes
+  //   if (messages.length === 0) {
+  //     console.log('⚠️ Guardado bloqueado: sin mensajes');
+  //     return;
+  //   }
 
-    console.log('💾 Intentando guardar chat...', {
-      messagesCount: messages.length,
-      isRestoring: isRestoringRef.current,
-      hasWindow: typeof window !== 'undefined'
-    });
+  //   console.log('💾 Intentando guardar chat...', {
+  //     messagesCount: messages.length,
+  //     isRestoring: isRestoringRef.current,
+  //     hasWindow: typeof window !== 'undefined'
+  //   });
 
-    try {
-      const sessionData = {
-        messages: messages.map(msg => ({
-          ...msg,
-          timestamp: msg.timestamp.toISOString(),
-        })),
-        recommendedProducts,
-        selectedOptions,
-        input,
-      };
-      
-      const serialized = JSON.stringify(sessionData);
-      console.log('📦 Datos serializados:', {
-        size: serialized.length,
-        messagesCount: sessionData.messages.length
-      });
-      
-      const saved = saveToLocalStorage(CHAT_STORAGE_KEY, serialized);
-      
-      if (saved) {
-        // Marcar que se debe restaurar la próxima vez
-        saveToLocalStorage(CHAT_SHOULD_RESTORE_KEY, 'true');
-        console.log('✅ Chat guardado en localStorage', { 
-          messagesCount: messages.length,
-          productsCount: recommendedProducts.length,
-          key: CHAT_STORAGE_KEY
-        });
-        
-        // Verificar que se guardó correctamente
-        const verify = getFromLocalStorage(CHAT_STORAGE_KEY);
-        if (verify) {
-          console.log('✅ Verificación: datos guardados correctamente');
-        } else {
-          console.error('❌ Verificación fallida: no se encontraron datos guardados');
-        }
-      } else {
-        console.error('❌ No se pudo guardar en localStorage');
-      }
-    } catch (error) {
-      console.error('❌ Error saving chat session:', error);
-    }
-  }, [messages, recommendedProducts, selectedOptions, input]);
+  //   try {
+  //     const sessionData = {
+  //       messages: messages.map(msg => ({
+  //         ...msg,
+  //         timestamp: msg.timestamp.toISOString(),
+  //       })),
+  //       recommendedProducts,
+  //       selectedOptions,
+  //       input,
+  //     };
+  //     
+  //     const serialized = JSON.stringify(sessionData);
+  //     console.log('📦 Datos serializados:', {
+  //       size: serialized.length,
+  //       messagesCount: sessionData.messages.length
+  //     });
+  //     
+  //     const saved = saveToLocalStorage(CHAT_STORAGE_KEY, serialized);
+  //     
+  //     if (saved) {
+  //       // Marcar que se debe restaurar la próxima vez
+  //       saveToLocalStorage(CHAT_SHOULD_RESTORE_KEY, 'true');
+  //       console.log('✅ Chat guardado en localStorage', { 
+  //         messagesCount: messages.length,
+  //         productsCount: recommendedProducts.length,
+  //         key: CHAT_STORAGE_KEY
+  //       });
+  //       
+  //       // Verificar que se guardó correctamente
+  //       const verify = getFromLocalStorage(CHAT_STORAGE_KEY);
+  //       if (verify) {
+  //         console.log('✅ Verificación: datos guardados correctamente');
+  //       } else {
+  //         console.error('❌ Verificación fallida: no se encontraron datos guardados');
+  //       }
+  //     } else {
+  //       console.error('❌ No se pudo guardar en localStorage');
+  //     }
+  //   } catch (error) {
+  //     console.error('❌ Error saving chat session:', error);
+  //   }
+  // }, [messages, recommendedProducts, selectedOptions, input]);
 
   // Restaurar estado desde localStorage al cargar (solo una vez)
   useEffect(() => {
@@ -870,61 +871,29 @@ export default function ChatPage() {
     removeFromLocalStorage(CHAT_STORAGE_KEY);
     removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
     
-    // Limpiar el ref para permitir reinicialización
-    initializedRef.current = null;
-    hasTriedRestoreRef.current = false;
+    // Usar window.location.href para forzar un refresh completo
+    window.location.href = '/chat';
+  };
+
+  const handleGoBackToHome = () => {
+    // Mostrar modal de confirmación
+    setShowGoBackModal(true);
+  };
+
+  const handleConfirmGoBack = () => {
+    // Limpiar localStorage primero
+    removeFromLocalStorage(CHAT_STORAGE_KEY);
+    removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
     
-    // Limpiar timeout si existe
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-    
-    // Marcar que no se debe restaurar
-    isRestoringRef.current = true;
-    
-    // Limpiar el estado del chat
-    setMessages([]);
-    setRecommendedProducts([]);
-    setInput('');
-    setSelectedOptions({});
-    setIsLoading(false);
-    setIsInitializing(true);
-    
-    // Navegar a /chat sin contexto para limpiar el parámetro de la URL
-    router.push('/chat', undefined, { shallow: true });
-    
-    // Reiniciar con mensaje de bienvenida sin contexto
-    let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
-    welcomeContent += '¿Para quién va dirigido el juego?';
-    
-    const welcomeMessage: Message = {
-      id: '1',
-      role: 'assistant',
-      content: welcomeContent,
-      timestamp: new Date(),
-      questionType: 'recipient',
-    };
-    
-    setMessages([welcomeMessage]);
-    setIsInitializing(false);
-    
-    // Marcar como inicializado
-    initializedRef.current = 'no-context';
-    lastRouteRef.current = router.asPath;
-    
-    // Focus en el input después de un momento
-    setTimeout(() => {
-      inputRef.current?.focus();
-      isRestoringRef.current = false;
-    }, 500);
+    // Usar window.location.href para forzar un refresh completo y que las opciones rápidas se muestren
+    window.location.href = '/';
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
-      <ChatHeader onNewChat={handleNewChat} />
+      <ChatHeader onNewChat={handleNewChat} onGoBack={handleGoBackToHome} />
       
-      {/* Modal de confirmación */}
+      {/* Modal de confirmación para nueva búsqueda */}
       <ConfirmationModal
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
@@ -932,6 +901,17 @@ export default function ChatPage() {
         title="¿Iniciar nueva búsqueda?"
         message="Se perderá el progreso actual del chat. ¿Estás seguro de que quieres continuar?"
         confirmText="Sí, nueva búsqueda"
+        cancelText="Cancelar"
+      />
+
+      {/* Modal de confirmación para volver */}
+      <ConfirmationModal
+        isOpen={showGoBackModal}
+        onClose={() => setShowGoBackModal(false)}
+        onConfirm={handleConfirmGoBack}
+        title="¿Volver a la página principal?"
+        message="Se perderá el progreso actual del chat. ¿Estás seguro de que quieres continuar?"
+        confirmText="Sí, volver"
         cancelText="Cancelar"
       />
 
@@ -1071,14 +1051,15 @@ export default function ChatPage() {
                               console.log('Producto shared:', product);
                             }}
                           />
-                          <div className="mt-4 pt-4 border-t border-slate-200">
+                          {/* Botón comentado temporalmente */}
+                          {/* <div className="mt-4 pt-4 border-t border-slate-200">
                             <button
                               onClick={handleRegenerateRecommendations}
                               className="w-full px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-all duration-200"
                             >
                               Ver otras opciones o modificar preferencias
                             </button>
-                          </div>
+                          </div> */}
                         </div>
                       ) : null}
                     </div>
