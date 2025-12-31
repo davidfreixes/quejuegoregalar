@@ -1,7 +1,10 @@
 'use client';
 
 import React from 'react';
-import { ExclamationTriangleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import {
+  ExclamationTriangleIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
 
 interface ConfirmationModalProps {
   isOpen: boolean;

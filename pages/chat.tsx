@@ -979,6 +979,22 @@ export default function ChatPage() {
                     <p className="whitespace-pre-wrap leading-relaxed text-base">
                       {message.content}
                     </p>
+                    
+                    {/* Botón Volver Atrás - Solo para mensajes del asistente con pregunta actual */}
+                    {message.role === 'assistant' && 
+                     message.questionType && 
+                     canGoBackForMessage(index) && (
+                      <div className="mt-2 pt-1 border-t border-slate-200/60">
+                        <button
+                          onClick={handleGoBack}
+                          disabled={isLoading || isInitializing}
+                          className="cursor-pointer gap-2 inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <ArrowLeftIcon className="w-3 h-3" />
+                          <span>Volver respuesta anterior</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1026,23 +1042,6 @@ export default function ChatPage() {
                   );
                 })()}
 
-                {/* Botón Volver Atrás - Solo para mensajes del asistente con respuesta del usuario */}
-                {message.role === 'assistant' && 
-                 message.questionType && 
-                 canGoBackForMessage(index) && (
-                  <div className="flex justify-start mt-3 mb-4">
-                    <div className="max-w-[80%] md:max-w-[70%]">
-                      <button
-                        onClick={handleGoBack}
-                        disabled={isLoading || isInitializing}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
-                      >
-                        <ArrowLeftIcon className="w-4 h-4" />
-                        <span>Volver atrás</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (
