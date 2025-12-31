@@ -1786,18 +1786,18 @@ export function filterProductsByPreferences(preferences: {
   // Filtrar por feeling/tipo de juegos (soporta selecciones múltiples)
   if (preferences.feeling) {
     const feelingMapping: Record<string, string[]> = {
-      'Pensar y planificar (estrategia, lógica)': ['divertido', 'tranquilo'],
-      'Resolver retos o acertijos (puzzles, deducción)': [
+      'Pensar y planificar': ['divertido', 'tranquilo'],
+      'Resolver retos o acertijos': [
         'diferente',
         'tranquilo',
       ],
-      'Competir de forma ligera (ganar/perder sin estrés)': [
+      'Competir de forma ligera': [
         'divertido',
         'tranquilo',
       ],
-      'Jugar cooperando (todos juntos contra el juego)': ['cooperativo'],
-      'Reírse y sorprenderse (party, social)': ['divertido'],
-      'No lo sé / algo sencillo (fallback seguro)': [
+      'Jugar cooperando': ['cooperativo'],
+      'Reírse y sorprenderse': ['divertido'],
+      'No lo sé / algo sencillo': [
         'divertido',
         'cooperativo',
         'tranquilo',

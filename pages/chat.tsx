@@ -76,12 +76,12 @@ const QUESTION_OPTIONS = {
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
   feeling: [
-    'Pensar y planificar (estrategia, lógica)',
-    'Resolver retos o acertijos (puzzles, deducción)',
-    'Competir de forma ligera (ganar/perder sin estrés)',
-    'Jugar cooperando (todos juntos contra el juego)',
-    'Reírse y sorprenderse (party, social)',
-    'No lo sé / algo sencillo (fallback seguro)',
+    'Pensar y planificar',
+    'Resolver retos o acertijos',
+    'Competir de forma ligera',
+    'Jugar cooperando',
+    'Reírse y sorprenderse',
+    'No lo sé / algo sencillo',
   ],
   budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
   additional: ['Sí, quiero añadir algo', 'No, ya está todo'],
@@ -105,10 +105,10 @@ export default function ChatPage() {
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
-    'Necesito un juego para una familia': 'Para una familia',
-    'Quiero un regalo para un amigo': 'Para un amigo/a',
-    'Busco un juego para un niño': 'Para un niño/a',
-    'Quiero un juego para mi pareja': 'Para mi pareja',
+    'familia': 'Para una familia',
+    'amigo': 'Para un amigo/a',
+    'niño': 'Para un niño/a',
+    'pareja': 'Para mi pareja',
   };
 
   // Ref para rastrear si ya se inicializó para evitar ejecuciones duplicadas
