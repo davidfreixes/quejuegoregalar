@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import ChatHeader from '@client/landing/components/chat-header';
 import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
 import ConfirmationModal from '@client/landing/components/confirmation-modal';
-import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
@@ -650,6 +650,124 @@ export default function ChatPage() {
     }
   };
 
+  const handleGoBack = () => {
+    // No hacer nada si no hay mensajes o está cargando
+    if (messages.length === 0 || isLoading || isInitializing) return;
+
+    // Encontrar la pregunta actual (último mensaje del asistente sin respuesta)
+    let currentQuestionIndex = -1;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      if (messages[i].role === 'assistant' && messages[i].questionType) {
+        // Verificar que no tenga respuesta después
+        const hasResponse = messages.slice(i + 1).some(m => m.role === 'user');
+        if (!hasResponse) {
+          currentQuestionIndex = i;
+          break;
+        }
+      }
+    }
+
+    // Si no hay pregunta actual sin respuesta, no hacer nada
+    if (currentQuestionIndex === -1) return;
+
+    // Encontrar la última respuesta del usuario (antes de la pregunta actual)
+    let lastUserResponseIndex = -1;
+    for (let i = currentQuestionIndex - 1; i >= 0; i--) {
+      if (messages[i].role === 'user') {
+        lastUserResponseIndex = i;
+        break;
+      }
+    }
+
+    // Si no hay respuesta del usuario, no se puede volver atrás
+    if (lastUserResponseIndex === -1) return;
+
+    // Encontrar la pregunta anterior (el mensaje del asistente antes de la última respuesta)
+    let previousQuestionIndex = -1;
+    for (let i = lastUserResponseIndex - 1; i >= 0; i--) {
+      if (messages[i].role === 'assistant' && messages[i].questionType) {
+        previousQuestionIndex = i;
+        break;
+      }
+    }
+
+    // Si no hay pregunta anterior, no hacer nada
+    if (previousQuestionIndex === -1) return;
+
+    // Eliminar: la pregunta actual, la última respuesta del usuario, y cualquier mensaje entre ellos
+    const indicesToRemove: number[] = [];
+    
+    // Eliminar desde la pregunta anterior + 1 hasta la pregunta actual (incluyendo la respuesta)
+    for (let i = previousQuestionIndex + 1; i <= currentQuestionIndex; i++) {
+      indicesToRemove.push(i);
+    }
+
+    // Crear nuevo array sin los mensajes a eliminar
+    const newMessages = messages.filter((_, index) => !indicesToRemove.includes(index));
+
+    // Limpiar productos recomendados si se estaban mostrando
+    if (recommendedProducts.length > 0) {
+      setRecommendedProducts([]);
+    }
+
+    // Limpiar selecciones de la pregunta que se eliminó
+    if (messages[currentQuestionIndex].questionType) {
+      const questionType = messages[currentQuestionIndex].questionType!;
+      setSelectedOptions((prev) => {
+        const newState = { ...prev };
+        delete newState[questionType];
+        return newState;
+      });
+    }
+
+    // Actualizar mensajes
+    setMessages(newMessages);
+
+    // Limpiar input
+    setInput('');
+
+    // Asegurarse de que no esté cargando
+    setIsLoading(false);
+
+    // Focus en el input
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+  };
+
+  // Verificar si se puede volver atrás para un mensaje específico (la pregunta actual sin respuesta)
+  const canGoBackForMessage = (messageIndex: number): boolean => {
+    if (messages.length === 0 || isLoading || isInitializing) return false;
+    if (messageIndex < 0 || messageIndex >= messages.length) return false;
+
+    const message = messages[messageIndex];
+    
+    // Solo se puede volver atrás desde mensajes del asistente con questionType
+    if (message.role !== 'assistant' || !message.questionType) return false;
+
+    // Verificar que NO haya una respuesta del usuario después de esta pregunta
+    // (es la pregunta actual, sin respuesta aún)
+    const hasUserResponseAfter = messages.slice(messageIndex + 1).some(m => m.role === 'user');
+    
+    if (hasUserResponseAfter) return false; // Si ya tiene respuesta, no es la pregunta actual
+    
+    // Verificar que haya al menos otra pregunta del asistente antes de esta
+    // (para no mostrar el botón en la primera pregunta)
+    const previousAssistantQuestions = messages.slice(0, messageIndex).filter(
+      m => m.role === 'assistant' && m.questionType
+    );
+    
+    if (previousAssistantQuestions.length === 0) return false;
+    
+    // Verificar que sea el último mensaje del asistente con questionType
+    // (la pregunta actual que se está mostrando)
+    const isLastAssistantQuestion = !messages.slice(messageIndex + 1).some(
+      m => m.role === 'assistant' && m.questionType
+    );
+    
+    return isLastAssistantQuestion;
+  };
+
   const getOptionsForQuestion = (questionType: string | null | undefined): string[] => {
     if (!questionType || !(questionType in QUESTION_OPTIONS)) return [];
     // La pregunta 'additional-info' es abierta, no tiene opciones
@@ -907,6 +1025,24 @@ export default function ChatPage() {
                     </div>
                   );
                 })()}
+
+                {/* Botón Volver Atrás - Solo para mensajes del asistente con respuesta del usuario */}
+                {message.role === 'assistant' && 
+                 message.questionType && 
+                 canGoBackForMessage(index) && (
+                  <div className="flex justify-start mt-3 mb-4">
+                    <div className="max-w-[80%] md:max-w-[70%]">
+                      <button
+                        onClick={handleGoBack}
+                        disabled={isLoading || isInitializing}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md"
+                      >
+                        <ArrowLeftIcon className="w-4 h-4" />
+                        <span>Volver atrás</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (
