@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import ModernHeader from '@client/landing/components/modern-header';
-import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
+import ProductCarousel, { Product } from '@client/chat/components/product-carousel';
 
 export default function ResultsPage() {
   const router = useRouter();

@@ -2,9 +2,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
-import ChatHeader from '@client/landing/components/chat-header';
-import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
-import ConfirmationModal from '@client/landing/components/confirmation-modal';
+import ChatHeader from '@client/chat/components/chat-header';
+import ProductCarousel, { Product } from '@client/chat/components/product-carousel';
+import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 const CHAT_STORAGE_KEY = 'chatSession';
@@ -359,7 +359,16 @@ export default function ChatPage() {
       autoAnswer = contextToRecipient[context];
       // Mostrar primero la pregunta, luego indicar que ya se detectó la respuesta
       welcomeContent += '¿Para quién va dirigido el juego?\n\n';
-      welcomeContent += `Veo que estás buscando algo ${autoAnswer.toLowerCase()}. Perfecto, continuemos.`;
+      // Mapear las respuestas a la forma en segunda persona (la IA habla al usuario)
+      let recipientText: string;
+      if (autoAnswer === 'Para mí') {
+        recipientText = 'para ti';
+      } else if (autoAnswer === 'Para mi pareja') {
+        recipientText = 'tu pareja';
+      } else {
+        recipientText = autoAnswer.toLowerCase();
+      }
+      welcomeContent += `Veo que estás buscando algo ${recipientText}. Perfecto, continuemos.`;
     } else {
       welcomeContent += '¿Para quién va dirigido el juego?';
     }

@@ -363,7 +363,7 @@ La función `filterProductsByPreferences` filtra por:
 
 ### Componentes de Navegación
 
-#### `ChatHeader` (`client/landing/components/chat-header.tsx`)
+#### `ChatHeader` (`client/chat/components/chat-header.tsx`)
 
 Componente de encabezado del chat con dos botones:
 
@@ -384,7 +384,7 @@ interface ChatHeaderProps {
 }
 ```
 
-#### `ConfirmationModal` (`client/landing/components/confirmation-modal.tsx`)
+#### `ConfirmationModal` (`client/chat/components/confirmation-modal.tsx`)
 
 Modal reutilizable para confirmaciones:
 
