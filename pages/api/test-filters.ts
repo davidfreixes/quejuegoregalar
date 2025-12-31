@@ -135,7 +135,7 @@ export default async function handler(
 
     // Test 5: Probar filtro de jugadores
     const playerTests: Record<string, number> = {};
-    const playerOptions = ['2', '3–4', '5 o más'];
+    const playerOptions = ['1', '2', '3–4', '5 o más'];
     
     playerOptions.forEach((players) => {
       const filtered = filterProductsByPreferences({ players });

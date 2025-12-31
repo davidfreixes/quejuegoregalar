@@ -1717,7 +1717,11 @@ export function filterProductsByPreferences(preferences: {
 
   // Filtrar por número de jugadores
   if (preferences.players) {
-    if (preferences.players === '2') {
+    if (preferences.players === '1') {
+      filtered = filtered.filter(
+        (product) => product.minPlayers <= 1 && product.maxPlayers >= 1
+      );
+    } else if (preferences.players === '2') {
       filtered = filtered.filter(
         (product) => product.minPlayers <= 2 && product.maxPlayers >= 2
       );

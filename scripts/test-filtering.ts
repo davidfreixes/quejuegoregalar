@@ -28,7 +28,7 @@ console.log('');
 
 // Test 3: Filtro por jugadores
 console.log('Test 3: Filtro por jugadores');
-const testPlayers = ['2', '3–4', '5 o más'];
+const testPlayers = ['1', '2', '3–4', '5 o más'];
 testPlayers.forEach((players) => {
   const filtered = filterProductsByPreferences({ players });
   console.log(`  ${players}: ${filtered.length} productos`);

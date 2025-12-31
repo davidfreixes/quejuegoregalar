@@ -72,7 +72,7 @@ interface Message {
 
 const QUESTION_OPTIONS = {
   recipient: ['Para mí', 'Para un amigo/a', 'Para un niño/a', 'Para mi pareja', 'Para una familia'],
-  players: ['2', '3–4', '5 o más'],
+  players: ['1', '2', '3–4', '5 o más'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
   feeling: [
@@ -106,6 +106,7 @@ export default function ChatPage() {
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
+    'mi': 'Para mí',
     'familia': 'Para una familia',
     'amigo': 'Para un amigo/a',
     'niño': 'Para un niño/a',

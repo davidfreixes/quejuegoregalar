@@ -3,6 +3,7 @@
 import React from 'react';
 import { useQueryParams } from '@client/hooks/useQueryParams';
 import {
+  UserIcon,
   UserGroupIcon,
   GiftIcon,
   FaceSmileIcon,
@@ -10,7 +11,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
-export type AudienceType = 'family' | 'friend' | 'child' | 'partner';
+export type AudienceType = 'me' | 'family' | 'friend' | 'child' | 'partner';
 
 interface AudienceButtonsProps {
   onSelect?: (audience: AudienceType, context: string) => void;
@@ -18,6 +19,13 @@ interface AudienceButtonsProps {
 }
 
 const audienceOptions = [
+  {
+    id: 'me' as AudienceType,
+    label: 'Para mí',
+    context: 'mi',
+    icon: UserIcon,
+    color: 'orange',
+  },
   {
     id: 'family' as AudienceType,
     label: 'Para una familia',

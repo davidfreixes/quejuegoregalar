@@ -24,7 +24,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   });
 
   // Test 3: Filtro por jugadores
-  const testPlayers = ['2', '3–4', '5 o más'];
+  const testPlayers = ['1', '2', '3–4', '5 o más'];
   results.tests.playerFilters = {};
   testPlayers.forEach(players => {
     const filtered = filterProductsByPreferences({ players });
