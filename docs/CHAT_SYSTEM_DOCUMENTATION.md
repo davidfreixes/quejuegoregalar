@@ -22,11 +22,13 @@ El sistema de chat es un asistente conversacional que ayuda a los usuarios a enc
 ### Características Principales
 
 - **Chat conversacional guiado**: Preguntas estructuradas en un orden específico
-- **Opciones rápidas**: Botones de selección rápida para respuestas comunes
+- **Opciones rápidas**: Botones de selección rápida para respuestas comunes (incluye "Para mí")
 - **Selección múltiple**: Soporte para seleccionar múltiples opciones en ciertas preguntas
 - **Asignación automática de edad**: La edad se asigna automáticamente según el destinatario
 - **Filtrado inteligente**: Sistema de filtrado progresivo que relaja criterios si no hay resultados
 - **Recomendaciones híbridas**: Combina filtrado de base de datos con sugerencias de IA
+- **Confirmación de navegación**: Modales de confirmación antes de volver o iniciar nueva búsqueda
+- **Sin persistencia automática**: El chat no se guarda automáticamente en localStorage cuando el usuario se va
 
 ---
 
@@ -128,10 +130,12 @@ La edad **NO se pregunta**, se asigna automáticamente según el destinatario:
   - Para mi pareja
   - Para una familia
 - **Comportamiento especial**: Asigna edad automáticamente
+- **Opciones rápidas**: Todas las opciones están disponibles como botones rápidos en la página principal, incluyendo "Para mí" (añadida recientemente)
 
 ### 2. Players (Jugadores)
 - **Tipo**: Selección única
 - **Opciones**:
+  - 1 (juegos individuales)
   - 2
   - 3–4
   - 5 o más
@@ -194,13 +198,24 @@ const [isInitializing, setIsInitializing] = useState(true);       // Estado de i
 const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]); // Productos recomendados
 const [isLoadingProducts, setIsLoadingProducts] = useState(false); // Carga de productos
 const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({}); // Opciones seleccionadas (múltiples)
+const [showConfirmModal, setShowConfirmModal] = useState(false);   // Modal de confirmación para nueva búsqueda
+const [showGoBackModal, setShowGoBackModal] = useState(false);     // Modal de confirmación para volver
 
 // Refs
 const messagesEndRef = useRef<HTMLDivElement>(null);  // Para scroll automático
 const inputRef = useRef<HTMLInputElement>(null);      // Para focus
 const initializedRef = useRef<string | null>(null);   // Para evitar reinicializaciones
 const timeoutRef = useRef<NodeJS.Timeout | null>(null); // Para timeouts
+const isRestoringRef = useRef(false);                  // Para evitar guardar durante restauración
+const hasTriedRestoreRef = useRef(false);              // Para rastrear intentos de restauración
 ```
+
+### Persistencia y Navegación
+
+**IMPORTANTE**: El guardado automático en localStorage está **deshabilitado**. El chat no se guarda automáticamente cuando el usuario se va.
+
+- **Navegación con refresh completo**: Se usa `window.location.href` en lugar de `router.push` para forzar un refresh completo de la página, asegurando que las opciones rápidas se muestren correctamente al volver a la página principal.
+- **Modales de confirmación**: Antes de volver o iniciar nueva búsqueda, se muestra un modal de confirmación para evitar pérdida accidental de progreso.
 
 ### Estado del Backend (`pages/api/chat.ts`)
 
@@ -333,6 +348,10 @@ La función `filterProductsByPreferences` filtra por:
 
 - **Edad**: Mapea respuestas a rangos (`'2-4'`, `'5-7'`, `'8-11'`, `'12+'`, `'familia'`)
 - **Jugadores**: Verifica que el producto soporte el rango de jugadores
+  - `'1'`: Filtra productos donde `minPlayers <= 1 && maxPlayers >= 1` (juegos individuales)
+  - `'2'`: Filtra productos donde `minPlayers <= 2 && maxPlayers >= 2`
+  - `'3–4'`: Filtra productos donde `minPlayers <= 4 && maxPlayers >= 3`
+  - `'5 o más'`: Filtra productos donde `maxPlayers >= 5`
 - **Duración**: Verifica solapamiento de rangos de duración
 - **Experiencia**: Permite niveles iguales o inferiores al seleccionado
 - **Feeling**: Verifica que el producto tenga al menos uno de los feelings seleccionados
@@ -341,6 +360,36 @@ La función `filterProductsByPreferences` filtra por:
 ---
 
 ## 🧩 Componentes Principales
+
+### Componentes de Navegación
+
+#### `ChatHeader` (`client/landing/components/chat-header.tsx`)
+
+Componente de encabezado del chat con dos botones:
+
+- **Botón "Volver"**: 
+  - Llama a `onGoBack()` si está disponible
+  - Muestra modal de confirmación antes de volver
+  - Usa `window.location.href` para refresh completo
+
+- **Botón "Nueva Búsqueda"**: 
+  - Llama a `onNewChat()` si está disponible
+  - Muestra modal de confirmación antes de iniciar nueva búsqueda
+
+**Props**:
+```typescript
+interface ChatHeaderProps {
+  onNewChat?: () => void;
+  onGoBack?: () => void;
+}
+```
+
+#### `ConfirmationModal` (`client/landing/components/confirmation-modal.tsx`)
+
+Modal reutilizable para confirmaciones:
+
+- Se usa para confirmar "Volver" y "Nueva Búsqueda"
+- Permite personalizar título, mensaje y textos de botones
 
 ### Frontend (`pages/chat.tsx`)
 
@@ -368,15 +417,26 @@ La función `filterProductsByPreferences` filtra por:
   - Maneja recomendaciones
   - Actualiza estado
 
-- `handleNewChat()`: Reinicia el chat
-  - Limpia todo el estado
-  - Reinicia con mensaje de bienvenida
+- `handleNewChat()`: Muestra modal de confirmación para nueva búsqueda
+  - Al confirmar: Limpia localStorage y navega a `/chat` con refresh completo
+
+- `handleGoBackToHome()`: Muestra modal de confirmación para volver
+  - Al confirmar: Limpia localStorage y navega a `/` con refresh completo
+
+- `handleConfirmNewChat()`: Confirma nueva búsqueda
+  - Limpia localStorage
+  - Usa `window.location.href` para refresh completo
+
+- `handleConfirmGoBack()`: Confirma volver a página principal
+  - Limpia localStorage
+  - Usa `window.location.href` para refresh completo (asegura que opciones rápidas se muestren)
 
 - `fetchProducts(gameNames)`: Busca productos por nombres
   - Llama a `/api/products`
   - Crea productos básicos si falla
 
 - `handleRegenerateRecommendations()`: Solicita nuevas recomendaciones
+  - **Nota**: El botón "Ver otras opciones o modificar preferencias" está actualmente comentado
 
 #### Inicialización
 
@@ -588,14 +648,24 @@ console.log('Filtered products count:', filteredProducts.length);
 
 ## 🚀 Mejoras Futuras
 
+### Cambios Recientes (Diciembre 2024)
+
+1. **Deshabilitado guardado automático**: El chat ya no se guarda automáticamente en localStorage cuando el usuario se va
+2. **Modales de confirmación**: Se añadieron modales de confirmación antes de volver o iniciar nueva búsqueda
+3. **Refresh completo en navegación**: Se usa `window.location.href` en lugar de `router.push` para asegurar que las opciones rápidas se muestren correctamente
+4. **Opción "Para mí" en opciones rápidas**: Añadida como primera opción en los botones de audiencia
+5. **Opción "1" en jugadores**: Añadida para juegos individuales, con filtrado correspondiente en la base de datos
+6. **Botón "Ver otras opciones" comentado**: Temporalmente deshabilitado
+
 ### Posibles Mejoras
 
-1. **Persistencia de conversaciones**: Guardar historial en base de datos
+1. **Persistencia de conversaciones**: Guardar historial en base de datos (opcional, bajo demanda)
 2. **Mejora de filtrado**: Aprendizaje de preferencias del usuario
 3. **Recomendaciones más inteligentes**: Usar más contexto de la conversación
 4. **Soporte para múltiples idiomas**: Internacionalización
 5. **Analytics**: Tracking de preguntas más comunes, productos más recomendados
 6. **A/B Testing**: Probar diferentes flujos de preguntas
+7. **Reactivar botón "Ver otras opciones"**: Cuando se implemente la funcionalidad completa
 
 ---
 
@@ -629,4 +699,16 @@ Las preguntas se generan usando IA (NVIDIA AI Service) con un prompt del sistema
 ---
 
 **Última actualización**: Diciembre 2024
+
+### Notas de Versión
+
+#### Versión Actual (Diciembre 2024)
+
+- ✅ Opción "Para mí" añadida a opciones rápidas
+- ✅ Opción "1" añadida a preguntas de jugadores
+- ✅ Filtrado actualizado para contemplar juegos individuales
+- ✅ Modales de confirmación para navegación
+- ✅ Refresh completo al navegar (window.location.href)
+- ⚠️ Guardado automático deshabilitado
+- ⚠️ Botón "Ver otras opciones" temporalmente comentado
 
