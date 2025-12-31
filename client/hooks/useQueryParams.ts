@@ -47,7 +47,7 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
 
   const navigateWithQuery = (pathname: string, query: Partial<T>) => {
     // Navegar a una ruta específica con query params
-    router.push({ pathname, query });
+    router.push({ pathname, query: query as any });
   };
 
   const clearQueryParam = (key: keyof T) => {

@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
-import SearchInput from '@client/landing/components/search-input';
 import AudienceButtons from '@client/landing/components/audience-buttons';
 import HowItWorksSection from '@client/landing/components/how-it-works-section';
 import BenefitsSection from '@client/landing/components/benefits-section';
@@ -14,14 +13,11 @@ import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
+import { ArrowRightIcon } from '@heroicons/react/24/outline';
 
 export default function Home() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
-
-  const handleSearch = () => {
-    router.push(WEBSITE_NAVIGATION.CHAT);
-  };
 
   const handleAudienceSelect = () => {
     router.push(WEBSITE_NAVIGATION.CHAT);
@@ -144,14 +140,19 @@ export default function Home() {
             {/* Título */}
             <ModernHeroSection className="mb-6" />
 
-            {/* Chat - PROTAGONISTA */}
-            <div className="space-y-4 mb-6">
-              {/* Search Input - Más prominente */}
-              <div className="flex justify-center">
-                <SearchInput onSearch={handleSearch} onStart={handleStart} />
-              </div>
+            {/* Botón Empezar - Centrado */}
+            <div className="flex justify-center mb-6">
+              <button
+                onClick={handleStart}
+                className="px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg"
+              >
+                <span>Empezar</span>
+                <ArrowRightIcon className="w-5 h-5" />
+              </button>
+            </div>
 
-              {/* Audience Buttons - Justo debajo del chat */}
+            {/* Audience Buttons - Justo debajo del botón */}
+            <div className="mb-6">
               <AudienceButtons onSelect={handleAudienceSelect} />
             </div>
 

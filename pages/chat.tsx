@@ -4,7 +4,62 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import ChatHeader from '@client/landing/components/chat-header';
 import ProductCarousel, { Product } from '@client/landing/components/product-carousel';
+import ConfirmationModal from '@client/landing/components/confirmation-modal';
 import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
+
+const CHAT_STORAGE_KEY = 'chatSession';
+const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
+
+// Helper para verificar si localStorage está disponible
+const isLocalStorageAvailable = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    const test = '__localStorage_test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Helper para guardar en localStorage de forma segura
+const saveToLocalStorage = (key: string, value: string): boolean => {
+  if (!isLocalStorageAvailable()) {
+    console.warn('localStorage no está disponible');
+    return false;
+  }
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error('Error guardando en localStorage:', error);
+    return false;
+  }
+};
+
+// Helper para leer de localStorage de forma segura
+const getFromLocalStorage = (key: string): string | null => {
+  if (!isLocalStorageAvailable()) {
+    return null;
+  }
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    console.error('Error leyendo de localStorage:', error);
+    return null;
+  }
+};
+
+// Helper para eliminar de localStorage de forma segura
+const removeFromLocalStorage = (key: string): void => {
+  if (!isLocalStorageAvailable()) return;
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.error('Error eliminando de localStorage:', error);
+  }
+};
 
 interface Message {
   id: string;
@@ -46,6 +101,7 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
@@ -60,17 +116,198 @@ export default function ChatPage() {
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   // Ref para rastrear la última ruta completa para detectar navegaciones
   const lastRouteRef = useRef<string>('');
+  // Ref para evitar guardar durante la restauración
+  const isRestoringRef = useRef(false);
+  // Ref para rastrear si ya se intentó restaurar
+  const hasTriedRestoreRef = useRef(false);
 
-  // Inicializar con mensaje de bienvenida de la IA
+  // Guardar estado en localStorage cuando cambie
   useEffect(() => {
+    // No guardar si estamos en el servidor
+    if (typeof window === 'undefined') {
+      console.log('⚠️ Guardado bloqueado: servidor');
+      return;
+    }
+    
+    // No guardar si estamos restaurando
+    if (isRestoringRef.current) {
+      console.log('⚠️ Guardado bloqueado: restaurando');
+      return;
+    }
+    
+    // No guardar si no hay mensajes
+    if (messages.length === 0) {
+      console.log('⚠️ Guardado bloqueado: sin mensajes');
+      return;
+    }
+
+    console.log('💾 Intentando guardar chat...', {
+      messagesCount: messages.length,
+      isRestoring: isRestoringRef.current,
+      hasWindow: typeof window !== 'undefined'
+    });
+
+    try {
+      const sessionData = {
+        messages: messages.map(msg => ({
+          ...msg,
+          timestamp: msg.timestamp.toISOString(),
+        })),
+        recommendedProducts,
+        selectedOptions,
+        input,
+      };
+      
+      const serialized = JSON.stringify(sessionData);
+      console.log('📦 Datos serializados:', {
+        size: serialized.length,
+        messagesCount: sessionData.messages.length
+      });
+      
+      const saved = saveToLocalStorage(CHAT_STORAGE_KEY, serialized);
+      
+      if (saved) {
+        // Marcar que se debe restaurar la próxima vez
+        saveToLocalStorage(CHAT_SHOULD_RESTORE_KEY, 'true');
+        console.log('✅ Chat guardado en localStorage', { 
+          messagesCount: messages.length,
+          productsCount: recommendedProducts.length,
+          key: CHAT_STORAGE_KEY
+        });
+        
+        // Verificar que se guardó correctamente
+        const verify = getFromLocalStorage(CHAT_STORAGE_KEY);
+        if (verify) {
+          console.log('✅ Verificación: datos guardados correctamente');
+        } else {
+          console.error('❌ Verificación fallida: no se encontraron datos guardados');
+        }
+      } else {
+        console.error('❌ No se pudo guardar en localStorage');
+      }
+    } catch (error) {
+      console.error('❌ Error saving chat session:', error);
+    }
+  }, [messages, recommendedProducts, selectedOptions, input]);
+
+  // Restaurar estado desde localStorage al cargar (solo una vez)
+  useEffect(() => {
+    // No restaurar si estamos en el servidor
+    if (typeof window === 'undefined') {
+      console.log('⚠️ Restauración bloqueada: servidor');
+      return;
+    }
+    
+    if (!router.isReady) {
+      console.log('⚠️ Restauración bloqueada: router no listo');
+      return;
+    }
+
+    // Solo intentar restaurar una vez
+    if (hasTriedRestoreRef.current) {
+      console.log('⚠️ Restauración ya intentada');
+      return;
+    }
+
+    console.log('🔍 Verificando si hay sesión guardada...');
+    const shouldRestore = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    console.log('🔍 shouldRestore:', shouldRestore);
+    
+    // Marcar que ya se intentó restaurar
+    hasTriedRestoreRef.current = true;
+    
+    if (shouldRestore) {
+      try {
+        const savedSession = getFromLocalStorage(CHAT_STORAGE_KEY);
+        console.log('🔍 savedSession encontrado:', !!savedSession);
+        
+        if (savedSession) {
+          const sessionData = JSON.parse(savedSession);
+          console.log('🔍 sessionData parseado:', {
+            messagesCount: sessionData.messages?.length || 0,
+            hasProducts: !!sessionData.recommendedProducts
+          });
+          
+          // Restaurar mensajes con timestamps convertidos
+          if (sessionData.messages && sessionData.messages.length > 0) {
+            console.log('🔄 Iniciando restauración...');
+            isRestoringRef.current = true;
+            
+            const restoredMessages = sessionData.messages.map((msg: any) => ({
+              ...msg,
+              timestamp: new Date(msg.timestamp),
+            }));
+            
+            setMessages(restoredMessages);
+            setRecommendedProducts(sessionData.recommendedProducts || []);
+            setSelectedOptions(sessionData.selectedOptions || {});
+            setInput(sessionData.input || '');
+            setIsInitializing(false);
+            setIsLoading(false);
+            
+            // Marcar como inicializado para evitar reinicialización
+            initializedRef.current = 'restored';
+            lastRouteRef.current = router.asPath;
+            
+            console.log('✅ Chat restaurado desde localStorage', { 
+              messagesCount: restoredMessages.length,
+              productsCount: sessionData.recommendedProducts?.length || 0 
+            });
+            
+            // Focus en el input después de un momento y resetear flag
+            setTimeout(() => {
+              inputRef.current?.focus();
+              isRestoringRef.current = false;
+              console.log('✅ Restauración completada, isRestoringRef reseteado');
+            }, 500);
+            
+            return; // No ejecutar la inicialización normal
+          } else {
+            console.log('⚠️ No hay mensajes en la sesión guardada');
+          }
+        } else {
+          console.log('⚠️ No se encontró sesión guardada');
+        }
+      } catch (error) {
+        console.error('❌ Error restoring chat session:', error);
+        // Si hay error, limpiar y continuar con inicialización normal
+        removeFromLocalStorage(CHAT_STORAGE_KEY);
+        removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
+      }
+    } else {
+      console.log('ℹ️ No se debe restaurar (primera vez o nueva búsqueda)');
+    }
+  }, [router.isReady]); // Solo ejecutar cuando router esté listo
+
+  // Inicializar con mensaje de bienvenida de la IA (solo si no se restauró)
+  useEffect(() => {
+    // Esperar a que el router esté listo
+    if (!router.isReady) return;
+    
+    // No inicializar si hay una sesión guardada que debería restaurarse
+    // (el useEffect de restauración se encargará de eso)
+    const shouldRestore = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    if (shouldRestore) {
+      console.log('⚠️ Inicialización bloqueada: hay sesión para restaurar');
+      // Si ya se restauró, no hacer nada
+      if (initializedRef.current === 'restored') {
+        return;
+      }
+      // Si aún no se restauró, esperar un momento
+      return;
+    }
+    
+    // No inicializar si ya hay mensajes y está marcado como inicializado
+    if (messages.length > 0 && initializedRef.current !== null) {
+      console.log('⚠️ Inicialización bloqueada: ya hay mensajes');
+      return;
+    }
+    
     // Limpiar timeout anterior si existe
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    
-    // Esperar a que el router esté listo antes de procesar el contexto
-    if (!router.isReady) return;
     
     const context = router.query.context as string | undefined;
     const contextKey = context || 'no-context';
@@ -88,9 +325,18 @@ export default function ChatPage() {
     
     // Si ya se inicializó con este contexto y hay mensajes, y la ruta no cambió, no hacer nada
     if (initializedRef.current === contextKey && messages.length > 0 && !routeChanged) {
+      console.log('⚠️ Inicialización bloqueada: ya inicializado con este contexto');
       return;
     }
     
+    // Verificar una vez más si hay sesión guardada antes de limpiar
+    const shouldRestoreCheck = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    if (shouldRestoreCheck && initializedRef.current !== 'restored') {
+      console.log('⚠️ Inicialización bloqueada: sesión guardada detectada antes de limpiar');
+      return;
+    }
+    
+    console.log('🔄 Iniciando nueva conversación...');
     // Limpiar estado anterior cuando cambia el contexto o es la primera vez
     setMessages([]);
     setRecommendedProducts([]);
@@ -497,8 +743,18 @@ export default function ChatPage() {
   };
 
   const handleNewChat = () => {
+    // Mostrar modal de confirmación
+    setShowConfirmModal(true);
+  };
+
+  const handleConfirmNewChat = () => {
+    // Limpiar localStorage primero
+    removeFromLocalStorage(CHAT_STORAGE_KEY);
+    removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
+    
     // Limpiar el ref para permitir reinicialización
     initializedRef.current = null;
+    hasTriedRestoreRef.current = false;
     
     // Limpiar timeout si existe
     if (timeoutRef.current) {
@@ -506,8 +762,8 @@ export default function ChatPage() {
       timeoutRef.current = null;
     }
     
-    // Navegar a /chat sin contexto para limpiar el parámetro de la URL
-    router.push('/chat', undefined, { shallow: true });
+    // Marcar que no se debe restaurar
+    isRestoringRef.current = true;
     
     // Limpiar el estado del chat
     setMessages([]);
@@ -516,6 +772,9 @@ export default function ChatPage() {
     setSelectedOptions({});
     setIsLoading(false);
     setIsInitializing(true);
+    
+    // Navegar a /chat sin contexto para limpiar el parámetro de la URL
+    router.push('/chat', undefined, { shallow: true });
     
     // Reiniciar con mensaje de bienvenida sin contexto
     let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
@@ -532,15 +791,31 @@ export default function ChatPage() {
     setMessages([welcomeMessage]);
     setIsInitializing(false);
     
+    // Marcar como inicializado
+    initializedRef.current = 'no-context';
+    lastRouteRef.current = router.asPath;
+    
     // Focus en el input después de un momento
     setTimeout(() => {
       inputRef.current?.focus();
+      isRestoringRef.current = false;
     }, 500);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
       <ChatHeader onNewChat={handleNewChat} />
+      
+      {/* Modal de confirmación */}
+      <ConfirmationModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirmNewChat}
+        title="¿Iniciar nueva búsqueda?"
+        message="Se perderá el progreso actual del chat. ¿Estás seguro de que quieres continuar?"
+        confirmText="Sí, nueva búsqueda"
+        cancelText="Cancelar"
+      />
 
       {/* Chat Container */}
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
