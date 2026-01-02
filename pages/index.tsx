@@ -144,7 +144,7 @@ export default function Home() {
             <div className="flex justify-center mb-6">
               <button
                 onClick={handleStart}
-                className="px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg"
+                className="w-full md:w-auto px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg"
               >
                 <span>Empezar</span>
                 <ArrowRightIcon className="w-5 h-5" />
