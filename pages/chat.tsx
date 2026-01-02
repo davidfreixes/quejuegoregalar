@@ -3,7 +3,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import ChatHeader from '@client/chat/components/chat-header';
-import ProductCarousel, { Product } from '@client/chat/components/product-carousel';
+import ProductCarousel, {
+  Product,
+} from '@client/chat/components/product-carousel';
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
@@ -68,12 +70,27 @@ interface Message {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  questionType?: 'recipient' | 'players' | 'duration' | 'experience' | 'feeling' | 'budget' | 'additional' | 'additional-info' | null;
+  questionType?:
+    | 'recipient'
+    | 'players'
+    | 'duration'
+    | 'experience'
+    | 'feeling'
+    | 'budget'
+    | 'additional'
+    | 'additional-info'
+    | null;
   games?: string[]; // Juegos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
-  recipient: ['Para mí', 'Para un amigo/a', 'Para un niño/a', 'Para mi pareja', 'Para una familia'],
+  recipient: [
+    'Para mí',
+    'Para un amigo/a',
+    'Para un niño/a',
+    'Para mi pareja',
+    'Para una familia',
+  ],
   players: ['1', '2', '3–4', '5 o más'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
@@ -90,7 +107,10 @@ const QUESTION_OPTIONS = {
 };
 
 // Tipos de preguntas que permiten múltiples selecciones
-const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling'> = ['duration', 'feeling'];
+const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling'> = [
+  'duration',
+  'feeling',
+];
 
 export default function ChatPage() {
   const router = useRouter();
@@ -102,7 +122,10 @@ export default function ChatPage() {
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
+  const firstOptionsRef = useRef<HTMLDivElement>(null);
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, string[]>
+  >({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGoBackModal, setShowGoBackModal] = useState(false);
   const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
@@ -110,11 +133,11 @@ export default function ChatPage() {
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
-    'mi': 'Para mí',
-    'familia': 'Para una familia',
-    'amigo': 'Para un amigo/a',
-    'niño': 'Para un niño/a',
-    'pareja': 'Para mi pareja',
+    mi: 'Para mí',
+    familia: 'Para una familia',
+    amigo: 'Para un amigo/a',
+    niño: 'Para un niño/a',
+    pareja: 'Para mi pareja',
   };
 
   // Ref para rastrear si ya se inicializó para evitar ejecuciones duplicadas
@@ -134,13 +157,13 @@ export default function ChatPage() {
   //     console.log('⚠️ Guardado bloqueado: servidor');
   //     return;
   //   }
-  //   
+  //
   //   // No guardar si estamos restaurando
   //   if (isRestoringRef.current) {
   //     console.log('⚠️ Guardado bloqueado: restaurando');
   //     return;
   //   }
-  //   
+  //
   //   // No guardar si no hay mensajes
   //   if (messages.length === 0) {
   //     console.log('⚠️ Guardado bloqueado: sin mensajes');
@@ -163,24 +186,24 @@ export default function ChatPage() {
   //       selectedOptions,
   //       input,
   //     };
-  //     
+  //
   //     const serialized = JSON.stringify(sessionData);
   //     console.log('📦 Datos serializados:', {
   //       size: serialized.length,
   //       messagesCount: sessionData.messages.length
   //     });
-  //     
+  //
   //     const saved = saveToLocalStorage(CHAT_STORAGE_KEY, serialized);
-  //     
+  //
   //     if (saved) {
   //       // Marcar que se debe restaurar la próxima vez
   //       saveToLocalStorage(CHAT_SHOULD_RESTORE_KEY, 'true');
-  //       console.log('✅ Chat guardado en localStorage', { 
+  //       console.log('✅ Chat guardado en localStorage', {
   //         messagesCount: messages.length,
   //         productsCount: recommendedProducts.length,
   //         key: CHAT_STORAGE_KEY
   //       });
-  //       
+  //
   //       // Verificar que se guardó correctamente
   //       const verify = getFromLocalStorage(CHAT_STORAGE_KEY);
   //       if (verify) {
@@ -203,7 +226,7 @@ export default function ChatPage() {
       console.log('⚠️ Restauración bloqueada: servidor');
       return;
     }
-    
+
     if (!router.isReady) {
       console.log('⚠️ Restauración bloqueada: router no listo');
       return;
@@ -216,57 +239,60 @@ export default function ChatPage() {
     }
 
     console.log('🔍 Verificando si hay sesión guardada...');
-    const shouldRestore = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    const shouldRestore =
+      getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
     console.log('🔍 shouldRestore:', shouldRestore);
-    
+
     // Marcar que ya se intentó restaurar
     hasTriedRestoreRef.current = true;
-    
+
     if (shouldRestore) {
       try {
         const savedSession = getFromLocalStorage(CHAT_STORAGE_KEY);
         console.log('🔍 savedSession encontrado:', !!savedSession);
-        
+
         if (savedSession) {
           const sessionData = JSON.parse(savedSession);
           console.log('🔍 sessionData parseado:', {
             messagesCount: sessionData.messages?.length || 0,
-            hasProducts: !!sessionData.recommendedProducts
+            hasProducts: !!sessionData.recommendedProducts,
           });
-          
+
           // Restaurar mensajes con timestamps convertidos
           if (sessionData.messages && sessionData.messages.length > 0) {
             console.log('🔄 Iniciando restauración...');
             isRestoringRef.current = true;
-            
+
             const restoredMessages = sessionData.messages.map((msg: any) => ({
               ...msg,
               timestamp: new Date(msg.timestamp),
             }));
-            
+
             setMessages(restoredMessages);
             setRecommendedProducts(sessionData.recommendedProducts || []);
             setSelectedOptions(sessionData.selectedOptions || {});
             setInput(sessionData.input || '');
             setIsInitializing(false);
             setIsLoading(false);
-            
+
             // Marcar como inicializado para evitar reinicialización
             initializedRef.current = 'restored';
             lastRouteRef.current = router.asPath;
-            
-            console.log('✅ Chat restaurado desde localStorage', { 
+
+            console.log('✅ Chat restaurado desde localStorage', {
               messagesCount: restoredMessages.length,
-              productsCount: sessionData.recommendedProducts?.length || 0 
+              productsCount: sessionData.recommendedProducts?.length || 0,
             });
-            
+
             // Focus en el input después de un momento y resetear flag
             setTimeout(() => {
               inputRef.current?.focus();
               isRestoringRef.current = false;
-              console.log('✅ Restauración completada, isRestoringRef reseteado');
+              console.log(
+                '✅ Restauración completada, isRestoringRef reseteado'
+              );
             }, 500);
-            
+
             return; // No ejecutar la inicialización normal
           } else {
             console.log('⚠️ No hay mensajes en la sesión guardada');
@@ -289,10 +315,11 @@ export default function ChatPage() {
   useEffect(() => {
     // Esperar a que el router esté listo
     if (!router.isReady) return;
-    
+
     // No inicializar si hay una sesión guardada que debería restaurarse
     // (el useEffect de restauración se encargará de eso)
-    const shouldRestore = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    const shouldRestore =
+      getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
     if (shouldRestore) {
       console.log('⚠️ Inicialización bloqueada: hay sesión para restaurar');
       // Si ya se restauró, no hacer nada
@@ -302,46 +329,55 @@ export default function ChatPage() {
       // Si aún no se restauró, esperar un momento
       return;
     }
-    
+
     // No inicializar si ya hay mensajes y está marcado como inicializado
     if (messages.length > 0 && initializedRef.current !== null) {
       console.log('⚠️ Inicialización bloqueada: ya hay mensajes');
       return;
     }
-    
+
     // Limpiar timeout anterior si existe
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    
+
     const context = router.query.context as string | undefined;
     const contextKey = context || 'no-context';
-    
+
     // Usar router.asPath para detectar cuando se navega al chat (incluso con el mismo contexto)
     // Esto asegura que se reinicialice cuando vuelves de la landing
     const currentRoute = router.asPath;
     const routeChanged = lastRouteRef.current !== currentRoute;
-    
+
     // Si la ruta cambió (navegación nueva al chat), limpiar el ref para permitir reinicialización
     if (routeChanged) {
       initializedRef.current = null;
       lastRouteRef.current = currentRoute;
     }
-    
+
     // Si ya se inicializó con este contexto y hay mensajes, y la ruta no cambió, no hacer nada
-    if (initializedRef.current === contextKey && messages.length > 0 && !routeChanged) {
-      console.log('⚠️ Inicialización bloqueada: ya inicializado con este contexto');
+    if (
+      initializedRef.current === contextKey &&
+      messages.length > 0 &&
+      !routeChanged
+    ) {
+      console.log(
+        '⚠️ Inicialización bloqueada: ya inicializado con este contexto'
+      );
       return;
     }
-    
+
     // Verificar una vez más si hay sesión guardada antes de limpiar
-    const shouldRestoreCheck = getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
+    const shouldRestoreCheck =
+      getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
     if (shouldRestoreCheck && initializedRef.current !== 'restored') {
-      console.log('⚠️ Inicialización bloqueada: sesión guardada detectada antes de limpiar');
+      console.log(
+        '⚠️ Inicialización bloqueada: sesión guardada detectada antes de limpiar'
+      );
       return;
     }
-    
+
     console.log('🔄 Iniciando nueva conversación...');
     // Limpiar estado anterior cuando cambia el contexto o es la primera vez
     setMessages([]);
@@ -350,15 +386,16 @@ export default function ChatPage() {
     setSelectedOptions({});
     setIsLoading(false);
     setIsInitializing(true);
-    
+
     // Marcar como inicializado
     initializedRef.current = contextKey;
-    
-    let welcomeContent = '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
-    
+
+    let welcomeContent =
+      '¡Hola! 👋 Vamos a ayudarte a encontrar el juego de mesa perfecto.\n\n';
+
     // Si hay contexto del hero, responder automáticamente la primera pregunta
     let autoAnswer: string | null = null;
-    
+
     if (context && contextToRecipient[context]) {
       autoAnswer = contextToRecipient[context];
       // Mostrar primero la pregunta, luego indicar que ya se detectó la respuesta
@@ -376,7 +413,7 @@ export default function ChatPage() {
     } else {
       welcomeContent += '¿Para quién va dirigido el juego?';
     }
-    
+
     const welcomeMessage: Message = {
       id: '1',
       role: 'assistant',
@@ -384,9 +421,9 @@ export default function ChatPage() {
       timestamp: new Date(),
       questionType: 'recipient',
     };
-    
+
     const initialMessages: Message[] = [welcomeMessage];
-    
+
     // Si hay respuesta automática, agregarla como mensaje del usuario
     if (autoAnswer) {
       const autoUserMessage: Message = {
@@ -397,10 +434,10 @@ export default function ChatPage() {
       };
       initialMessages.push(autoUserMessage);
     }
-    
+
     setMessages(initialMessages);
     setIsInitializing(false);
-    
+
     // Si hay respuesta automática, enviarla después de un breve delay
     if (autoAnswer) {
       timeoutRef.current = setTimeout(() => {
@@ -442,12 +479,32 @@ export default function ChatPage() {
         timeoutRef.current = null;
       }, 800);
     }
-    
-    // Focus en el input después de un momento
+
+    // Focus en móvil: scroll a las opciones de la primera pregunta
+    // En desktop: focus en el input
     setTimeout(() => {
-      inputRef.current?.focus();
+      // Detectar si es móvil (ancho de pantalla menor a 768px)
+      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
+      if (isMobile && firstOptionsRef.current) {
+        // En móvil: hacer scroll a las opciones y enfocar el primer botón
+        firstOptionsRef.current.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+        // Enfocar el primer botón de opciones después de un pequeño delay
+        setTimeout(() => {
+          const firstButton = firstOptionsRef.current?.querySelector('button');
+          if (firstButton) {
+            firstButton.focus();
+          }
+        }, 300);
+      } else {
+        // En desktop: focus en el input
+        inputRef.current?.focus();
+      }
     }, 500);
-    
+
     // Cleanup function
     return () => {
       if (timeoutRef.current) {
@@ -470,7 +527,7 @@ export default function ChatPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (hasLoadedFavoritesRef.current) return; // Solo cargar una vez
-    
+
     try {
       const savedFavorites = getFromLocalStorage(FAVORITES_STORAGE_KEY);
       if (savedFavorites) {
@@ -496,7 +553,7 @@ export default function ChatPage() {
     if (typeof window === 'undefined') return;
     if (isInitialLoadRef.current) return; // No guardar durante la carga inicial
     if (!hasLoadedFavoritesRef.current) return; // No guardar antes de cargar
-    
+
     try {
       const serialized = JSON.stringify(favoriteProducts);
       saveToLocalStorage(FAVORITES_STORAGE_KEY, serialized);
@@ -506,8 +563,10 @@ export default function ChatPage() {
   }, [favoriteProducts]);
 
   const handleOptionClick = (option: string, questionType: string) => {
-    const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(questionType as 'duration' | 'feeling');
-    
+    const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
+      questionType as 'duration' | 'feeling'
+    );
+
     if (allowsMultiple) {
       // Para preguntas de selección múltiple, agregar/quitar de la lista
       setSelectedOptions((prev) => {
@@ -516,7 +575,7 @@ export default function ChatPage() {
         const newSelections = isSelected
           ? currentSelections.filter((o) => o !== option)
           : [...currentSelections, option];
-        
+
         return {
           ...prev,
           [questionType]: newSelections,
@@ -559,14 +618,14 @@ export default function ChatPage() {
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
     setIsLoading(true);
-    
+
     // Limpiar selecciones
     setSelectedOptions((prev) => {
       const newState = { ...prev };
       delete newState[questionType];
       return newState;
     });
-    
+
     sendMessage(currentMessages, questionType);
   };
 
@@ -591,13 +650,18 @@ export default function ChatPage() {
     setIsLoading(true);
 
     // Detectar qué tipo de pregunta se está respondiendo basándose en el último mensaje de la IA
-    const lastAssistantMessage = messages.filter(m => m.role === 'assistant').pop();
+    const lastAssistantMessage = messages
+      .filter((m) => m.role === 'assistant')
+      .pop();
     const questionType = lastAssistantMessage?.questionType || null;
 
     sendMessage(currentMessages, questionType);
   };
 
-  const sendMessage = async (currentMessages: Message[], questionType: string | null) => {
+  const sendMessage = async (
+    currentMessages: Message[],
+    questionType: string | null
+  ) => {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -632,12 +696,18 @@ export default function ChatPage() {
         if (data.recommendationsReady) {
           // Guardar juegos (para compatibilidad)
           if (data.games && data.games.length > 0) {
-            sessionStorage.setItem('recommendedGames', JSON.stringify(data.games));
+            sessionStorage.setItem(
+              'recommendedGames',
+              JSON.stringify(data.games)
+            );
           }
-          
+
           // Guardar productos completos si están disponibles (preferido)
           if (data.products && data.products.length > 0) {
-            sessionStorage.setItem('recommendedProducts', JSON.stringify(data.products));
+            sessionStorage.setItem(
+              'recommendedProducts',
+              JSON.stringify(data.products)
+            );
             // Usar productos directamente sin necesidad de buscar
             // Validar y limpiar productos antes de establecerlos
             const validatedProducts = data.products.map((p: any) => {
@@ -647,10 +717,12 @@ export default function ChatPage() {
                 if (p.asin) {
                   amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
                 } else {
-                  amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+                  amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                    p.title || p.gameName || 'juego de mesa'
+                  )}`;
                 }
               }
-              
+
               return {
                 id: p.asin || `product-${Date.now()}-${Math.random()}`,
                 title: p.title || p.gameName || 'Producto sin título',
@@ -663,7 +735,10 @@ export default function ChatPage() {
             setRecommendedProducts(validatedProducts);
           } else if (data.games && data.games.length > 0) {
             // Si no hay productos pero sí hay nombres de juegos, buscar productos
-            sessionStorage.setItem('chatHistory', JSON.stringify([...currentMessages, assistantMessage]));
+            sessionStorage.setItem(
+              'chatHistory',
+              JSON.stringify([...currentMessages, assistantMessage])
+            );
             fetchProducts(data.games);
           }
         } else if (data.recommendationsReady) {
@@ -672,7 +747,8 @@ export default function ChatPage() {
           const errorMessage: Message = {
             id: (Date.now() + 2).toString(),
             role: 'assistant',
-            content: 'Lo siento, hubo un problema al procesar las recomendaciones. Por favor, intenta de nuevo.',
+            content:
+              'Lo siento, hubo un problema al procesar las recomendaciones. Por favor, intenta de nuevo.',
             timestamp: new Date(),
           };
           setMessages((prev) => [...prev, errorMessage]);
@@ -681,7 +757,8 @@ export default function ChatPage() {
         const errorMessage: Message = {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: 'Lo siento, hubo un error al procesar tu mensaje. Por favor, intenta de nuevo.',
+          content:
+            'Lo siento, hubo un error al procesar tu mensaje. Por favor, intenta de nuevo.',
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, errorMessage]);
@@ -717,7 +794,9 @@ export default function ChatPage() {
     for (let i = messages.length - 1; i >= 0; i--) {
       if (messages[i].role === 'assistant' && messages[i].questionType) {
         // Verificar que no tenga respuesta después
-        const hasResponse = messages.slice(i + 1).some(m => m.role === 'user');
+        const hasResponse = messages
+          .slice(i + 1)
+          .some((m) => m.role === 'user');
         if (!hasResponse) {
           currentQuestionIndex = i;
           break;
@@ -754,14 +833,16 @@ export default function ChatPage() {
 
     // Eliminar: la pregunta actual, la última respuesta del usuario, y cualquier mensaje entre ellos
     const indicesToRemove: number[] = [];
-    
+
     // Eliminar desde la pregunta anterior + 1 hasta la pregunta actual (incluyendo la respuesta)
     for (let i = previousQuestionIndex + 1; i <= currentQuestionIndex; i++) {
       indicesToRemove.push(i);
     }
 
     // Crear nuevo array sin los mensajes a eliminar
-    const newMessages = messages.filter((_, index) => !indicesToRemove.includes(index));
+    const newMessages = messages.filter(
+      (_, index) => !indicesToRemove.includes(index)
+    );
 
     // Limpiar productos recomendados si se estaban mostrando
     if (recommendedProducts.length > 0) {
@@ -799,34 +880,38 @@ export default function ChatPage() {
     if (messageIndex < 0 || messageIndex >= messages.length) return false;
 
     const message = messages[messageIndex];
-    
+
     // Solo se puede volver atrás desde mensajes del asistente con questionType
     if (message.role !== 'assistant' || !message.questionType) return false;
 
     // Verificar que NO haya una respuesta del usuario después de esta pregunta
     // (es la pregunta actual, sin respuesta aún)
-    const hasUserResponseAfter = messages.slice(messageIndex + 1).some(m => m.role === 'user');
-    
+    const hasUserResponseAfter = messages
+      .slice(messageIndex + 1)
+      .some((m) => m.role === 'user');
+
     if (hasUserResponseAfter) return false; // Si ya tiene respuesta, no es la pregunta actual
-    
+
     // Verificar que haya al menos otra pregunta del asistente antes de esta
     // (para no mostrar el botón en la primera pregunta)
-    const previousAssistantQuestions = messages.slice(0, messageIndex).filter(
-      m => m.role === 'assistant' && m.questionType
-    );
-    
+    const previousAssistantQuestions = messages
+      .slice(0, messageIndex)
+      .filter((m) => m.role === 'assistant' && m.questionType);
+
     if (previousAssistantQuestions.length === 0) return false;
-    
+
     // Verificar que sea el último mensaje del asistente con questionType
     // (la pregunta actual que se está mostrando)
-    const isLastAssistantQuestion = !messages.slice(messageIndex + 1).some(
-      m => m.role === 'assistant' && m.questionType
-    );
-    
+    const isLastAssistantQuestion = !messages
+      .slice(messageIndex + 1)
+      .some((m) => m.role === 'assistant' && m.questionType);
+
     return isLastAssistantQuestion;
   };
 
-  const getOptionsForQuestion = (questionType: string | null | undefined): string[] => {
+  const getOptionsForQuestion = (
+    questionType: string | null | undefined
+  ): string[] => {
     if (!questionType || !(questionType in QUESTION_OPTIONS)) return [];
     // La pregunta 'additional-info' es abierta, no tiene opciones
     if (questionType === 'additional-info') return [];
@@ -842,7 +927,7 @@ export default function ChatPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          searchTerms: gameNames.map(name => `${name} juego de mesa`),
+          searchTerms: gameNames.map((name) => `${name} juego de mesa`),
           marketplace: 'es',
         }),
       });
@@ -857,13 +942,15 @@ export default function ChatPage() {
         const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
         setRecommendedProducts(
           gameNames.map((name, index) => {
-            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
-            const amazonUrl = affiliateTag 
-              ? (baseUrl.includes('?') 
-                  ? `${baseUrl}&tag=${affiliateTag}`
-                  : `${baseUrl}?tag=${affiliateTag}`)
+            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+              name + ' juego de mesa'
+            )}`;
+            const amazonUrl = affiliateTag
+              ? baseUrl.includes('?')
+                ? `${baseUrl}&tag=${affiliateTag}`
+                : `${baseUrl}?tag=${affiliateTag}`
               : baseUrl;
-            
+
             return {
               id: `game-${index}`,
               title: name,
@@ -881,13 +968,15 @@ export default function ChatPage() {
       const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
       setRecommendedProducts(
         gameNames.map((name, index) => {
-          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
-          const amazonUrl = affiliateTag 
-            ? (baseUrl.includes('?') 
-                ? `${baseUrl}&tag=${affiliateTag}`
-                : `${baseUrl}?tag=${affiliateTag}`)
+          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+            name + ' juego de mesa'
+          )}`;
+          const amazonUrl = affiliateTag
+            ? baseUrl.includes('?')
+              ? `${baseUrl}&tag=${affiliateTag}`
+              : `${baseUrl}?tag=${affiliateTag}`
             : baseUrl;
-          
+
           return {
             id: `game-${index}`,
             title: name,
@@ -927,7 +1016,7 @@ export default function ChatPage() {
     // Limpiar localStorage primero
     removeFromLocalStorage(CHAT_STORAGE_KEY);
     removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
-    
+
     // Usar window.location.href para forzar un refresh completo
     window.location.href = '/chat';
   };
@@ -941,7 +1030,7 @@ export default function ChatPage() {
     // Limpiar localStorage primero
     removeFromLocalStorage(CHAT_STORAGE_KEY);
     removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
-    
+
     // Usar window.location.href para forzar un refresh completo y que las opciones rápidas se muestren
     window.location.href = '/';
   };
@@ -981,12 +1070,12 @@ export default function ChatPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
-      <ChatHeader 
-        onNewChat={handleNewChat} 
+      <ChatHeader
+        onNewChat={handleNewChat}
         onGoBack={handleGoBackToHome}
         onToggleFavorites={handleToggleFavoritesSidebar}
       />
-      
+
       {/* Modal de confirmación para nueva búsqueda */}
       <ConfirmationModal
         isOpen={showConfirmModal}
@@ -1023,25 +1112,37 @@ export default function ChatPage() {
         <div className="flex-1 overflow-y-auto space-y-6 mb-6">
           {messages.map((message, index) => {
             const options = getOptionsForQuestion(message.questionType);
-            
+
             // Solo mostrar opciones para el último mensaje del asistente con questionType
             // que no tenga respuesta del usuario después
             let showOptions = false;
-            
-            if (message.role === 'assistant' && message.questionType && options.length > 0) {
+
+            if (
+              message.role === 'assistant' &&
+              message.questionType &&
+              options.length > 0
+            ) {
               // Verificar si hay un mensaje del usuario después de este
-              const hasUserResponseAfter = messages.slice(index + 1).some(m => m.role === 'user');
-              
+              const hasUserResponseAfter = messages
+                .slice(index + 1)
+                .some((m) => m.role === 'user');
+
               // Verificar si hay un mensaje del asistente después de este con questionType
-              const hasAssistantAfter = messages.slice(index + 1).some(
-                m => m.role === 'assistant' && m.questionType !== null && m.questionType !== undefined
-              );
-              
+              const hasAssistantAfter = messages
+                .slice(index + 1)
+                .some(
+                  (m) =>
+                    m.role === 'assistant' &&
+                    m.questionType !== null &&
+                    m.questionType !== undefined
+                );
+
               // Solo mostrar opciones si:
               // 1. No hay respuesta del usuario después
               // 2. No hay otro mensaje del asistente con questionType después
               // 3. No está cargando
-              showOptions = !hasUserResponseAfter && !hasAssistantAfter && !isLoading;
+              showOptions =
+                !hasUserResponseAfter && !hasAssistantAfter && !isLoading;
             }
 
             return (
@@ -1061,69 +1162,96 @@ export default function ChatPage() {
                     <p className="whitespace-pre-wrap leading-relaxed text-base">
                       {message.content}
                     </p>
-                    
+
                     {/* Botón Volver Atrás - Solo para mensajes del asistente con pregunta actual */}
-                    {message.role === 'assistant' && 
-                     message.questionType && 
-                     canGoBackForMessage(index) && (
-                      <div className="mt-2 pt-1 border-t border-slate-200/60">
-                        <button
-                          onClick={handleGoBack}
-                          disabled={isLoading || isInitializing}
-                          className="cursor-pointer gap-2 inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <ArrowLeftIcon className="w-3 h-3" />
-                          <span>Volver respuesta anterior</span>
-                        </button>
-                      </div>
-                    )}
+                    {message.role === 'assistant' &&
+                      message.questionType &&
+                      canGoBackForMessage(index) && (
+                        <div className="mt-2 pt-1 border-t border-slate-200/60">
+                          <button
+                            onClick={handleGoBack}
+                            disabled={isLoading || isInitializing}
+                            className="cursor-pointer gap-2 inline-flex items-center text-xs font-medium text-slate-600 hover:text-slate-900 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <ArrowLeftIcon className="w-3 h-3" />
+                            <span>Volver respuesta anterior</span>
+                          </button>
+                        </div>
+                      )}
                   </div>
                 </div>
 
                 {/* Options Buttons */}
-                {showOptions && (() => {
-                  const questionType = message.questionType!;
-                  const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(questionType as 'duration' | 'feeling');
-                  const currentSelections = selectedOptions[questionType] || [];
-                  
-                  return (
-                    <div className="flex justify-start mt-2 mb-4">
-                      <div className="max-w-[80%] md:max-w-[70%]">
-                        <div className="flex flex-wrap gap-1.5 mb-2">
-                          {options.map((option, index) => {
-                            const isSelected = currentSelections.includes(option);
-                            return (
-                              <button
-                                key={index}
-                                onClick={() => handleOptionClick(option, questionType)}
-                                disabled={isLoading}
-                                className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
-                                  isSelected && allowsMultiple
-                                    ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
-                                    : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
-                                }`}
-                              >
-                                {option}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {allowsMultiple && currentSelections.length > 0 && (
-                          <div className="mt-2">
-                            <button
-                              onClick={() => handleConfirmMultipleSelection(questionType)}
-                              disabled={isLoading}
-                              className="cursor-pointer px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
-                            >
-                              Continuar ({currentSelections.length} seleccionada{currentSelections.length > 1 ? 's' : ''})
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
+                {showOptions &&
+                  (() => {
+                    const questionType = message.questionType!;
+                    const allowsMultiple =
+                      MULTIPLE_SELECTION_QUESTIONS.includes(
+                        questionType as 'duration' | 'feeling'
+                      );
+                    const currentSelections =
+                      selectedOptions[questionType] || [];
+                    // Es la primera pregunta si es el primer mensaje del asistente con opciones que se muestra
+                    // Verificar si hay algún mensaje anterior del asistente con opciones que ya fue respondido
+                    const hasPreviousAnsweredQuestion = messages
+                      .slice(0, index)
+                      .some(
+                        (m, i) =>
+                          m.role === 'assistant' &&
+                          m.questionType &&
+                          messages
+                            .slice(i + 1)
+                            .some((msg) => msg.role === 'user')
+                      );
+                    const isFirstQuestion = !hasPreviousAnsweredQuestion;
 
+                    return (
+                      <div
+                        ref={isFirstQuestion ? firstOptionsRef : null}
+                        className="flex justify-start mt-2 mb-4"
+                      >
+                        <div className="max-w-[80%] md:max-w-[70%]">
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {options.map((option, index) => {
+                              const isSelected =
+                                currentSelections.includes(option);
+                              return (
+                                <button
+                                  key={index}
+                                  onClick={() =>
+                                    handleOptionClick(option, questionType)
+                                  }
+                                  disabled={isLoading}
+                                  className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
+                                    isSelected && allowsMultiple
+                                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
+                                      : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
+                                  }`}
+                                >
+                                  {option}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          {allowsMultiple && currentSelections.length > 0 && (
+                            <div className="mt-2">
+                              <button
+                                onClick={() =>
+                                  handleConfirmMultipleSelection(questionType)
+                                }
+                                disabled={isLoading}
+                                className="cursor-pointer px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg"
+                              >
+                                Continuar ({currentSelections.length}{' '}
+                                seleccionada
+                                {currentSelections.length > 1 ? 's' : ''})
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (
@@ -1133,7 +1261,9 @@ export default function ChatPage() {
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
                           <div className="flex items-center justify-center gap-3">
                             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
-                            <p className="text-slate-600">Cargando productos...</p>
+                            <p className="text-slate-600">
+                              Cargando productos...
+                            </p>
                           </div>
                         </div>
                       ) : recommendedProducts.length > 0 ? (
@@ -1170,8 +1300,14 @@ export default function ChatPage() {
               <div className="bg-white/90 backdrop-blur-sm rounded-2xl px-6 py-4 border border-slate-200 shadow-lg">
                 <div className="flex gap-2">
                   <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"></div>
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                  <div
+                    className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"
+                    style={{ animationDelay: '0.1s' }}
+                  ></div>
+                  <div
+                    className="w-2 h-2 bg-slate-400 rounded-full animate-bounce"
+                    style={{ animationDelay: '0.2s' }}
+                  ></div>
                 </div>
               </div>
             </div>
