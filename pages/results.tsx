@@ -238,18 +238,13 @@ export default function ResultsPage() {
           <div className="mb-12">
             <ProductCarousel
               products={products}
-              onLike={(product) => {
-                console.log('Producto liked:', product);
-              }}
-              onDislike={(product) => {
-                console.log('Producto disliked:', product);
-              }}
               onFavorite={(product) => {
                 console.log('Producto favorited:', product);
               }}
               onShare={(product) => {
                 console.log('Producto shared:', product);
               }}
+              favoriteProductIds={new Set()}
             />
           </div>
         ) : (
