@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, ShareIcon, HeartIcon, CheckIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { ChevronLeftIcon, ChevronRightIcon, ShareIcon, HeartIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import Image from 'next/image';
 
@@ -18,23 +18,18 @@ export interface Product {
 
 interface ProductCarouselProps {
   products: Product[];
-  onLike?: (product: Product) => void;
-  onDislike?: (product: Product) => void;
   onFavorite?: (product: Product) => void;
   onShare?: (product: Product) => void;
+  favoriteProductIds?: Set<string>;
 }
 
 export default function ProductCarousel({
   products,
-  onLike,
-  onDislike,
   onFavorite,
   onShare,
+  favoriteProductIds = new Set(),
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [likedProducts, setLikedProducts] = useState<Set<string>>(new Set());
-  const [dislikedProducts, setDislikedProducts] = useState<Set<string>>(new Set());
-  const [favoriteProducts, setFavoriteProducts] = useState<Set<string>>(new Set());
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const scroll = (direction: 'left' | 'right') => {
@@ -52,55 +47,7 @@ export default function ProductCarousel({
     });
   };
 
-  const handleLike = (product: Product) => {
-    const productId = product.id || product.title;
-    setLikedProducts(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(productId)) {
-        newSet.delete(productId);
-      } else {
-        newSet.add(productId);
-        setDislikedProducts(prevDis => {
-          const newDisSet = new Set(prevDis);
-          newDisSet.delete(productId);
-          return newDisSet;
-        });
-      }
-      return newSet;
-    });
-    onLike?.(product);
-  };
-
-  const handleDislike = (product: Product) => {
-    const productId = product.id || product.title;
-    setDislikedProducts(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(productId)) {
-        newSet.delete(productId);
-      } else {
-        newSet.add(productId);
-        setLikedProducts(prevLike => {
-          const newLikeSet = new Set(prevLike);
-          newLikeSet.delete(productId);
-          return newLikeSet;
-        });
-      }
-      return newSet;
-    });
-    onDislike?.(product);
-  };
-
   const handleFavorite = (product: Product) => {
-    const productId = product.id || product.title;
-    setFavoriteProducts(prev => {
-      const newSet = new Set(prev);
-      if (newSet.has(productId)) {
-        newSet.delete(productId);
-      } else {
-        newSet.add(productId);
-      }
-      return newSet;
-    });
     onFavorite?.(product);
   };
 
@@ -149,9 +96,7 @@ export default function ProductCarousel({
       >
         {products.map((product, index) => {
           const productId = product.id || product.title;
-          const isLiked = likedProducts.has(productId);
-          const isDisliked = dislikedProducts.has(productId);
-          const isFavorite = favoriteProducts.has(productId);
+          const isFavorite = favoriteProductIds.has(productId);
 
           return (
             <div
@@ -250,30 +195,6 @@ export default function ProductCarousel({
                     aria-label="Compartir"
                   >
                     <ShareIcon className="w-4 h-4 text-slate-600" />
-                  </button>
-
-                  <button
-                    onClick={() => handleDislike(product)}
-                    className={`p-1.5 rounded-lg transition-colors ${
-                      isDisliked
-                        ? 'bg-red-100 text-red-600'
-                        : 'hover:bg-slate-100 text-slate-600'
-                    }`}
-                    aria-label="No me gusta"
-                  >
-                    <XMarkIcon className="w-4 h-4" />
-                  </button>
-
-                  <button
-                    onClick={() => handleLike(product)}
-                    className={`p-1.5 rounded-lg transition-colors ${
-                      isLiked
-                        ? 'bg-green-100 text-green-600'
-                        : 'hover:bg-slate-100 text-slate-600'
-                    }`}
-                    aria-label="Me gusta"
-                  >
-                    <CheckIcon className="w-4 h-4" />
                   </button>
 
                   <button

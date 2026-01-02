@@ -5,10 +5,12 @@ import { useRouter } from 'next/router';
 import ChatHeader from '@client/chat/components/chat-header';
 import ProductCarousel, { Product } from '@client/chat/components/product-carousel';
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
+import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
+const FAVORITES_STORAGE_KEY = 'favoriteProducts';
 
 // Helper para verificar si localStorage está disponible
 const isLocalStorageAvailable = (): boolean => {
@@ -103,6 +105,8 @@ export default function ChatPage() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string[]>>({});
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showGoBackModal, setShowGoBackModal] = useState(false);
+  const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
+  const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
@@ -457,6 +461,49 @@ export default function ChatPage() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Ref para evitar guardar durante la carga inicial
+  const isInitialLoadRef = useRef(true);
+  const hasLoadedFavoritesRef = useRef(false);
+
+  // Cargar favoritos desde localStorage al montar
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (hasLoadedFavoritesRef.current) return; // Solo cargar una vez
+    
+    try {
+      const savedFavorites = getFromLocalStorage(FAVORITES_STORAGE_KEY);
+      if (savedFavorites) {
+        const parsed = JSON.parse(savedFavorites);
+        if (Array.isArray(parsed)) {
+          setFavoriteProducts(parsed);
+        }
+      }
+      hasLoadedFavoritesRef.current = true;
+      // Marcar que la carga inicial terminó después de un breve delay
+      setTimeout(() => {
+        isInitialLoadRef.current = false;
+      }, 200);
+    } catch (error) {
+      console.error('Error cargando favoritos:', error);
+      hasLoadedFavoritesRef.current = true;
+      isInitialLoadRef.current = false;
+    }
+  }, []);
+
+  // Guardar favoritos en localStorage cuando cambien (pero no durante la carga inicial)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (isInitialLoadRef.current) return; // No guardar durante la carga inicial
+    if (!hasLoadedFavoritesRef.current) return; // No guardar antes de cargar
+    
+    try {
+      const serialized = JSON.stringify(favoriteProducts);
+      saveToLocalStorage(FAVORITES_STORAGE_KEY, serialized);
+    } catch (error) {
+      console.error('Error guardando favoritos:', error);
+    }
+  }, [favoriteProducts]);
 
   const handleOptionClick = (option: string, questionType: string) => {
     const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(questionType as 'duration' | 'feeling');
@@ -899,9 +946,46 @@ export default function ChatPage() {
     window.location.href = '/';
   };
 
+  // Funciones para gestionar favoritos
+  const handleAddFavorite = (product: Product) => {
+    const productId = product.id || product.title;
+    setFavoriteProducts((prev) => {
+      // Verificar si ya existe
+      const exists = prev.some((p) => (p.id || p.title) === productId);
+      if (exists) {
+        // Si ya existe, eliminarlo (toggle)
+        return prev.filter((p) => (p.id || p.title) !== productId);
+      }
+      // Si no existe, añadirlo
+      return [...prev, product];
+    });
+    // Abrir sidebar cuando se interactúa con favoritos
+    setIsFavoritesSidebarOpen(true);
+  };
+
+  const handleRemoveFavorite = (product: Product) => {
+    const productId = product.id || product.title;
+    setFavoriteProducts((prev) =>
+      prev.filter((p) => (p.id || p.title) !== productId)
+    );
+  };
+
+  const handleToggleFavoritesSidebar = () => {
+    setIsFavoritesSidebarOpen((prev) => !prev);
+  };
+
+  // Crear Set de IDs de favoritos para pasar al ProductCarousel
+  const favoriteProductIds = new Set(
+    favoriteProducts.map((p) => p.id || p.title)
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
-      <ChatHeader onNewChat={handleNewChat} onGoBack={handleGoBackToHome} />
+      <ChatHeader 
+        onNewChat={handleNewChat} 
+        onGoBack={handleGoBackToHome}
+        onToggleFavorites={handleToggleFavoritesSidebar}
+      />
       
       {/* Modal de confirmación para nueva búsqueda */}
       <ConfirmationModal
@@ -923,6 +1007,14 @@ export default function ChatPage() {
         message="Se perderá el progreso actual del chat. ¿Estás seguro de que quieres continuar?"
         confirmText="Sí, volver"
         cancelText="Cancelar"
+      />
+
+      {/* Sidebar de Favoritos */}
+      <FavoritesSidebar
+        isOpen={isFavoritesSidebarOpen}
+        onClose={() => setIsFavoritesSidebarOpen(false)}
+        favorites={favoriteProducts}
+        onRemoveFavorite={handleRemoveFavorite}
       />
 
       {/* Chat Container */}
@@ -1048,18 +1140,11 @@ export default function ChatPage() {
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-slate-200 shadow-lg">
                           <ProductCarousel
                             products={recommendedProducts}
-                            onLike={(product) => {
-                              console.log('Producto liked:', product);
-                            }}
-                            onDislike={(product) => {
-                              console.log('Producto disliked:', product);
-                            }}
-                            onFavorite={(product) => {
-                              console.log('Producto favorited:', product);
-                            }}
+                            onFavorite={handleAddFavorite}
                             onShare={(product) => {
                               console.log('Producto shared:', product);
                             }}
+                            favoriteProductIds={favoriteProductIds}
                           />
                           {/* Botón comentado temporalmente */}
                           {/* <div className="mt-4 pt-4 border-t border-slate-200">
