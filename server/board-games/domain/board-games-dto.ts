@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import { BoardGameCategory } from '@lib/types/board-game-rankings';
 
 export const getBoardGamesQuerySchema = yup.object({
   page: yup.number().min(0).optional(),
@@ -10,6 +11,18 @@ export const getBoardGamesQuerySchema = yup.object({
   maxRank: yup.number().min(1).optional(),
   yearpublished: yup.number().min(1900).max(2100).optional(),
   isExpansion: yup.boolean().optional(),
+  categoryRankings: yup.array().of(
+    yup.string().oneOf([
+      'abstracts',
+      'cgs',
+      'childrensgames',
+      'familygames',
+      'partygames',
+      'strategygames',
+      'thematic',
+      'wargames',
+    ])
+  ).optional(),
 });
 
 export interface GetBoardGamesQueryDTO

@@ -1,4 +1,5 @@
 import { Tables } from '@lib/db/types';
+import { BoardGameCategoryRankings, BoardGameCategory } from '@lib/types/board-game-rankings';
 
 export type BoardGame = Tables<'board_games'>;
 
@@ -12,6 +13,8 @@ export interface BoardGamesFilters {
   maxRank?: number;
   yearpublished?: number;
   isExpansion?: boolean;
+  // Filtros por categorías de rankings
+  categoryRankings?: BoardGameCategory[];
 }
 
 export interface BoardGamesResponse {
@@ -22,4 +25,7 @@ export interface BoardGamesResponse {
 export interface BoardGameResponse {
   data: BoardGame;
 }
+
+// Re-exportar tipos de rankings para uso en componentes
+export type { BoardGameCategoryRankings, BoardGameCategory } from '@lib/types/board-game-rankings';
 

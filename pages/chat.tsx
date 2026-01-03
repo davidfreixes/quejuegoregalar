@@ -730,6 +730,8 @@ export default function ChatPage() {
                 imageUrl: p.imageUrl,
                 amazonUrl: amazonUrl,
                 delivery: p.delivery || 'Entrega rápida',
+                gameName: p.gameName, // Incluir gameName para matching
+                rankingInfo: p.rankingInfo, // Incluir rankingInfo
               };
             });
             setRecommendedProducts(validatedProducts);
@@ -935,7 +937,33 @@ export default function ChatPage() {
       const data = await response.json();
 
       if (data.success && data.products) {
-        setRecommendedProducts(data.products);
+        // Validar y limpiar productos antes de establecerlos, incluyendo rankingInfo
+        const validatedProducts = data.products.map((p: any) => {
+          // Asegurar que amazonUrl sea válida
+          let amazonUrl = p.amazonUrl;
+          if (!amazonUrl || !amazonUrl.startsWith('http')) {
+            if (p.asin) {
+              amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+            } else {
+              amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                p.title || p.gameName || 'juego de mesa'
+              )}`;
+            }
+          }
+
+          return {
+            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            title: p.title || p.gameName || 'Producto sin título',
+            price: p.price,
+            imageUrl: p.imageUrl,
+            amazonUrl: amazonUrl,
+            delivery: p.delivery || 'Entrega rápida',
+            asin: p.asin,
+            gameName: p.gameName, // Incluir gameName para matching
+            rankingInfo: p.rankingInfo, // Incluir rankingInfo
+          };
+        });
+        setRecommendedProducts(validatedProducts);
       } else {
         console.error('Error fetching products:', data.error);
         // Crear productos básicos con los nombres de los juegos

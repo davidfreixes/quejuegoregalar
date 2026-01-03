@@ -6,9 +6,15 @@ import {
   ChevronRightIcon,
   ShareIcon,
   HeartIcon,
+  StarIcon,
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import Image from 'next/image';
+import { BoardGameRankingInfo } from '@lib/utils/enrich-products';
+import {
+  getActiveCategoryRankings,
+  getCategoryDisplayName,
+} from '@lib/types/board-game-rankings';
 
 export interface Product {
   id?: string;
@@ -19,6 +25,8 @@ export interface Product {
   delivery?: string;
   rating?: number;
   asin?: string; // Amazon Standard Identification Number
+  gameName?: string; // Nombre del juego para matching con rankings
+  rankingInfo?: BoardGameRankingInfo; // Información de rankings de board_games
 }
 
 interface ProductCarouselProps {
@@ -36,6 +44,17 @@ export default function ProductCarousel({
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+
+  // Console logs para debugging
+  console.log('🎮 ProductCarousel rendered with products:', products.length);
+  products.forEach((product, index) => {
+    console.log(`📦 Product ${index + 1}:`, {
+      title: product.title,
+      gameName: product.gameName,
+      hasRankingInfo: !!product.rankingInfo,
+      rankingInfo: product.rankingInfo,
+    });
+  });
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -159,6 +178,82 @@ export default function ProductCarousel({
                   <p className="text-lg font-bold text-orange-500 mb-1">
                     {product.price}
                   </p>
+                )}
+
+                {/* Información de Rankings */}
+                {product.rankingInfo && (
+                  <div className="mb-2 space-y-1">
+                    {/* Ranking general */}
+                    {product.rankingInfo.rank && (
+                      <div className="flex items-center gap-1 text-xs">
+                        <span className="font-semibold text-slate-700">
+                          # {product.rankingInfo.rank}
+                        </span>
+                        <span className="text-slate-500">en BoardGameGeek</span>
+                      </div>
+                    )}
+
+                    {/* Rating */}
+                    {product.rankingInfo.bayesaverage && (
+                      <div className="flex items-center gap-1 text-xs">
+                        <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                        <span className="font-semibold text-slate-700">
+                          {product.rankingInfo.bayesaverage.toFixed(2)}
+                        </span>
+                        {product.rankingInfo.usersrated && (
+                          <span className="text-slate-500">
+                            ({product.rankingInfo.usersrated.toLocaleString()}{' '}
+                            valoraciones)
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Año de publicación */}
+                    {product.rankingInfo.yearpublished && (
+                      <div className="text-xs text-slate-500">
+                        Año: {product.rankingInfo.yearpublished}
+                      </div>
+                    )}
+
+                    {/* Rankings de categorías */}
+                    {(() => {
+                      const activeRankings = getActiveCategoryRankings(
+                        product.rankingInfo.categoryRankings
+                      );
+                      if (activeRankings.length > 0) {
+                        return (
+                          <div className="mt-1.5 pt-1.5 border-t border-slate-200">
+                            <div className="text-xs text-slate-600 font-medium mb-0.5">
+                              Categorías:
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {activeRankings.slice(0, 3).map((catRank) => (
+                                <span
+                                  key={catRank.category}
+                                  className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs"
+                                  title={`#${
+                                    catRank.rank
+                                  } en ${getCategoryDisplayName(
+                                    catRank.category
+                                  )}`}
+                                >
+                                  {getCategoryDisplayName(catRank.category)} #
+                                  {catRank.rank}
+                                </span>
+                              ))}
+                              {activeRankings.length > 3 && (
+                                <span className="inline-block px-1.5 py-0.5 bg-slate-50 text-slate-600 rounded text-xs">
+                                  +{activeRankings.length - 3} más
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </div>
                 )}
 
                 {/* Entrega */}

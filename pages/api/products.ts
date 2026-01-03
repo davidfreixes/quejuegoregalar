@@ -8,8 +8,11 @@ import {
   findProductsByGameName,
   getRandomProducts,
   addAffiliateTag,
+  enrichProductsWithRankings,
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
+
+import { BoardGameRankingInfo } from '@lib/utils/enrich-products';
 
 export interface AmazonProduct {
   asin: string;
@@ -20,6 +23,8 @@ export interface AmazonProduct {
   delivery?: string;
   rating?: number;
   reviewsCount?: number;
+  gameName?: string; // Nombre del juego para matching con rankings
+  rankingInfo?: BoardGameRankingInfo; // Información de rankings de board_games
 }
 
 export interface ProductsRequest {
@@ -76,8 +81,26 @@ async function searchAmazonProducts(
     const localProducts = findProductsByGameName(gameName);
 
     if (localProducts.length > 0) {
-      // Convertir ProductData a AmazonProduct y agregar tag de afiliado
-      return localProducts.map((product): AmazonProduct => {
+      console.log(`🔍 [products.ts] Found ${localProducts.length} local products for "${gameName}"`);
+      
+      // Enriquecer productos con rankings
+      console.log(`📊 [products.ts] Enriching products with rankings...`);
+      const enrichedProducts = await enrichProductsWithRankings(localProducts);
+      console.log(`✅ [products.ts] Enriched ${enrichedProducts.length} products`);
+      
+      // Log de cada producto enriquecido
+      enrichedProducts.forEach((product, index) => {
+        console.log(`📦 [products.ts] Product ${index + 1}:`, {
+          gameName: product.gameName,
+          title: product.title,
+          hasRankingInfo: !!product.rankingInfo,
+          rank: product.rankingInfo?.rank,
+          bayesaverage: product.rankingInfo?.bayesaverage,
+        });
+      });
+
+      // Convertir ProductDataWithRankings a AmazonProduct y agregar tag de afiliado
+      return enrichedProducts.map((product): AmazonProduct => {
         // Las imágenes son locales, no necesitan validación
         const imageUrl = product.imageUrl;
 
@@ -90,6 +113,8 @@ async function searchAmazonProducts(
           delivery: product.delivery || 'Entrega rápida',
           rating: product.rating,
           reviewsCount: product.reviewsCount,
+          gameName: product.gameName, // Incluir gameName para matching
+          rankingInfo: product.rankingInfo, // Incluir rankingInfo
         };
       });
     }
@@ -97,7 +122,13 @@ async function searchAmazonProducts(
     // Si no hay coincidencias, retornar productos aleatorios
     const randomProducts = getRandomProducts(2);
     if (randomProducts.length > 0) {
-      return randomProducts.map((product): AmazonProduct => {
+      console.log(`🎲 [products.ts] Using ${randomProducts.length} random products for "${gameName}"`);
+      
+      // Enriquecer productos aleatorios con rankings
+      const enrichedRandomProducts = await enrichProductsWithRankings(randomProducts);
+      console.log(`✅ [products.ts] Enriched ${enrichedRandomProducts.length} random products`);
+
+      return enrichedRandomProducts.map((product): AmazonProduct => {
         // Las imágenes son locales, no necesitan validación
         const imageUrl = product.imageUrl;
 
@@ -110,6 +141,8 @@ async function searchAmazonProducts(
           delivery: product.delivery || 'Entrega rápida',
           rating: product.rating,
           reviewsCount: product.reviewsCount,
+          gameName: product.gameName, // Incluir gameName para matching
+          rankingInfo: product.rankingInfo, // Incluir rankingInfo
         };
       });
     }
@@ -236,16 +269,21 @@ export default async function handler(
       });
     }
 
+    console.log(`🚀 [products.ts] API called with searchTerms:`, searchTerms);
+    
     // Buscar productos para cada término de búsqueda
     const allProducts: AmazonProduct[] = [];
 
     for (const searchTerm of searchTerms) {
+      console.log(`🔍 [products.ts] Searching products for: "${searchTerm}"`);
       const products = await searchAmazonProducts(searchTerm);
+      console.log(`📦 [products.ts] Found ${products.length} products for "${searchTerm}"`);
       allProducts.push(...products);
     }
 
     // Limitar a un máximo de productos
     const limitedProducts = allProducts.slice(0, 10);
+    console.log(`✅ [products.ts] Returning ${limitedProducts.length} products total`);
 
     return res.status(200).json({
       success: true,

@@ -10,6 +10,7 @@ import {
   findProductsByGameName,
   getRandomProducts,
   interpretBudgetRange,
+  enrichProductsWithRankings,
   PRODUCTS_DATABASE,
   type ProductData,
 } from '@lib/products-database';
@@ -1358,9 +1359,14 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
         }
       }
 
+      // Enriquecer productos con rankings antes de convertir a formato de respuesta
+      console.log(`📊 [chat.ts] Enriching ${selectedProducts.length} products with rankings...`);
+      const enrichedSelectedProducts = await enrichProductsWithRankings(selectedProducts);
+      console.log(`✅ [chat.ts] Enriched ${enrichedSelectedProducts.length} products`);
+
       // Convertir productos a formato de respuesta con tag de afiliado
       const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';
-      const productsForResponse = selectedProducts.map((product) => {
+      const productsForResponse = enrichedSelectedProducts.map((product) => {
         // Validar y limpiar URLs - permitir rutas locales (empiezan con /) y URLs externas (http/https)
         const imageUrl = product.imageUrl || '';
 
@@ -1383,6 +1389,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
           delivery: product.delivery || 'Entrega rápida',
           rating: product.rating,
           reviewsCount: product.reviewsCount,
+          rankingInfo: product.rankingInfo, // Incluir información de rankings
         };
       });
 

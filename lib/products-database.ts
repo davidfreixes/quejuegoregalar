@@ -2104,3 +2104,13 @@ export function validateAllProducts(): {
     errors,
   };
 }
+
+/**
+ * Re-exportar tipos y funciones de enriquecimiento para uso externo
+ */
+export type { ProductDataWithRankings } from './utils/enrich-products';
+export {
+  enrichProductWithRankings,
+  enrichProductsWithRankings,
+  getRankingInfoForProduct,
+} from './utils/enrich-products';

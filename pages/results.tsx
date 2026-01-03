@@ -51,6 +51,8 @@ export default function ResultsPage() {
             amazonUrl: amazonUrl,
             delivery: p.delivery || 'Entrega rápida',
             asin: p.asin,
+            gameName: p.gameName, // Incluir gameName para matching
+            rankingInfo: p.rankingInfo, // Incluir rankingInfo
           };
         });
         
@@ -138,6 +140,8 @@ export default function ResultsPage() {
               imageUrl: p.imageUrl,
               amazonUrl: amazonUrl,
               delivery: p.delivery || 'Entrega rápida',
+              gameName: p.gameName, // Incluir gameName para matching
+              rankingInfo: p.rankingInfo, // Incluir rankingInfo
             };
           }));
           
