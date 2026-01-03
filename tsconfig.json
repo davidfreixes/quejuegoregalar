@@ -14,57 +14,23 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
-      "@tailwind": [
-        "./tailwind.config.js"
-      ],
-      "@components/*": [
-        "./components/*"
-      ],
-      "@pages/*": [
-        "./pages/*"
-      ],
-      "@styles/*": [
-        "./styles/*"
-      ],
-      "@utils/*": [
-        "./utils/*"
-      ],
-      "@context/*": [
-        "./context/*"
-      ],
-      "@interfaces/*": [
-        "./interfaces/*"
-      ],
-      "@entities/*": [
-        "./entities/*"
-      ],
-      "@lib/*": [
-        "./lib/*"
-      ],
-      "@middlewares/*": [
-        "./middlewares/*"
-      ],
-      "@public/*": [
-        "./public/*"
-      ],
-      "@features/*": [
-        "./features/*"
-      ],
-      "@server/*": [
-        "./server/*"
-      ],
-      "@public-api/*": [
-        "./public-api/*"
-      ],
-      "@emails/*": [
-        "./emails/*"
-      ],
-      "@tailwind/*": [
-        "./tailwind/*"
-      ],
-      "@client/*": [
-        "./client/*"
-      ]
+      "@tailwind": ["./tailwind.config.js"],
+      "@components/*": ["./components/*"],
+      "@pages/*": ["./pages/*"],
+      "@styles/*": ["./styles/*"],
+      "@utils/*": ["./utils/*"],
+      "@context/*": ["./context/*"],
+      "@interfaces/*": ["./interfaces/*"],
+      "@entities/*": ["./entities/*"],
+      "@lib/*": ["./lib/*"],
+      "@middlewares/*": ["./middlewares/*"],
+      "@public/*": ["./public/*"],
+      "@features/*": ["./features/*"],
+      "@server/*": ["./server/*"],
+      "@public-api/*": ["./public-api/*"],
+      "@emails/*": ["./emails/*"],
+      "@tailwind/*": ["./tailwind/*"],
+      "@client/*": ["./client/*"]
     },
     "strictNullChecks": false,
     "noImplicitAny": false,
@@ -79,7 +45,8 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    "types/**/*.d.ts"
   ],
   "exclude": ["node_modules"]
 }
