@@ -24,11 +24,14 @@ export default async function handler(
   res: NextApiResponse<RecommendationResponse>
 ) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ success: false, error: 'Method not allowed' });
+    return res
+      .status(405)
+      .json({ success: false, error: 'Method not allowed' });
   }
 
   try {
-    const { age, players, experience, feeling, budget } = req.body as RecommendationRequest;
+    const { age, players, experience, feeling, budget } =
+      req.body as RecommendationRequest;
 
     // Validar que todos los campos estén presentes
     if (!age || !players || !experience || !feeling || !budget) {
@@ -68,9 +71,7 @@ export default async function handler(
     console.error('Error generating recommendations:', error);
     return res.status(500).json({
       success: false,
-      error:
-        error instanceof Error ? error.message : 'Error desconocido',
+      error: error instanceof Error ? error.message : 'Error desconocido',
     });
   }
 }
-

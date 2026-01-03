@@ -41,4 +41,3 @@ const ModernCTASection: React.FC<ModernCTASectionProps> = ({ onStart }) => {
 };
 
 export default ModernCTASection;
-

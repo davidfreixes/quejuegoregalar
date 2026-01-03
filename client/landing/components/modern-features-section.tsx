@@ -120,4 +120,3 @@ const ModernFeaturesSection: React.FC = () => {
 };
 
 export default ModernFeaturesSection;
-

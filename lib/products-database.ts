@@ -20,7 +20,7 @@ export interface ProductData {
   minDuration: number; // minutos
   maxDuration: number; // minutos
   experienceLevel: 'beginner' | 'intermediate' | 'advanced' | 'expert';
-  feeling: string[]; // ['divertido', 'cooperativo', 'tranquilo', 'diferente']
+  feeling: string[]; // ['strategy', 'puzzle', 'competitive', 'cooperative', 'party']
   priceRange: '<20' | '20-30' | '30-45' | '45+';
 }
 
@@ -44,7 +44,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -65,7 +65,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'tranquilo'],
+    feeling: ['strategy', 'competitive'],
     priceRange: '45+',
   },
   {
@@ -86,7 +86,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle', 'strategy', 'competitive'],
     priceRange: '20-30',
   },
   {
@@ -107,7 +107,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['divertido'], // Party/social - deducción y risas
+    feeling: ['party', 'puzzle'], // Party/social - deducción y risas
     priceRange: '20-30',
   },
   {
@@ -128,7 +128,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 70,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo', 'diferente'], // Puzzle/estrategia
+    feeling: ['puzzle', 'strategy', 'competitive'], // Puzzle/estrategia
     priceRange: '45+',
   },
   {
@@ -149,7 +149,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 60,
     experienceLevel: 'intermediate',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '20-30',
   },
   {
@@ -170,7 +170,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'tranquilo'], // Competir de forma ligera
+    feeling: ['competitive', 'strategy'], // Competir de forma ligera
     priceRange: '20-30',
   },
   {
@@ -191,7 +191,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'intermediate',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -212,7 +212,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido'], // Party/social - creatividad y risas
+    feeling: ['party'], // Party/social - creatividad y risas
     priceRange: '30-45',
   },
   {
@@ -233,7 +233,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'tranquilo'], // Competir de forma ligera
+    feeling: ['competitive', 'strategy'], // Competir de forma ligera
     priceRange: '20-30',
   },
   {
@@ -254,7 +254,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido'], // Party/social
+    feeling: ['party', 'competitive'], // Party/social
     priceRange: '30-45',
   },
   {
@@ -275,7 +275,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party', 'competitive'],
     priceRange: '<20',
   },
   {
@@ -296,7 +296,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['divertido'], // Party/social
+    feeling: ['party', 'competitive'], // Party/social
     priceRange: '<20',
   },
   {
@@ -317,7 +317,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'intermediate',
-    feeling: ['divertido'], // Party/social - deducción y risas
+    feeling: ['party', 'puzzle'], // Party/social - deducción y risas
     priceRange: '20-30',
   },
   {
@@ -338,7 +338,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 42,
     maxDuration: 42,
     experienceLevel: 'intermediate',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '30-45',
   },
   {
@@ -359,7 +359,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'], // Puzzle/estrategia
+    feeling: ['puzzle', 'strategy'], // Puzzle/estrategia
     priceRange: '20-30',
   },
   {
@@ -380,7 +380,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -401,7 +401,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 80,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle', 'strategy'],
     priceRange: '45+',
   },
   {
@@ -422,7 +422,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo'], // Cooperativo puro
+    feeling: ['cooperative', 'puzzle'], // Cooperativo puro
     priceRange: '<20',
   },
   {
@@ -443,7 +443,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle', 'strategy'],
     priceRange: '20-30',
   },
   {
@@ -464,7 +464,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['divertido'], // Party/social - empujar su suerte
+    feeling: ['party', 'competitive'], // Party/social - empujar su suerte
     priceRange: '45+',
   },
   {
@@ -485,7 +485,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -504,7 +504,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 150,
     experienceLevel: 'advanced',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -523,7 +523,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 150,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -542,7 +542,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 120,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '30-45',
   },
   {
@@ -561,7 +561,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'expert',
-    feeling: ['diferente', 'cooperativo'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '45+',
   },
   {
@@ -580,7 +580,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '20-30',
   },
   {
@@ -599,7 +599,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '20-30',
   },
   {
@@ -618,7 +618,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 25,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '<20',
   },
   {
@@ -637,7 +637,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'intermediate',
-    feeling: ['diferente', 'cooperativo'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '30-45',
   },
   {
@@ -656,7 +656,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 60,
     experienceLevel: 'intermediate',
-    feeling: ['divertido'], // Party/social - temática única y divertida
+    feeling: ['party'], // Party/social - temática única y divertida
     priceRange: '45+',
   },
   {
@@ -675,7 +675,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '45+',
   },
   {
@@ -694,7 +694,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 115,
     experienceLevel: 'advanced',
-    feeling: ['divertido', 'tranquilo'], // Estrategia y planificación
+    feeling: ['strategy', 'competitive'], // Estrategia y planificación
     priceRange: '45+',
   },
   {
@@ -713,7 +713,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '45+',
   },
   {
@@ -732,7 +732,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'intermediate',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '30-45',
   },
   {
@@ -751,7 +751,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'intermediate',
-    feeling: ['diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -770,7 +770,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo', 'diferente'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '<20',
   },
   {
@@ -789,7 +789,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['cooperativo', 'divertido'],
+    feeling: ['cooperative', 'party'],
     priceRange: '<20',
   },
   {
@@ -808,7 +808,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'diferente'],
+    feeling: ['party'],
     priceRange: '20-30',
   },
   {
@@ -827,7 +827,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '30-45',
   },
   {
@@ -846,7 +846,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '<20',
   },
   {
@@ -865,7 +865,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '<20',
   },
   {
@@ -884,7 +884,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '<20',
   },
   {
@@ -903,7 +903,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '<20',
   },
   {
@@ -922,7 +922,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '<20',
   },
   {
@@ -941,7 +941,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 25,
     maxDuration: 40,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '20-30',
   },
   {
@@ -960,7 +960,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -979,7 +979,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -998,7 +998,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1017,7 +1017,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 70,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '20-30',
   },
   {
@@ -1036,7 +1036,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'advanced',
-    feeling: ['diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1055,7 +1055,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 60,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '20-30',
   },
   {
@@ -1074,7 +1074,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1093,7 +1093,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 75,
     maxDuration: 150,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -1112,7 +1112,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -1131,7 +1131,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 240,
     maxDuration: 480,
     experienceLevel: 'expert',
-    feeling: ['diferente'],
+    feeling: ['puzzle'],
     priceRange: '45+',
   },
   {
@@ -1150,7 +1150,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'advanced',
-    feeling: ['diferente'],
+    feeling: ['puzzle'],
     priceRange: '45+',
   },
   {
@@ -1169,7 +1169,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'advanced',
-    feeling: ['diferente'],
+    feeling: ['puzzle'],
     priceRange: '45+',
   },
   {
@@ -1188,7 +1188,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 90,
     experienceLevel: 'advanced',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -1207,7 +1207,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1226,7 +1226,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 90,
     maxDuration: 90,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -1245,7 +1245,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1264,7 +1264,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 90,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1283,7 +1283,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 60,
     maxDuration: 120,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1302,7 +1302,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 80,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '45+',
   },
   {
@@ -1321,7 +1321,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 50,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1340,7 +1340,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1359,7 +1359,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '20-30',
   },
   {
@@ -1378,7 +1378,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'cooperativo'],
+    feeling: ['cooperative', 'puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1397,7 +1397,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '30-45',
   },
   {
@@ -1416,7 +1416,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 40,
     experienceLevel: 'beginner',
-    feeling: ['divertido'],
+    feeling: ['party'],
     priceRange: '30-45',
   },
   {
@@ -1435,7 +1435,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1454,7 +1454,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 60,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1473,7 +1473,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1492,7 +1492,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 45,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1511,7 +1511,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 30,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '20-30',
   },
   {
@@ -1530,7 +1530,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 30,
     experienceLevel: 'intermediate',
-    feeling: ['tranquilo'],
+    feeling: ['strategy'],
     priceRange: '30-45',
   },
   {
@@ -1549,7 +1549,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 15,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '20-30',
   },
   {
@@ -1568,7 +1568,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '20-30',
   },
   {
@@ -1587,7 +1587,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 20,
     maxDuration: 20,
     experienceLevel: 'beginner',
-    feeling: ['divertido', 'diferente'],
+    feeling: ['party'],
     priceRange: '30-45',
   },
   {
@@ -1606,7 +1606,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   {
@@ -1625,7 +1625,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['tranquilo', 'diferente'],
+    feeling: ['puzzle'],
     priceRange: '30-45',
   },
   // Puedes agregar más productos aquí manualmente
@@ -1693,7 +1693,7 @@ export function interpretBudgetRange(
   text: string
 ): ('<20' | '20-30' | '30-45' | '45+')[] {
   const normalized = text.toLowerCase().trim();
-  
+
   // Si coincide exactamente con una opción predefinida, usar el mapeo estándar
   const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> = {
     '<20 €': ['<20'],
@@ -1701,20 +1701,28 @@ export function interpretBudgetRange(
     '30–45 €': ['30-45'],
     'me da igual': ['<20', '20-30', '30-45', '45+'],
   };
-  
+
   if (budgetMapping[normalized]) {
     return budgetMapping[normalized];
   }
 
   // Extraer números del texto
   const numbers = text.match(/\d+/g)?.map(Number) || [];
-  
+
   if (numbers.length === 0) {
     // Si no hay números, intentar detectar palabras clave
-    if (normalized.includes('barato') || normalized.includes('económico') || normalized.includes('poco')) {
+    if (
+      normalized.includes('barato') ||
+      normalized.includes('económico') ||
+      normalized.includes('poco')
+    ) {
       return ['<20'];
     }
-    if (normalized.includes('caro') || normalized.includes('premium') || normalized.includes('mucho')) {
+    if (
+      normalized.includes('caro') ||
+      normalized.includes('premium') ||
+      normalized.includes('mucho')
+    ) {
       return ['45+'];
     }
     // Fallback: todos los rangos
@@ -1759,7 +1767,7 @@ export function interpretBudgetRange(
 
   // Convertir el rango a los rangos disponibles según solapamiento
   const availableRanges: ('<20' | '20-30' | '30-45' | '45+')[] = [];
-  
+
   if (minPrice === null || maxPrice === null) {
     // Si no se pudo determinar el rango, retornar todos
     return ['<20', '20-30', '30-45', '45+'];
@@ -1770,17 +1778,17 @@ export function interpretBudgetRange(
   if (minPrice < 20 && maxPrice > 0) {
     availableRanges.push('<20');
   }
-  
+
   // 20-30: 20-30
   if (minPrice < 30 && maxPrice >= 20) {
     availableRanges.push('20-30');
   }
-  
+
   // 30-45: 30-45
   if (minPrice < 45 && maxPrice >= 30) {
     availableRanges.push('30-45');
   }
-  
+
   // 45+: 45+
   if (maxPrice >= 45) {
     availableRanges.push('45+');
@@ -1907,22 +1915,17 @@ export function filterProductsByPreferences(preferences: {
   // Filtrar por feeling/tipo de juegos (soporta selecciones múltiples)
   if (preferences.feeling) {
     const feelingMapping: Record<string, string[]> = {
-      'Pensar y planificar': ['divertido', 'tranquilo'],
-      'Resolver retos o acertijos': [
-        'diferente',
-        'tranquilo',
-      ],
-      'Competir de forma ligera': [
-        'divertido',
-        'tranquilo',
-      ],
-      'Jugar cooperando': ['cooperativo'],
-      'Reírse y sorprenderse': ['divertido'],
+      'Pensar y planificar': ['strategy'],
+      'Resolver retos o acertijos': ['puzzle'],
+      'Competir de forma ligera': ['competitive'],
+      'Jugar cooperando': ['cooperative'],
+      'Reírse y sorprenderse': ['party'],
       'No lo sé / algo sencillo': [
-        'divertido',
-        'cooperativo',
-        'tranquilo',
-        'diferente',
+        'strategy',
+        'puzzle',
+        'competitive',
+        'cooperative',
+        'party',
       ],
     };
 
@@ -1939,7 +1942,7 @@ export function filterProductsByPreferences(preferences: {
     });
 
     // Si hay "No lo sé / algo sencillo", no filtrar (aceptar todos)
-    if (feelings.includes('No lo sé / algo sencillo (fallback seguro)')) {
+    if (feelings.includes('No lo sé / algo sencillo')) {
       // No filtrar por feeling
     } else if (allTargetFeelings.size > 0) {
       // Un producto coincide si tiene al menos uno de los feelings objetivo
@@ -1954,35 +1957,38 @@ export function filterProductsByPreferences(preferences: {
   // Filtrar por presupuesto
   if (preferences.budget) {
     let targetBudgets: ('<20' | '20-30' | '30-45' | '45+')[] = [];
-    
+
     // Si es un array de rangos (ya interpretado), usarlo directamente
     if (Array.isArray(preferences.budget)) {
       targetBudgets = preferences.budget;
     } else {
       // Si es un string, usar el mapeo estándar o interpretar
-      const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> =
-        {
-          '<20 €': ['<20'],
-          '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
-          '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
-          'Me da igual': ['<20', '20-30', '30-45', '45+'],
-        };
+      const budgetMapping: Record<
+        string,
+        ('<20' | '20-30' | '30-45' | '45+')[]
+      > = {
+        '<20 €': ['<20'],
+        '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
+        '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
+        'Me da igual': ['<20', '20-30', '30-45', '45+'],
+      };
       targetBudgets = budgetMapping[preferences.budget] || [];
-      
+
       // Si no está en el mapeo estándar, intentar interpretar el texto
       if (targetBudgets.length === 0) {
         targetBudgets = interpretBudgetRange(preferences.budget);
       }
     }
-    
+
     if (targetBudgets.length > 0) {
       // Solo filtrar si no es "Me da igual" (que incluye todos los rangos)
-      const isAllRanges = targetBudgets.length === 4 && 
-        targetBudgets.includes('<20') && 
-        targetBudgets.includes('20-30') && 
-        targetBudgets.includes('30-45') && 
+      const isAllRanges =
+        targetBudgets.length === 4 &&
+        targetBudgets.includes('<20') &&
+        targetBudgets.includes('20-30') &&
+        targetBudgets.includes('30-45') &&
         targetBudgets.includes('45+');
-      
+
       if (!isAllRanges) {
         filtered = filtered.filter((product) =>
           targetBudgets.includes(product.priceRange)

@@ -386,6 +386,7 @@ function interpretUserResponse(
         normalized.includes('pensar') ||
         normalized.includes('planificar') ||
         normalized.includes('estrategia') ||
+        normalized.includes('lógica') ||
         normalized.includes('táctico') ||
         normalized.includes('plan')
       ) {
@@ -395,9 +396,11 @@ function interpretUserResponse(
         normalized.includes('retos') ||
         normalized.includes('acertijos') ||
         normalized.includes('puzzle') ||
+        normalized.includes('puzzles') ||
         normalized.includes('resolver') ||
         normalized.includes('desafío') ||
-        normalized.includes('misterio')
+        normalized.includes('misterio') ||
+        normalized.includes('deducción')
       ) {
         feelings.push('Resolver retos o acertijos');
       }
@@ -405,8 +408,10 @@ function interpretUserResponse(
         normalized.includes('competir') ||
         normalized.includes('competitivo') ||
         normalized.includes('ganar') ||
+        normalized.includes('perder') ||
         normalized.includes('rival') ||
-        normalized.includes('vs')
+        normalized.includes('vs') ||
+        normalized.includes('sin estrés')
       ) {
         feelings.push('Competir de forma ligera');
       }
@@ -415,7 +420,8 @@ function interpretUserResponse(
         normalized.includes('cooperativo') ||
         normalized.includes('juntos') ||
         normalized.includes('equipo') ||
-        normalized.includes('colaborar')
+        normalized.includes('colaborar') ||
+        normalized.includes('todos juntos contra el juego')
       ) {
         feelings.push('Jugar cooperando');
       }
@@ -434,7 +440,9 @@ function interpretUserResponse(
         normalized.includes('entretenido') ||
         normalized.includes('entretenimiento') ||
         normalized.includes('diversión') ||
-        normalized.includes('divertirse')
+        normalized.includes('divertirse') ||
+        normalized.includes('party') ||
+        normalized.includes('social')
       ) {
         feelings.push('Reírse y sorprenderse');
       }

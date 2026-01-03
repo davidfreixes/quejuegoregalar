@@ -37,4 +37,3 @@ export function validateEnvConfig() {
 
   return missing.length === 0;
 }
-

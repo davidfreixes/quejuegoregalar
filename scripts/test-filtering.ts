@@ -63,17 +63,35 @@ testExperiences.forEach((experience) => {
 });
 console.log('');
 
-// Test 6: Filtro por feeling
+// Test 6: Filtro por feeling (nuevos tipos)
 console.log('Test 6: Filtro por feeling');
 const testFeelings = [
-  'Reírse y pasarlo bien',
-  'Jugar todos juntos',
-  'Algo tranquilo',
-  'Algo diferente',
+  'Pensar y planificar',
+  'Resolver retos o acertijos',
+  'Competir de forma ligera',
+  'Jugar cooperando',
+  'Reírse y sorprenderse',
+  'No lo sé / algo sencillo',
 ];
 testFeelings.forEach((feeling) => {
   const filtered = filterProductsByPreferences({ feeling });
   console.log(`  ${feeling}: ${filtered.length} productos`);
+});
+console.log('');
+
+// Test 6b: Filtro por feeling con selecciones múltiples
+console.log('Test 6b: Filtro por feeling (selecciones múltiples)');
+const multipleFeelings = [
+  ['Pensar y planificar', 'Competir de forma ligera'],
+  ['Resolver retos o acertijos', 'Jugar cooperando'],
+  ['Reírse y sorprenderse', 'Competir de forma ligera'],
+];
+multipleFeelings.forEach((feelings, index) => {
+  const filtered = filterProductsByPreferences({ feeling: feelings });
+  console.log(`  Combinación ${index + 1} (${feelings.join(' + ')}): ${filtered.length} productos`);
+  if (filtered.length > 0) {
+    console.log(`    Ejemplos: ${filtered.slice(0, 3).map(p => p.gameName).join(', ')}`);
+  }
 });
 console.log('');
 
@@ -101,7 +119,7 @@ const strictCombinations = [
     players: '2',
     duration: '15-30 minutos',
     experience: 'Expertos',
-    feeling: 'Algo diferente',
+    feeling: 'Resolver retos o acertijos',
     budget: '<20 €',
   },
   {
@@ -109,7 +127,7 @@ const strictCombinations = [
     players: '5 o más',
     duration: 'Más de 2 horas',
     experience: 'Expertos',
-    feeling: 'Algo diferente',
+    feeling: 'Resolver retos o acertijos',
     budget: '<20 €',
   },
 ];

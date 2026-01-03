@@ -4,10 +4,10 @@
  */
 
 import type { NextApiRequest, NextApiResponse } from 'next';
-import { 
-  findProductsByGameName, 
-  getRandomProducts, 
-  addAffiliateTag 
+import {
+  findProductsByGameName,
+  getRandomProducts,
+  addAffiliateTag,
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
 
@@ -46,12 +46,12 @@ const AMAZON_CONFIG = {
 
 /**
  * Función para buscar productos en Amazon usando PA-API 5.0
- * 
+ *
  * IMPORTANTE: Para usar esta API necesitas:
  * 1. Ser miembro del Amazon Associates Program
  * 2. Tener al menos 3 ventas en los últimos 180 días
  * 3. Obtener Access Key y Secret Key desde el portal de afiliados
- * 
+ *
  * Alternativa sin API oficial (scraping - no recomendado):
  * - Usar servicios de terceros como RapidAPI
  * - Usar Amazon Product Links API (solo para generar links)
@@ -61,75 +61,59 @@ async function searchAmazonProducts(
 ): Promise<AmazonProduct[]> {
   // Si no hay credenciales configuradas, usar base de datos local
   if (!AMAZON_CONFIG.accessKey || !AMAZON_CONFIG.secretKey) {
-    console.warn('Amazon PA-API credentials not configured. Using local database.');
-    
+    console.warn(
+      'Amazon PA-API credentials not configured. Using local database.'
+    );
+
     // Extraer el nombre del juego del término de búsqueda
     // Ejemplo: "Catan juego de mesa" -> "Catan"
     const gameName = searchTerm
       .replace(/juego de mesa/gi, '')
       .replace(/board game/gi, '')
       .trim();
-    
+
     // Buscar en la base de datos local
     const localProducts = findProductsByGameName(gameName);
-    
+
     if (localProducts.length > 0) {
       // Convertir ProductData a AmazonProduct y agregar tag de afiliado
       return localProducts.map((product): AmazonProduct => {
         // Las imágenes son locales, no necesitan validación
-        let imageUrl = product.imageUrl;
-        
-        let amazonUrl = product.amazonUrl;
-        if (!amazonUrl || !amazonUrl.startsWith('http')) {
-          // Si no hay URL válida, crear una basada en el ASIN
-          amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
-        }
-        
-        // Agregar tag de afiliado
-        amazonUrl = addAffiliateTag(amazonUrl, AMAZON_CONFIG.partnerTag);
-        
+        const imageUrl = product.imageUrl;
+
         return {
           asin: product.asin,
           title: product.title,
           price: product.price,
           imageUrl: imageUrl,
-          amazonUrl: amazonUrl,
+          amazonUrl: product.amazonUrl,
           delivery: product.delivery || 'Entrega rápida',
           rating: product.rating,
           reviewsCount: product.reviewsCount,
         };
       });
     }
-    
+
     // Si no hay coincidencias, retornar productos aleatorios
     const randomProducts = getRandomProducts(2);
     if (randomProducts.length > 0) {
       return randomProducts.map((product): AmazonProduct => {
         // Las imágenes son locales, no necesitan validación
-        let imageUrl = product.imageUrl;
-        
-        let amazonUrl = product.amazonUrl;
-        if (!amazonUrl || !amazonUrl.startsWith('http')) {
-          // Si no hay URL válida, crear una basada en el ASIN
-          amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
-        }
-        
-        // Agregar tag de afiliado
-        amazonUrl = addAffiliateTag(amazonUrl, AMAZON_CONFIG.partnerTag);
-        
+        const imageUrl = product.imageUrl;
+
         return {
           asin: product.asin,
           title: product.title,
           price: product.price,
           imageUrl: imageUrl,
-          amazonUrl: amazonUrl,
+          amazonUrl: product.amazonUrl,
           delivery: product.delivery || 'Entrega rápida',
           rating: product.rating,
           reviewsCount: product.reviewsCount,
         };
       });
     }
-    
+
     // Fallback a datos mock con tag de afiliado
     return getMockProducts(searchTerm, AMAZON_CONFIG.partnerTag);
   }
@@ -138,7 +122,7 @@ async function searchAmazonProducts(
     // Implementación de PA-API 5.0
     // Necesitarías instalar: npm install paapi5-nodejs-sdk
     // O hacer las llamadas HTTP directamente
-    
+
     // Ejemplo de estructura de request para PA-API 5.0:
     const requestBody = {
       Keywords: searchTerm,
@@ -194,10 +178,15 @@ async function searchAmazonProducts(
  * Función auxiliar que retorna datos mock cuando no hay API configurada
  * Incluye el tag de afiliado en los enlaces
  */
-function getMockProducts(searchTerm: string, affiliateTag: string): AmazonProduct[] {
-  const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(searchTerm + ' juego de mesa')}`;
+function getMockProducts(
+  searchTerm: string,
+  affiliateTag: string
+): AmazonProduct[] {
+  const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+    searchTerm + ' juego de mesa'
+  )}`;
   const amazonUrl = addAffiliateTag(baseUrl, affiliateTag);
-  
+
   // Datos de ejemplo basados en la imagen proporcionada
   return [
     {
@@ -228,13 +217,19 @@ export default async function handler(
   res: NextApiResponse<ProductsResponse>
 ) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ success: false, error: 'Method not allowed' });
+    return res
+      .status(405)
+      .json({ success: false, error: 'Method not allowed' });
   }
 
   try {
     const { searchTerms, marketplace } = req.body as ProductsRequest;
 
-    if (!searchTerms || !Array.isArray(searchTerms) || searchTerms.length === 0) {
+    if (
+      !searchTerms ||
+      !Array.isArray(searchTerms) ||
+      searchTerms.length === 0
+    ) {
       return res.status(400).json({
         success: false,
         error: 'searchTerms debe ser un array no vacío',
@@ -243,7 +238,7 @@ export default async function handler(
 
     // Buscar productos para cada término de búsqueda
     const allProducts: AmazonProduct[] = [];
-    
+
     for (const searchTerm of searchTerms) {
       const products = await searchAmazonProducts(searchTerm);
       allProducts.push(...products);
@@ -264,4 +259,3 @@ export default async function handler(
     });
   }
 }
-
