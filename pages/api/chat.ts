@@ -9,6 +9,7 @@ import {
   addAffiliateTag,
   findProductsByGameName,
   getRandomProducts,
+  interpretBudgetRange,
   PRODUCTS_DATABASE,
   type ProductData,
 } from '@lib/products-database';
@@ -98,6 +99,506 @@ const QUESTION_KEYWORDS = {
   budget: ['presupuesto', 'precio', 'coste', 'cuánto', 'euros', '€'],
 };
 
+// Opciones predefinidas para cada tipo de pregunta
+const QUESTION_OPTIONS = {
+  recipient: [
+    'Para mí',
+    'Para un amigo/a',
+    'Para un niño/a',
+    'Para mi pareja',
+    'Para una familia',
+  ],
+  players: ['1', '2', '3–4', '5 o más'],
+  duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
+  experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
+  feeling: [
+    'Pensar y planificar',
+    'Resolver retos o acertijos',
+    'Competir de forma ligera',
+    'Jugar cooperando',
+    'Reírse y sorprenderse',
+    'No lo sé / algo sencillo',
+  ],
+  budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
+  additional: ['Sí, quiero añadir algo', 'No, ya está todo'],
+};
+
+/**
+ * Interpreta una respuesta de texto libre del usuario usando solo reglas (rápido, síncrono)
+ * Esta función se usa como fallback o para casos simples
+ */
+function interpretUserResponse(
+  response: string,
+  questionType: string
+): string | string[] {
+  const normalized = response.toLowerCase().trim();
+  const options =
+    QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+
+  if (!options) {
+    return response; // Si no hay opciones predefinidas, retornar la respuesta original
+  }
+
+  // 1. Buscar coincidencia exacta (case-insensitive)
+  const exactMatch = options.find(
+    (opt) => opt.toLowerCase().trim() === normalized
+  );
+  if (exactMatch) {
+    return exactMatch;
+  }
+
+  // 2. Interpretar según el tipo de pregunta
+  switch (questionType) {
+    case 'recipient': {
+      // Detectar destinatario por palabras clave
+      if (
+        normalized.includes('mí') ||
+        normalized.includes('mi') ||
+        normalized.includes('yo') ||
+        normalized.includes('para mi') ||
+        normalized === 'mí'
+      ) {
+        return 'Para mí';
+      }
+      if (
+        normalized.includes('amigo') ||
+        normalized.includes('amiga') ||
+        normalized.includes('colega') ||
+        normalized.includes('compañero')
+      ) {
+        return 'Para un amigo/a';
+      }
+      if (
+        normalized.includes('niño') ||
+        normalized.includes('niña') ||
+        normalized.includes('hijo') ||
+        normalized.includes('hija') ||
+        normalized.includes('pequeño') ||
+        normalized.includes('pequeña') ||
+        normalized.includes('infantil')
+      ) {
+        return 'Para un niño/a';
+      }
+      if (
+        normalized.includes('pareja') ||
+        normalized.includes('novio') ||
+        normalized.includes('novia') ||
+        normalized.includes('esposo') ||
+        normalized.includes('esposa') ||
+        normalized.includes('marido') ||
+        normalized.includes('mujer')
+      ) {
+        return 'Para mi pareja';
+      }
+      if (
+        normalized.includes('familia') ||
+        normalized.includes('todos') ||
+        normalized.includes('varios') ||
+        normalized.includes('grupo')
+      ) {
+        return 'Para una familia';
+      }
+      // Fallback: más genérico
+      return 'Para una familia';
+    }
+
+    case 'players': {
+      // Extraer número de jugadores
+      const numbers = response.match(/\d+/g)?.map(Number) || [];
+      if (numbers.length > 0) {
+        const numPlayers = numbers[0];
+        if (numPlayers === 1) {
+          return '1';
+        } else if (numPlayers === 2) {
+          return '2';
+        } else if (numPlayers >= 3 && numPlayers <= 4) {
+          return '3–4';
+        } else if (numPlayers >= 5) {
+          return '5 o más';
+        }
+      }
+      // Detectar palabras clave
+      if (
+        normalized.includes('uno') ||
+        normalized.includes('solo') ||
+        normalized.includes('individual')
+      ) {
+        return '1';
+      }
+      if (
+        normalized.includes('dos') ||
+        normalized.includes('pareja') ||
+        normalized.includes('duo')
+      ) {
+        return '2';
+      }
+      if (
+        normalized.includes('tres') ||
+        normalized.includes('cuatro') ||
+        normalized.includes('pocos')
+      ) {
+        return '3–4';
+      }
+      if (
+        normalized.includes('muchos') ||
+        normalized.includes('varios') ||
+        normalized.includes('grupo') ||
+        normalized.includes('fiesta')
+      ) {
+        return '5 o más';
+      }
+      // Fallback
+      return '3–4';
+    }
+
+    case 'duration': {
+      // Detectar duración por palabras clave y números
+      const numbers = response.match(/\d+/g)?.map(Number) || [];
+
+      // Detectar si menciona "horas" o "hora" para convertir a minutos
+      const hasHours = normalized.includes('hora') || normalized.includes('hr');
+      const hasMinutes =
+        normalized.includes('minuto') || normalized.includes('min');
+
+      // Si hay números, interpretar el rango
+      if (numbers.length > 0) {
+        let maxDuration = Math.max(...numbers);
+
+        // Si menciona horas, convertir a minutos (1 hora = 60 minutos)
+        if (hasHours && !hasMinutes) {
+          maxDuration = maxDuration * 60;
+        }
+        // Si menciona minutos explícitamente, mantener como está
+        // Si no menciona ni horas ni minutos, asumir minutos por defecto
+
+        if (maxDuration <= 30) {
+          return '15-30 minutos';
+        } else if (maxDuration <= 60) {
+          return '30-60 minutos';
+        } else if (maxDuration <= 120) {
+          return '1-2 horas';
+        } else {
+          return 'Más de 2 horas';
+        }
+      }
+
+      // Detectar palabras clave
+      if (
+        normalized.includes('corto') ||
+        normalized.includes('rápido') ||
+        normalized.includes('poco tiempo') ||
+        normalized.includes('media hora') ||
+        normalized.includes('15 min') ||
+        normalized.includes('30 min')
+      ) {
+        return '15-30 minutos';
+      }
+      if (
+        normalized.includes('media hora') ||
+        normalized.includes('una hora') ||
+        normalized.includes('1 hora') ||
+        normalized.includes('60 min')
+      ) {
+        return '30-60 minutos';
+      }
+      if (
+        normalized.includes('2 horas') ||
+        normalized.includes('dos horas') ||
+        normalized.includes('varias horas') ||
+        (normalized.includes('largo') && !normalized.includes('muy'))
+      ) {
+        return '1-2 horas';
+      }
+      if (
+        normalized.includes('muy largo') ||
+        normalized.includes('mucho tiempo') ||
+        normalized.includes('larga') ||
+        normalized.includes('extenso') ||
+        normalized.includes('3 horas') ||
+        normalized.includes('tres horas') ||
+        normalized.includes('4 horas') ||
+        normalized.includes('cuatro horas') ||
+        normalized.includes('más de 2 horas')
+      ) {
+        return 'Más de 2 horas';
+      }
+      // Si menciona "hora" sin número específico, asumir 1 hora
+      if (normalized.includes('hora') && !normalized.includes('horas')) {
+        return '30-60 minutos';
+      }
+      // Fallback
+      return '30-60 minutos';
+    }
+
+    case 'experience': {
+      // Detectar nivel de experiencia
+      // Usar regex para buscar "no" como palabra completa, no como parte de otra palabra
+      const noPattern = /\bno\b/i;
+      if (
+        noPattern.test(normalized) ||
+        normalized.includes('nunca') ||
+        normalized.includes('casi nada') ||
+        normalized.includes('principiante') ||
+        normalized.includes('nuevo') ||
+        normalized.includes('primera vez')
+      ) {
+        return 'No / casi nada';
+      }
+      if (
+        normalized.includes('un poco') ||
+        normalized.includes('algo') ||
+        normalized.includes('poco') ||
+        normalized.includes('básico') ||
+        normalized.includes('iniciado')
+      ) {
+        return 'Un poco';
+      }
+      if (
+        normalized.includes('sí') ||
+        normalized.includes('si') ||
+        normalized.includes('bastante') ||
+        normalized.includes('regular') ||
+        normalized.includes('intermedio') ||
+        normalized.includes('normal') ||
+        normalized.includes('algunos')
+      ) {
+        return 'Sí, pero no expertos';
+      }
+      if (
+        normalized.includes('experto') ||
+        normalized.includes('mucho') ||
+        normalized.includes('avanzado') ||
+        normalized.includes('pro') ||
+        normalized.includes('cracks') ||
+        normalized.includes('veterano')
+      ) {
+        return 'Expertos';
+      }
+      // Fallback
+      return 'Un poco';
+    }
+
+    case 'feeling': {
+      // Detectar tipo de juego preferido (puede retornar múltiples)
+      const feelings: string[] = [];
+
+      if (
+        normalized.includes('pensar') ||
+        normalized.includes('planificar') ||
+        normalized.includes('estrategia') ||
+        normalized.includes('táctico') ||
+        normalized.includes('plan')
+      ) {
+        feelings.push('Pensar y planificar');
+      }
+      if (
+        normalized.includes('retos') ||
+        normalized.includes('acertijos') ||
+        normalized.includes('puzzle') ||
+        normalized.includes('resolver') ||
+        normalized.includes('desafío') ||
+        normalized.includes('misterio')
+      ) {
+        feelings.push('Resolver retos o acertijos');
+      }
+      if (
+        normalized.includes('competir') ||
+        normalized.includes('competitivo') ||
+        normalized.includes('ganar') ||
+        normalized.includes('rival') ||
+        normalized.includes('vs')
+      ) {
+        feelings.push('Competir de forma ligera');
+      }
+      if (
+        normalized.includes('cooperar') ||
+        normalized.includes('cooperativo') ||
+        normalized.includes('juntos') ||
+        normalized.includes('equipo') ||
+        normalized.includes('colaborar')
+      ) {
+        feelings.push('Jugar cooperando');
+      }
+      if (
+        normalized.includes('reír') ||
+        normalized.includes('risa') ||
+        normalized.includes('divertido') ||
+        normalized.includes('sorprender') ||
+        normalized.includes('gracioso') ||
+        normalized.includes('pasarlo bien') ||
+        normalized.includes('pasar un buen rato') ||
+        normalized.includes('para un buen rato') ||
+        normalized.includes('buen rato') ||
+        normalized.includes('pasar el rato') ||
+        normalized.includes('pasar rato') ||
+        normalized.includes('entretenido') ||
+        normalized.includes('entretenimiento') ||
+        normalized.includes('diversión') ||
+        normalized.includes('divertirse')
+      ) {
+        feelings.push('Reírse y sorprenderse');
+      }
+
+      // Si no se detectó nada específico, usar el fallback
+      if (feelings.length === 0) {
+        return 'No lo sé / algo sencillo';
+      }
+
+      // Si solo hay una opción, retornar string; si hay múltiples, retornar array
+      return feelings.length === 1 ? feelings[0] : feelings;
+    }
+
+    case 'budget': {
+      // Usar la función interpretBudgetRange y convertir a formato de opción
+      const ranges = interpretBudgetRange(response);
+
+      // Si el rango interpretado coincide con una opción predefinida, retornarla
+      if (ranges.length === 1) {
+        if (ranges[0] === '<20') {
+          return '<20 €';
+        } else if (ranges[0] === '20-30') {
+          return '20–30 €';
+        } else if (ranges[0] === '30-45') {
+          return '30–45 €';
+        }
+      }
+
+      // Si incluye todos los rangos, es "Me da igual"
+      if (ranges.length === 4) {
+        return 'Me da igual';
+      }
+
+      // Si no coincide exactamente, retornar el texto original
+      // pero el sistema usará los rangos interpretados directamente
+      return response;
+    }
+
+    default:
+      // Para otros tipos o si no se puede interpretar, retornar la respuesta original
+      return response;
+  }
+}
+
+/**
+ * Interpreta una respuesta usando enfoque híbrido: primero reglas, luego IA si es necesario
+ * Esta función es asíncrona y puede usar el servicio de IA para interpretaciones más inteligentes
+ */
+async function interpretUserResponseWithAI(
+  response: string,
+  questionType: string,
+  aiService: ReturnType<typeof getNvidiaAIService>
+): Promise<string | string[]> {
+  const normalized = response.toLowerCase().trim();
+  const options =
+    QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+
+  if (!options) {
+    return response; // Si no hay opciones predefinidas, retornar la respuesta original
+  }
+
+  // 1. Primero intentar coincidencia exacta (rápido, sin IA)
+  const exactMatch = options.find(
+    (opt) => opt.toLowerCase().trim() === normalized
+  );
+  if (exactMatch) {
+    return exactMatch;
+  }
+
+  // 2. Intentar interpretación con reglas (rápido, sin IA)
+  const ruleBasedResult = interpretUserResponse(response, questionType);
+
+  // Verificar si las reglas encontraron algo específico (no es la respuesta original ni fallback genérico)
+  const isRuleBasedMatch =
+    ruleBasedResult !== response &&
+    ruleBasedResult !== 'Un poco' && // Fallback genérico de experience
+    ruleBasedResult !== '30-60 minutos' && // Fallback genérico de duration
+    ruleBasedResult !== '3–4' && // Fallback genérico de players
+    ruleBasedResult !== 'Para una familia'; // Fallback genérico de recipient
+
+  if (isRuleBasedMatch) {
+    // Si las reglas encontraron algo específico, usarlo (rápido)
+    console.log(`Rule-based interpretation for ${questionType}:`, {
+      original: response,
+      interpreted: ruleBasedResult,
+    });
+    return ruleBasedResult;
+  }
+
+  // 3. Si las reglas no funcionaron bien, usar IA (más lento pero más inteligente)
+  try {
+    const systemPrompt = `Eres un asistente experto que interpreta respuestas de usuarios sobre juegos de mesa.
+
+Tu tarea es clasificar la respuesta del usuario en UNA de las opciones exactas proporcionadas.
+
+IMPORTANTE:
+- Responde SOLO con el texto exacto de una de las opciones, sin explicaciones adicionales
+- Si la respuesta del usuario puede corresponder a múltiples opciones, elige la más apropiada
+- Si no estás seguro, elige la opción más genérica o la que mejor se ajuste al contexto
+
+Opciones disponibles:
+${options.map((opt, i) => `${i + 1}. ${opt}`).join('\n')}`;
+
+    const userPrompt = `Tipo de pregunta: ${questionType}
+Respuesta del usuario: "${response}"
+
+¿A cuál de las opciones corresponde esta respuesta? Responde SOLO con el texto exacto de la opción elegida, sin números ni explicaciones.`;
+
+    const aiMessages = [
+      { role: 'system' as const, content: systemPrompt },
+      { role: 'user' as const, content: userPrompt },
+    ];
+
+    const aiResponse = await aiService.generate(aiMessages, {
+      temperature: 0.3, // Baja temperatura para respuestas más deterministas
+      maxTokens: 50,
+    });
+
+    const aiResult = aiResponse.content.trim();
+
+    // Limpiar la respuesta de la IA (puede incluir números, puntos, etc.)
+    const cleanedResult = aiResult
+      .replace(/^\d+\.\s*/, '') // Quitar "1. " al inicio
+      .replace(/^-\s*/, '') // Quitar "- " al inicio
+      .trim();
+
+    // Verificar que la respuesta de la IA coincide con una opción válida (case-insensitive)
+    const matchedOption = options.find(
+      (opt) => opt.toLowerCase() === cleanedResult.toLowerCase()
+    );
+
+    if (matchedOption) {
+      console.log(
+        `AI interpreted "${response}" as "${matchedOption}" for ${questionType}`
+      );
+      return matchedOption;
+    } else {
+      // Si la IA no devolvió una opción válida, intentar buscar coincidencias parciales
+      const partialMatch = options.find(
+        (opt) =>
+          cleanedResult.toLowerCase().includes(opt.toLowerCase()) ||
+          opt.toLowerCase().includes(cleanedResult.toLowerCase())
+      );
+
+      if (partialMatch) {
+        console.log(
+          `AI partial match: "${response}" -> "${partialMatch}" for ${questionType}`
+        );
+        return partialMatch;
+      }
+
+      console.warn(
+        `AI interpretation failed for "${response}": got "${aiResult}", falling back to rules`
+      );
+    }
+  } catch (error) {
+    console.error('Error using AI interpretation:', error);
+  }
+
+  // 4. Fallback a reglas si la IA falla o no está disponible
+  console.log(`Using rule-based fallback for "${response}" (${questionType})`);
+  return ruleBasedResult;
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ChatResponse>
@@ -142,7 +643,7 @@ export default async function handler(
       duration?: string | string[];
       experience?: string;
       feeling?: string | string[];
-      budget?: string;
+      budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Puede ser string o array de rangos interpretados
       additional?: string;
     } = {};
 
@@ -178,15 +679,36 @@ export default async function handler(
         } else {
           // Para otras preguntas, marcar como completado normalmente
           collectedInfo[lastQuestionType] = true;
+
+          // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
+          const interpretedResponse = await interpretUserResponseWithAI(
+            lastUserMessage.content,
+            lastQuestionType,
+            aiService
+          );
+          console.log(`Interpreted response for ${lastQuestionType}:`, {
+            original: lastUserMessage.content,
+            interpreted: interpretedResponse,
+          });
+
           // Para preguntas de selección múltiple, procesar las opciones separadas por comas
           if (
             lastQuestionType === 'duration' ||
             lastQuestionType === 'feeling'
           ) {
-            const selections = lastUserMessage.content
-              .split(',')
-              .map((s) => s.trim())
-              .filter((s) => s.length > 0);
+            let selections: string[];
+
+            // Si la respuesta interpretada es un array, usarlo directamente
+            if (Array.isArray(interpretedResponse)) {
+              selections = interpretedResponse;
+            } else {
+              // Si es string, dividir por comas o usar como única selección
+              selections = interpretedResponse
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0);
+            }
+
             if (lastQuestionType === 'duration') {
               preferences.duration =
                 selections.length > 1 ? selections : selections[0] || '';
@@ -197,33 +719,67 @@ export default async function handler(
           } else if (lastQuestionType === 'recipient') {
             // Cuando se selecciona el destinatario, asignar edad automáticamente
             collectedInfo.recipient = true; // Marcar como completado
-            const recipient = lastUserMessage.content.trim();
-            preferences.recipient = recipient; // Almacenar con trim para consistencia
+            const recipient = Array.isArray(interpretedResponse)
+              ? interpretedResponse[0]
+              : interpretedResponse;
+            preferences.recipient = recipient; // Almacenar la respuesta interpretada
 
             // Asignar edad automáticamente según el destinatario
             if (recipient === 'Para una familia') {
               // Para familia, usar 'Familia' que incluye todas las edades
               preferences.age = 'Familia';
               collectedInfo.age = true;
-              console.log('Age automatically assigned for family:', preferences.age);
+              console.log(
+                'Age automatically assigned for family:',
+                preferences.age
+              );
             } else if (recipient === 'Para un niño/a') {
               // Para niños, usar 'Familia' que incluye todas las edades (2-4, 5-7, 8-11, 12+)
               // Esto permite recomendar juegos apropiados para cualquier edad infantil
               preferences.age = 'Familia';
               collectedInfo.age = true;
-              console.log('Age automatically assigned for child: Familia (all ages)');
+              console.log(
+                'Age automatically assigned for child: Familia (all ages)'
+              );
             } else {
               // Para mí, pareja, amigo/a → 12+ años
               preferences.age = '12+ años';
               collectedInfo.age = true;
-              console.log('Age automatically assigned for adult recipient:', preferences.age);
+              console.log(
+                'Age automatically assigned for adult recipient:',
+                preferences.age
+              );
             }
           } else if (lastQuestionType === 'players') {
-            preferences.players = lastUserMessage.content;
+            preferences.players = Array.isArray(interpretedResponse)
+              ? interpretedResponse[0]
+              : interpretedResponse;
           } else if (lastQuestionType === 'experience') {
-            preferences.experience = lastUserMessage.content;
+            preferences.experience = Array.isArray(interpretedResponse)
+              ? interpretedResponse[0]
+              : interpretedResponse;
           } else if (lastQuestionType === 'budget') {
-            preferences.budget = lastUserMessage.content;
+            // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
+            // usar los rangos interpretados directamente
+            const budgetResponse = Array.isArray(interpretedResponse)
+              ? interpretedResponse[0]
+              : interpretedResponse;
+
+            // Verificar si es una opción predefinida o texto libre
+            const predefinedOptions = [
+              '<20 €',
+              '20–30 €',
+              '30–45 €',
+              'Me da igual',
+            ];
+            if (predefinedOptions.includes(budgetResponse)) {
+              preferences.budget = budgetResponse;
+            } else {
+              // Si es texto libre, usar los rangos interpretados directamente
+              const ranges = interpretBudgetRange(lastUserMessage.content);
+              preferences.budget = ranges as any; // Cast necesario para el tipo
+              console.log('Budget interpreted as ranges:', ranges);
+            }
           }
         }
       }
@@ -281,12 +837,36 @@ export default async function handler(
           } else {
             // Para otras preguntas, marcar como completado normalmente
             collectedInfo[questionType] = true;
+
+            // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
+            const interpretedResponse = await interpretUserResponseWithAI(
+              msg.content,
+              questionType,
+              aiService
+            );
+            console.log(
+              `Interpreted response for ${questionType} (from previous message):`,
+              {
+                original: msg.content,
+                interpreted: interpretedResponse,
+              }
+            );
+
             // Para preguntas de selección múltiple, procesar las opciones separadas por comas
             if (questionType === 'duration' || questionType === 'feeling') {
-              const selections = msg.content
-                .split(',')
-                .map((s) => s.trim())
-                .filter((s) => s.length > 0);
+              let selections: string[];
+
+              // Si la respuesta interpretada es un array, usarlo directamente
+              if (Array.isArray(interpretedResponse)) {
+                selections = interpretedResponse;
+              } else {
+                // Si es string, dividir por comas o usar como única selección
+                selections = interpretedResponse
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter((s) => s.length > 0);
+              }
+
               if (questionType === 'duration') {
                 preferences.duration =
                   selections.length > 1 ? selections : selections[0] || '';
@@ -297,32 +877,69 @@ export default async function handler(
             } else if (questionType === 'recipient') {
               // Cuando se selecciona el destinatario, asignar edad automáticamente
               collectedInfo.recipient = true; // Marcar como completado
-              const recipient = msg.content.trim();
-              preferences.recipient = recipient; // Almacenar con trim para consistencia
+              const recipient = Array.isArray(interpretedResponse)
+                ? interpretedResponse[0]
+                : interpretedResponse;
+              preferences.recipient = recipient; // Almacenar la respuesta interpretada
 
               // Asignar edad automáticamente según el destinatario
               if (recipient === 'Para una familia') {
                 // Para familia, usar 'Familia' que incluye todas las edades
                 preferences.age = 'Familia';
                 collectedInfo.age = true;
-                console.log('Age automatically assigned for family (from previous message):', preferences.age);
+                console.log(
+                  'Age automatically assigned for family (from previous message):',
+                  preferences.age
+                );
               } else if (recipient === 'Para un niño/a') {
                 // Para niños, usar 'Familia' que incluye todas las edades (2-4, 5-7, 8-11, 12+)
                 preferences.age = 'Familia';
                 collectedInfo.age = true;
-                console.log('Age automatically assigned for child (from previous message): Familia (all ages)');
+                console.log(
+                  'Age automatically assigned for child (from previous message): Familia (all ages)'
+                );
               } else {
                 // Para mí, pareja, amigo/a → 12+ años
                 preferences.age = '12+ años';
                 collectedInfo.age = true;
-                console.log('Age automatically assigned for adult recipient (from previous message):', preferences.age);
+                console.log(
+                  'Age automatically assigned for adult recipient (from previous message):',
+                  preferences.age
+                );
               }
             } else if (questionType === 'players') {
-              preferences.players = msg.content;
+              preferences.players = Array.isArray(interpretedResponse)
+                ? interpretedResponse[0]
+                : interpretedResponse;
             } else if (questionType === 'experience') {
-              preferences.experience = msg.content;
+              preferences.experience = Array.isArray(interpretedResponse)
+                ? interpretedResponse[0]
+                : interpretedResponse;
             } else if (questionType === 'budget') {
-              preferences.budget = msg.content;
+              // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
+              // usar los rangos interpretados directamente
+              const budgetResponse = Array.isArray(interpretedResponse)
+                ? interpretedResponse[0]
+                : interpretedResponse;
+
+              // Verificar si es una opción predefinida o texto libre
+              const predefinedOptions = [
+                '<20 €',
+                '20–30 €',
+                '30–45 €',
+                'Me da igual',
+              ];
+              if (predefinedOptions.includes(budgetResponse)) {
+                preferences.budget = budgetResponse;
+              } else {
+                // Si es texto libre, usar los rangos interpretados directamente
+                const ranges = interpretBudgetRange(msg.content);
+                preferences.budget = ranges as any; // Cast necesario para el tipo
+                console.log(
+                  'Budget interpreted as ranges (from previous message):',
+                  ranges
+                );
+              }
             }
           }
         }
@@ -707,7 +1324,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
                     // Verificar que no esté ya en la lista
                     if (
                       !combinedProducts.some(
-                        (p) => p.asin === matchingProduct.asin
+                        (p) => p.asin === matchingProduct?.asin
                       )
                     ) {
                       combinedGames.push(aiGame);
@@ -737,7 +1354,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
       const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';
       const productsForResponse = selectedProducts.map((product) => {
         // Validar y limpiar URLs - permitir rutas locales (empiezan con /) y URLs externas (http/https)
-        let imageUrl = product.imageUrl;
+        const imageUrl = product.imageUrl || '';
 
         let amazonUrl = product.amazonUrl;
         if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -820,7 +1437,6 @@ IMPORTANTE:
         recommendationsReady: true,
       });
     }
-
 
     let questionPrompt = '';
     switch (nextQuestionType) {

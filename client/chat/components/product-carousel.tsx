@@ -1,7 +1,12 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, ShareIcon, HeartIcon } from '@heroicons/react/24/outline';
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ShareIcon,
+  HeartIcon,
+} from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import Image from 'next/image';
 
@@ -37,9 +42,10 @@ export default function ProductCarousel({
 
     const scrollAmount = 400; // Pixels to scroll
     const currentScroll = scrollContainerRef.current.scrollLeft;
-    const newScroll = direction === 'left' 
-      ? currentScroll - scrollAmount 
-      : currentScroll + scrollAmount;
+    const newScroll =
+      direction === 'left'
+        ? currentScroll - scrollAmount
+        : currentScroll + scrollAmount;
 
     scrollContainerRef.current.scrollTo({
       left: newScroll,
@@ -53,15 +59,20 @@ export default function ProductCarousel({
 
   const handleShare = (product: Product) => {
     if (navigator.share && product.amazonUrl) {
-      navigator.share({
-        title: product.title,
-        text: `Mira este producto: ${product.title}`,
-        url: product.amazonUrl,
-      }).catch(console.error);
+      navigator
+        .share({
+          title: product.title,
+          text: `Mira este producto: ${product.title}`,
+          url: product.amazonUrl,
+        })
+        .catch(console.error);
     } else if (product.amazonUrl) {
-      navigator.clipboard.writeText(product.amazonUrl).then(() => {
-        alert('Link copiado al portapapeles');
-      }).catch(console.error);
+      navigator.clipboard
+        .writeText(product.amazonUrl)
+        .then(() => {
+          alert('Link copiado al portapapeles');
+        })
+        .catch(console.error);
     }
     onShare?.(product);
   };
@@ -79,7 +90,7 @@ export default function ProductCarousel({
       {/* Botón izquierdo */}
       <button
         onClick={() => scroll('left')}
-        className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
+        className="cursor-pointer absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
         aria-label="Desplazar izquierda"
       >
         <ChevronLeftIcon className="w-6 h-6 text-slate-700" />
@@ -115,13 +126,18 @@ export default function ProductCarousel({
                     unoptimized={true}
                     priority={index < 3} // Priorizar las primeras 3 imágenes
                     onError={(e) => {
-                      console.error(`Error loading image for ${product.title}:`, product.imageUrl);
+                      console.error(
+                        `Error loading image for ${product.title}:`,
+                        product.imageUrl
+                      );
                       console.error('Error details:', e);
                       // Marcar esta imagen como fallida
                       setFailedImages((prev) => new Set(prev).add(productId));
                     }}
                     onLoad={() => {
-                      console.log(`Image loaded successfully for ${product.title}`);
+                      console.log(
+                        `Image loaded successfully for ${product.title}`
+                      );
                     }}
                   />
                 ) : (
@@ -153,15 +169,16 @@ export default function ProductCarousel({
                 )}
 
                 {/* ¿Por qué regalar esto? */}
-                <details className="mb-2">
+                {/* <details className="mb-2">
                   <summary className="text-xs text-blue-600 cursor-pointer hover:text-blue-700 flex items-center gap-1">
                     ¿Por qué regalar esto?
                     <span className="text-xs">▼</span>
                   </summary>
                   <p className="text-xs text-slate-600 mt-1.5">
-                    Este producto ha sido seleccionado especialmente para ti basado en tus preferencias.
+                    Este producto ha sido seleccionado especialmente para ti
+                    basado en tus preferencias.
                   </p>
-                </details>
+                </details> */}
 
                 {/* Botón Ver más en Amazon */}
                 {product.amazonUrl ? (
@@ -172,7 +189,10 @@ export default function ProductCarousel({
                     className="block w-full text-center px-3 py-2 text-xs font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-2"
                     onClick={(e) => {
                       // Verificar que la URL sea válida antes de abrir
-                      if (!product.amazonUrl || !product.amazonUrl.startsWith('http')) {
+                      if (
+                        !product.amazonUrl ||
+                        !product.amazonUrl.startsWith('http')
+                      ) {
                         e.preventDefault();
                         console.error('Invalid Amazon URL:', product.amazonUrl);
                         alert('URL de Amazon no válida');
@@ -191,7 +211,7 @@ export default function ProductCarousel({
                 <div className="flex items-center justify-between pt-2 border-t border-slate-200">
                   <button
                     onClick={() => handleShare(product)}
-                    className="p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
+                    className="cursor-pointer p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
                     aria-label="Compartir"
                   >
                     <ShareIcon className="w-4 h-4 text-slate-600" />
@@ -199,7 +219,7 @@ export default function ProductCarousel({
 
                   <button
                     onClick={() => handleFavorite(product)}
-                    className={`p-1.5 rounded-lg transition-colors ${
+                    className={`cursor-pointer p-1.5 rounded-lg transition-colors ${
                       isFavorite
                         ? 'bg-orange-100 text-orange-600'
                         : 'hover:bg-slate-100 text-slate-600'
@@ -222,7 +242,7 @@ export default function ProductCarousel({
       {/* Botón derecho */}
       <button
         onClick={() => scroll('right')}
-        className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
+        className="cursor-pointer absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
         aria-label="Desplazar derecha"
       >
         <ChevronRightIcon className="w-6 h-6 text-slate-700" />

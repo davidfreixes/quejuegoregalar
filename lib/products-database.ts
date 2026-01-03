@@ -1686,6 +1686,123 @@ export function getRandomProducts(count: number = 2): ProductData[] {
 }
 
 /**
+ * Interpreta un rango de presupuesto del texto del usuario y lo convierte a los rangos disponibles
+ * Ejemplos: "entre 20 y 40" → ['20-30', '30-45'], "máximo 25" → ['<20', '20-30']
+ */
+export function interpretBudgetRange(
+  text: string
+): ('<20' | '20-30' | '30-45' | '45+')[] {
+  const normalized = text.toLowerCase().trim();
+  
+  // Si coincide exactamente con una opción predefinida, usar el mapeo estándar
+  const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> = {
+    '<20 €': ['<20'],
+    '20–30 €': ['20-30'],
+    '30–45 €': ['30-45'],
+    'me da igual': ['<20', '20-30', '30-45', '45+'],
+  };
+  
+  if (budgetMapping[normalized]) {
+    return budgetMapping[normalized];
+  }
+
+  // Extraer números del texto
+  const numbers = text.match(/\d+/g)?.map(Number) || [];
+  
+  if (numbers.length === 0) {
+    // Si no hay números, intentar detectar palabras clave
+    if (normalized.includes('barato') || normalized.includes('económico') || normalized.includes('poco')) {
+      return ['<20'];
+    }
+    if (normalized.includes('caro') || normalized.includes('premium') || normalized.includes('mucho')) {
+      return ['45+'];
+    }
+    // Fallback: todos los rangos
+    return ['<20', '20-30', '30-45', '45+'];
+  }
+
+  // Detectar patrones de rango
+  let minPrice: number | null = null;
+  let maxPrice: number | null = null;
+
+  // Patrón: "entre X y Y", "X-Y", "X a Y"
+  const rangePattern = /(?:entre\s+)?(\d+)\s*(?:y|a|-|hasta)\s*(\d+)/i;
+  const rangeMatch = text.match(rangePattern);
+  if (rangeMatch) {
+    minPrice = Math.min(Number(rangeMatch[1]), Number(rangeMatch[2]));
+    maxPrice = Math.max(Number(rangeMatch[1]), Number(rangeMatch[2]));
+  } else {
+    // Patrón: "máximo X", "hasta X", "menos de X"
+    const maxPattern = /(?:máximo|hasta|menos\s+de|máx)\s*(\d+)/i;
+    const maxMatch = text.match(maxPattern);
+    if (maxMatch) {
+      maxPrice = Number(maxMatch[1]);
+      minPrice = 0;
+    } else {
+      // Patrón: "mínimo X", "al menos X", "desde X"
+      const minPattern = /(?:mínimo|al\s+menos|desde|mín)\s*(\d+)/i;
+      const minMatch = text.match(minPattern);
+      if (minMatch) {
+        minPrice = Number(minMatch[1]);
+        maxPrice = Infinity;
+      } else if (numbers.length === 1) {
+        // Si solo hay un número, asumir que es el máximo
+        maxPrice = numbers[0];
+        minPrice = 0;
+      } else if (numbers.length >= 2) {
+        // Si hay múltiples números, usar el primero como mínimo y el último como máximo
+        minPrice = Math.min(...numbers);
+        maxPrice = Math.max(...numbers);
+      }
+    }
+  }
+
+  // Convertir el rango a los rangos disponibles según solapamiento
+  const availableRanges: ('<20' | '20-30' | '30-45' | '45+')[] = [];
+  
+  if (minPrice === null || maxPrice === null) {
+    // Si no se pudo determinar el rango, retornar todos
+    return ['<20', '20-30', '30-45', '45+'];
+  }
+
+  // Verificar solapamiento con cada rango disponible
+  // <20: 0-20
+  if (minPrice < 20 && maxPrice > 0) {
+    availableRanges.push('<20');
+  }
+  
+  // 20-30: 20-30
+  if (minPrice < 30 && maxPrice >= 20) {
+    availableRanges.push('20-30');
+  }
+  
+  // 30-45: 30-45
+  if (minPrice < 45 && maxPrice >= 30) {
+    availableRanges.push('30-45');
+  }
+  
+  // 45+: 45+
+  if (maxPrice >= 45) {
+    availableRanges.push('45+');
+  }
+
+  // Si no hay solapamiento con ningún rango, usar el rango más cercano
+  if (availableRanges.length === 0) {
+    if (maxPrice < 20) {
+      return ['<20'];
+    } else if (maxPrice < 30) {
+      return ['20-30'];
+    } else if (maxPrice < 45) {
+      return ['30-45'];
+    } else {
+      return ['45+'];
+    }
+  }
+
+  return availableRanges;
+}
+
+/**
  * Filtra productos según las preferencias del usuario
  */
 export function filterProductsByPreferences(preferences: {
@@ -1694,7 +1811,7 @@ export function filterProductsByPreferences(preferences: {
   duration?: string | string[];
   experience?: string;
   feeling?: string | string[];
-  budget?: string;
+  budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Aceptar también array de rangos
 }): ProductData[] {
   let filtered = [...PRODUCTS_DATABASE];
 
@@ -1836,18 +1953,41 @@ export function filterProductsByPreferences(preferences: {
 
   // Filtrar por presupuesto
   if (preferences.budget) {
-    const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> =
-      {
-        '<20 €': ['<20'],
-        '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
-        '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
-        'Me da igual': ['<20', '20-30', '30-45', '45+'],
-      };
-    const targetBudgets = budgetMapping[preferences.budget] || [];
-    if (targetBudgets.length > 0 && preferences.budget !== 'Me da igual') {
-      filtered = filtered.filter((product) =>
-        targetBudgets.includes(product.priceRange)
-      );
+    let targetBudgets: ('<20' | '20-30' | '30-45' | '45+')[] = [];
+    
+    // Si es un array de rangos (ya interpretado), usarlo directamente
+    if (Array.isArray(preferences.budget)) {
+      targetBudgets = preferences.budget;
+    } else {
+      // Si es un string, usar el mapeo estándar o interpretar
+      const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> =
+        {
+          '<20 €': ['<20'],
+          '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
+          '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
+          'Me da igual': ['<20', '20-30', '30-45', '45+'],
+        };
+      targetBudgets = budgetMapping[preferences.budget] || [];
+      
+      // Si no está en el mapeo estándar, intentar interpretar el texto
+      if (targetBudgets.length === 0) {
+        targetBudgets = interpretBudgetRange(preferences.budget);
+      }
+    }
+    
+    if (targetBudgets.length > 0) {
+      // Solo filtrar si no es "Me da igual" (que incluye todos los rangos)
+      const isAllRanges = targetBudgets.length === 4 && 
+        targetBudgets.includes('<20') && 
+        targetBudgets.includes('20-30') && 
+        targetBudgets.includes('30-45') && 
+        targetBudgets.includes('45+');
+      
+      if (!isAllRanges) {
+        filtered = filtered.filter((product) =>
+          targetBudgets.includes(product.priceRange)
+        );
+      }
     }
   }
 
