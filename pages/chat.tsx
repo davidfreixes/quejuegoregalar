@@ -681,16 +681,133 @@ export default function ChatPage() {
       const data = await response.json();
 
       if (data.success) {
-        const assistantMessage: Message = {
-          id: (Date.now() + 1).toString(),
-          role: 'assistant',
-          content: data.message,
-          timestamp: new Date(),
-          questionType: data.nextQuestionType || null,
-          games: data.games || undefined,
-        };
+        // Obtener la última respuesta del usuario para generar feedback contextual
+        const lastUserMessage = currentMessages
+          .filter((m) => m.role === 'user')
+          .pop();
+        const userResponse = lastUserMessage?.content || '';
 
-        setMessages((prev) => [...prev, assistantMessage]);
+        // Si hay una siguiente pregunta, añadir un mensaje de feedback corto primero
+        // NO mostrar feedback después de la pregunta del presupuesto
+        if (
+          data.nextQuestionType &&
+          !data.recommendationsReady &&
+          questionType !== 'budget'
+        ) {
+          // Generar feedback contextual basado en la respuesta del usuario y el tipo de pregunta
+          let feedbackMessage = '';
+
+          // Feedback según el tipo de pregunta respondida
+          if (questionType === 'recipient') {
+            const feedbackOptions = [
+              '¡Perfecto! Va a estar encantad@ 😊',
+              '¡Genial! Vamos bien 😊',
+              '¡Perfecto! Esto me ayuda mucho 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'players') {
+            const feedbackOptions = [
+              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Genial! Sigamos... 😊',
+              '¡Perfecto! Continuemos... 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'duration') {
+            const feedbackOptions = [
+              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Genial! Entendido 😊',
+              '¡Perfecto! Continuemos... 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'experience') {
+            const feedbackOptions = [
+              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Genial! Entendido 😊',
+              '¡Perfecto! Continuemos... 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'feeling') {
+            const feedbackOptions = [
+              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Genial! Entendido 😊',
+              '¡Perfecto! Continuemos... 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          }
+
+          const feedbackMessagesArray: Message[] = [
+            {
+              id: (Date.now() + 0.5).toString(),
+              role: 'assistant',
+              content: feedbackMessage,
+              timestamp: new Date(),
+              questionType: null,
+            },
+            {
+              id: (Date.now() + 1).toString(),
+              role: 'assistant',
+              content: data.message,
+              timestamp: new Date(),
+              questionType: data.nextQuestionType || null,
+              games: data.games || undefined,
+            },
+          ];
+          setMessages((prev) => [...prev, ...feedbackMessagesArray]);
+        } else {
+          // Si no hay siguiente pregunta o las recomendaciones están listas, solo añadir el mensaje principal
+          // Si hay que buscar productos, cambiar el mensaje para informar al usuario
+          let messageContent = data.message;
+          if (
+            data.recommendationsReady &&
+            data.games &&
+            data.games.length > 0 &&
+            (!data.products || data.products.length === 0)
+          ) {
+            // Si hay que buscar productos, mostrar mensaje informativo
+            messageContent =
+              'Perfecto, ahora voy a buscar los productos recomendados para ti...';
+          }
+
+          const assistantMessage: Message = {
+            id: (Date.now() + 1).toString(),
+            role: 'assistant',
+            content: messageContent,
+            timestamp: new Date(),
+            questionType: data.nextQuestionType || null,
+            games: data.games || undefined,
+          };
+
+          setMessages((prev) => {
+            const updatedMessages = [...prev, assistantMessage];
+            // Si las recomendaciones están listas y hay juegos, asegurarse de que el mensaje tenga los games
+            if (
+              data.recommendationsReady &&
+              data.games &&
+              data.games.length > 0
+            ) {
+              updatedMessages[updatedMessages.length - 1] = {
+                ...assistantMessage,
+                games: data.games,
+              };
+            }
+            return updatedMessages;
+          });
+        }
 
         // Si la IA indica que tiene todas las respuestas, guardar datos
         if (data.recommendationsReady) {
@@ -737,10 +854,9 @@ export default function ChatPage() {
             setRecommendedProducts(validatedProducts);
           } else if (data.games && data.games.length > 0) {
             // Si no hay productos pero sí hay nombres de juegos, buscar productos
-            sessionStorage.setItem(
-              'chatHistory',
-              JSON.stringify([...currentMessages, assistantMessage])
-            );
+            // El mensaje principal ya tiene el contenido correcto y los games asignados
+            // Solo necesitamos activar el indicador de carga y buscar productos
+            setIsLoadingProducts(true);
             fetchProducts(data.games);
           }
         } else if (data.recommendationsReady) {
@@ -1289,10 +1405,13 @@ export default function ChatPage() {
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
                           <div className="flex items-center justify-center gap-3">
                             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
-                            <p className="text-slate-600">
-                              Cargando productos...
+                            <p className="text-slate-600 font-medium">
+                              Buscando productos recomendados...
                             </p>
                           </div>
+                          <p className="text-sm text-slate-500 text-center mt-2">
+                            Esto puede tardar unos segundos
+                          </p>
                         </div>
                       ) : recommendedProducts.length > 0 ? (
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-slate-200 shadow-lg">
@@ -1337,6 +1456,23 @@ export default function ChatPage() {
                     style={{ animationDelay: '0.2s' }}
                   ></div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Indicador global de carga de productos - se muestra siempre que se estén cargando productos */}
+          {isLoadingProducts && recommendedProducts.length === 0 && (
+            <div className="flex justify-start mt-4 mb-6">
+              <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg max-w-[80%] md:max-w-[70%]">
+                <div className="flex items-center justify-center gap-3">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+                  <p className="text-slate-600 font-medium">
+                    Buscando productos recomendados...
+                  </p>
+                </div>
+                <p className="text-sm text-slate-500 text-center mt-2">
+                  Esto puede tardar unos segundos
+                </p>
               </div>
             </div>
           )}
