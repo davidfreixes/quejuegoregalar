@@ -5,11 +5,7 @@ import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
-interface ModernHeaderProps {
-  onStart?: () => void;
-}
-
-const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
+const ModernHeader: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   useEffect(() => {
@@ -47,13 +43,12 @@ const ModernHeader: React.FC<ModernHeaderProps> = ({ onStart }) => {
           </div>
 
           {/* CTA Button */}
-          <button
-            onClick={onStart}
-            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer"
-          >
-            <span>Empezar</span>
-            <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </button>
+          <Link href={WEBSITE_NAVIGATION.CHAT}>
+            <button className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer">
+              <span>Empezar</span>
+              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+          </Link>
         </div>
       </div>
     </header>

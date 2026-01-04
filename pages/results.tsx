@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import ModernHeader from '@client/landing/components/modern-header';
-import ProductCarousel, { Product } from '@client/chat/components/product-carousel';
+import ProductCarousel, {
+  Product,
+} from '@client/chat/components/product-carousel';
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -22,7 +24,7 @@ export default function ResultsPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          searchTerms: gameNames.map(name => `${name} juego de mesa`),
+          searchTerms: gameNames.map((name) => `${name} juego de mesa`),
           marketplace: 'es',
         }),
       });
@@ -39,10 +41,12 @@ export default function ResultsPage() {
             if (p.asin) {
               amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
             } else {
-              amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+              amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                p.title || p.gameName || 'juego de mesa'
+              )}`;
             }
           }
-          
+
           return {
             id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
             title: p.title || p.gameName || 'Producto sin título',
@@ -55,7 +59,7 @@ export default function ResultsPage() {
             rankingInfo: p.rankingInfo, // Incluir rankingInfo
           };
         });
-        
+
         setProducts(validatedProducts);
       } else {
         console.error('Error fetching products:', data.error);
@@ -63,13 +67,15 @@ export default function ResultsPage() {
         const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
         setProducts(
           gameNames.map((name, index) => {
-            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
-            const amazonUrl = affiliateTag 
-              ? (baseUrl.includes('?') 
-                  ? `${baseUrl}&tag=${affiliateTag}`
-                  : `${baseUrl}?tag=${affiliateTag}`)
+            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+              name + ' juego de mesa'
+            )}`;
+            const amazonUrl = affiliateTag
+              ? baseUrl.includes('?')
+                ? `${baseUrl}&tag=${affiliateTag}`
+                : `${baseUrl}?tag=${affiliateTag}`
               : baseUrl;
-            
+
             return {
               id: `game-${index}`,
               title: name,
@@ -87,13 +93,15 @@ export default function ResultsPage() {
       const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
       setProducts(
         gameNames.map((name, index) => {
-          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(name + ' juego de mesa')}`;
-          const amazonUrl = affiliateTag 
-            ? (baseUrl.includes('?') 
-                ? `${baseUrl}&tag=${affiliateTag}`
-                : `${baseUrl}?tag=${affiliateTag}`)
+          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+            name + ' juego de mesa'
+          )}`;
+          const amazonUrl = affiliateTag
+            ? baseUrl.includes('?')
+              ? `${baseUrl}&tag=${affiliateTag}`
+              : `${baseUrl}?tag=${affiliateTag}`
             : baseUrl;
-          
+
           return {
             id: `game-${index}`,
             title: name,
@@ -122,36 +130,43 @@ export default function ResultsPage() {
         if (Array.isArray(parsedProducts) && parsedProducts.length > 0) {
           // Convertir productos al formato esperado
           // Convertir productos al formato esperado y validar URLs
-          setProducts(parsedProducts.map((p: any) => {
-            // Asegurar que amazonUrl sea válida
-            let amazonUrl = p.amazonUrl;
-            if (!amazonUrl || !amazonUrl.startsWith('http')) {
-              if (p.asin) {
-                amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
-              } else {
-                amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(p.title || p.gameName || 'juego de mesa')}`;
+          setProducts(
+            parsedProducts.map((p: any) => {
+              // Asegurar que amazonUrl sea válida
+              let amazonUrl = p.amazonUrl;
+              if (!amazonUrl || !amazonUrl.startsWith('http')) {
+                if (p.asin) {
+                  amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+                } else {
+                  amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                    p.title || p.gameName || 'juego de mesa'
+                  )}`;
+                }
               }
-            }
-            
-            return {
-              id: p.asin || p.gameName || `product-${Date.now()}-${Math.random()}`,
-              title: p.title || p.gameName || 'Producto sin título',
-              price: p.price,
-              imageUrl: p.imageUrl,
-              amazonUrl: amazonUrl,
-              delivery: p.delivery || 'Entrega rápida',
-              gameName: p.gameName, // Incluir gameName para matching
-              rankingInfo: p.rankingInfo, // Incluir rankingInfo
-            };
-          }));
-          
+
+              return {
+                id:
+                  p.asin ||
+                  p.gameName ||
+                  `product-${Date.now()}-${Math.random()}`,
+                title: p.title || p.gameName || 'Producto sin título',
+                price: p.price,
+                imageUrl: p.imageUrl,
+                amazonUrl: amazonUrl,
+                delivery: p.delivery || 'Entrega rápida',
+                gameName: p.gameName, // Incluir gameName para matching
+                rankingInfo: p.rankingInfo, // Incluir rankingInfo
+              };
+            })
+          );
+
           // También guardar nombres de juegos para compatibilidad
           if (parsedProducts[0]?.gameName) {
             setGames(parsedProducts.map((p: any) => p.gameName));
           }
-          
+
           setIsLoading(false);
-          
+
           if (savedAnswers) {
             try {
               setAnswers(JSON.parse(savedAnswers));
@@ -159,7 +174,7 @@ export default function ResultsPage() {
               console.error('Error parsing answers:', error);
             }
           }
-          
+
           return; // Salir temprano si tenemos productos
         }
       } catch (error) {
@@ -172,7 +187,7 @@ export default function ResultsPage() {
       try {
         const parsedGames = JSON.parse(savedGames);
         setGames(parsedGames);
-        
+
         // Cargar productos de Amazon para los juegos recomendados
         if (Array.isArray(parsedGames) && parsedGames.length > 0) {
           fetchProducts(parsedGames);
@@ -211,7 +226,9 @@ export default function ResultsPage() {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
-          <p className="text-lg font-semibold text-slate-900">Cargando resultados...</p>
+          <p className="text-lg font-semibold text-slate-900">
+            Cargando resultados...
+          </p>
         </div>
       </div>
     );
@@ -219,7 +236,7 @@ export default function ResultsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
-      <ModernHeader onStart={() => router.push('/')} />
+      <ModernHeader />
 
       <div className="max-w-5xl mx-auto px-4 py-12 pt-24">
         {/* Header */}
@@ -236,7 +253,9 @@ export default function ResultsPage() {
         {isLoadingProducts ? (
           <div className="text-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
-            <p className="text-lg font-semibold text-slate-900">Cargando productos...</p>
+            <p className="text-lg font-semibold text-slate-900">
+              Cargando productos...
+            </p>
           </div>
         ) : products.length > 0 ? (
           <div className="mb-12">
@@ -270,13 +289,12 @@ export default function ResultsPage() {
         {/* Info Box */}
         <div className="mt-12 bg-blue-50 border border-blue-200 rounded-xl p-6">
           <p className="text-sm text-slate-700 text-center">
-            <strong>Nota:</strong> Los juegos están ordenados por recomendación de nuestra IA.
-            Los links de Amazon son de afiliados y nos ayudan a mantener el servicio gratuito.
+            <strong>Nota:</strong> Los juegos están ordenados por recomendación
+            de nuestra IA. Los links de Amazon son de afiliados y nos ayudan a
+            mantener el servicio gratuito.
           </p>
         </div>
       </div>
     </div>
   );
 }
-
-

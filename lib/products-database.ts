@@ -1815,7 +1815,7 @@ export function interpretBudgetRange(
  */
 export function filterProductsByPreferences(preferences: {
   age?: string;
-  players?: string;
+  players?: string | string[];
   duration?: string | string[];
   experience?: string;
   feeling?: string | string[];
@@ -1840,22 +1840,45 @@ export function filterProductsByPreferences(preferences: {
     }
   }
 
-  // Filtrar por número de jugadores
+  // Filtrar por número de jugadores (soporta selecciones múltiples)
   if (preferences.players) {
-    if (preferences.players === '1') {
-      filtered = filtered.filter(
-        (product) => product.minPlayers <= 1 && product.maxPlayers >= 1
-      );
-    } else if (preferences.players === '2') {
-      filtered = filtered.filter(
-        (product) => product.minPlayers <= 2 && product.maxPlayers >= 2
-      );
-    } else if (preferences.players === '3–4') {
-      filtered = filtered.filter(
-        (product) => product.minPlayers <= 4 && product.maxPlayers >= 3
-      );
-    } else if (preferences.players === '5 o más') {
-      filtered = filtered.filter((product) => product.maxPlayers >= 5);
+    // Manejar selecciones múltiples (array) o selección única (string)
+    const players = Array.isArray(preferences.players)
+      ? preferences.players
+      : [preferences.players];
+
+    // Mapear cada selección a un rango de jugadores
+    const playerRanges: Array<{ min: number; max: number | null }> = [];
+    
+    players.forEach((playerOption) => {
+      if (playerOption === '1') {
+        playerRanges.push({ min: 1, max: 1 });
+      } else if (playerOption === '2') {
+        playerRanges.push({ min: 2, max: 2 });
+      } else if (playerOption === '3–4') {
+        playerRanges.push({ min: 3, max: 4 });
+      } else if (playerOption === '5 o más') {
+        playerRanges.push({ min: 5, max: null }); // Sin límite superior
+      }
+    });
+
+    if (playerRanges.length > 0) {
+      filtered = filtered.filter((product) => {
+        // Un producto coincide si su rango de jugadores se solapa con cualquiera de los rangos seleccionados
+        return playerRanges.some((range) => {
+          // Si el rango seleccionado tiene límite superior
+          if (range.max !== null) {
+            // El producto debe tener jugadores en común con el rango
+            return (
+              product.minPlayers <= range.max &&
+              product.maxPlayers >= range.min
+            );
+          } else {
+            // Si no hay límite superior (5 o más), el producto debe soportar al menos 5 jugadores
+            return product.maxPlayers >= range.min;
+          }
+        });
+      });
     }
   }
 

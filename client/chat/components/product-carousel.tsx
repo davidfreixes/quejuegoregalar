@@ -45,16 +45,6 @@ export default function ProductCarousel({
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
-  // Console logs para debugging
-  console.log('🎮 ProductCarousel rendered with products:', products.length);
-  products.forEach((product, index) => {
-    console.log(`📦 Product ${index + 1}:`, {
-      title: product.title,
-      gameName: product.gameName,
-      hasRankingInfo: !!product.rankingInfo,
-      rankingInfo: product.rankingInfo,
-    });
-  });
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
@@ -154,9 +144,7 @@ export default function ProductCarousel({
                       setFailedImages((prev) => new Set(prev).add(productId));
                     }}
                     onLoad={() => {
-                      console.log(
-                        `Image loaded successfully for ${product.title}`
-                      );
+                      // Imagen cargada exitosamente
                     }}
                   />
                 ) : (

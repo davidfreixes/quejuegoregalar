@@ -6,6 +6,7 @@ export const WEBSITE_NAVIGATION = {
   HOME: '/',
   CHAT: '/chat',
   RESULTS: '/results',
+  PRODUCTS: '/products',
   // Add more routes as needed
   // ABOUT: '/about',
   // CONTACT: '/contact',
@@ -18,6 +19,7 @@ export const APP_NAVIGATION = {
   HOME: '/',
   CHAT: '/chat',
   RESULTS: '/results',
+  PRODUCTS: '/products',
   // Add authenticated routes here when needed
   // DASHBOARD: '/app/dashboard',
   // PROFILE: '/app/profile',

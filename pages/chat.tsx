@@ -223,25 +223,20 @@ export default function ChatPage() {
   useEffect(() => {
     // No restaurar si estamos en el servidor
     if (typeof window === 'undefined') {
-      console.log('⚠️ Restauración bloqueada: servidor');
       return;
     }
 
     if (!router.isReady) {
-      console.log('⚠️ Restauración bloqueada: router no listo');
       return;
     }
 
     // Solo intentar restaurar una vez
     if (hasTriedRestoreRef.current) {
-      console.log('⚠️ Restauración ya intentada');
       return;
     }
 
-    console.log('🔍 Verificando si hay sesión guardada...');
     const shouldRestore =
       getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
-    console.log('🔍 shouldRestore:', shouldRestore);
 
     // Marcar que ya se intentó restaurar
     hasTriedRestoreRef.current = true;
@@ -249,18 +244,12 @@ export default function ChatPage() {
     if (shouldRestore) {
       try {
         const savedSession = getFromLocalStorage(CHAT_STORAGE_KEY);
-        console.log('🔍 savedSession encontrado:', !!savedSession);
 
         if (savedSession) {
           const sessionData = JSON.parse(savedSession);
-          console.log('🔍 sessionData parseado:', {
-            messagesCount: sessionData.messages?.length || 0,
-            hasProducts: !!sessionData.recommendedProducts,
-          });
 
           // Restaurar mensajes con timestamps convertidos
           if (sessionData.messages && sessionData.messages.length > 0) {
-            console.log('🔄 Iniciando restauración...');
             isRestoringRef.current = true;
 
             const restoredMessages = sessionData.messages.map((msg: any) => ({
@@ -279,26 +268,14 @@ export default function ChatPage() {
             initializedRef.current = 'restored';
             lastRouteRef.current = router.asPath;
 
-            console.log('✅ Chat restaurado desde localStorage', {
-              messagesCount: restoredMessages.length,
-              productsCount: sessionData.recommendedProducts?.length || 0,
-            });
-
             // Focus en el input después de un momento y resetear flag
             setTimeout(() => {
               inputRef.current?.focus();
               isRestoringRef.current = false;
-              console.log(
-                '✅ Restauración completada, isRestoringRef reseteado'
-              );
             }, 500);
 
             return; // No ejecutar la inicialización normal
-          } else {
-            console.log('⚠️ No hay mensajes en la sesión guardada');
           }
-        } else {
-          console.log('⚠️ No se encontró sesión guardada');
         }
       } catch (error) {
         console.error('❌ Error restoring chat session:', error);
@@ -306,8 +283,6 @@ export default function ChatPage() {
         removeFromLocalStorage(CHAT_STORAGE_KEY);
         removeFromLocalStorage(CHAT_SHOULD_RESTORE_KEY);
       }
-    } else {
-      console.log('ℹ️ No se debe restaurar (primera vez o nueva búsqueda)');
     }
   }, [router.isReady]); // Solo ejecutar cuando router esté listo
 
@@ -321,7 +296,6 @@ export default function ChatPage() {
     const shouldRestore =
       getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
     if (shouldRestore) {
-      console.log('⚠️ Inicialización bloqueada: hay sesión para restaurar');
       // Si ya se restauró, no hacer nada
       if (initializedRef.current === 'restored') {
         return;
@@ -332,7 +306,6 @@ export default function ChatPage() {
 
     // No inicializar si ya hay mensajes y está marcado como inicializado
     if (messages.length > 0 && initializedRef.current !== null) {
-      console.log('⚠️ Inicialización bloqueada: ya hay mensajes');
       return;
     }
 
@@ -362,9 +335,6 @@ export default function ChatPage() {
       messages.length > 0 &&
       !routeChanged
     ) {
-      console.log(
-        '⚠️ Inicialización bloqueada: ya inicializado con este contexto'
-      );
       return;
     }
 
@@ -372,13 +342,8 @@ export default function ChatPage() {
     const shouldRestoreCheck =
       getFromLocalStorage(CHAT_SHOULD_RESTORE_KEY) === 'true';
     if (shouldRestoreCheck && initializedRef.current !== 'restored') {
-      console.log(
-        '⚠️ Inicialización bloqueada: sesión guardada detectada antes de limpiar'
-      );
       return;
     }
-
-    console.log('🔄 Iniciando nueva conversación...');
     // Limpiar estado anterior cuando cambia el contexto o es la primera vez
     setMessages([]);
     setRecommendedProducts([]);
@@ -1419,19 +1384,27 @@ export default function ChatPage() {
                             products={recommendedProducts}
                             onFavorite={handleAddFavorite}
                             onShare={(product) => {
-                              console.log('Producto shared:', product);
+                              // Producto compartido
                             }}
                             favoriteProductIds={favoriteProductIds}
                           />
-                          {/* Botón comentado temporalmente */}
-                          {/* <div className="mt-4 pt-4 border-t border-slate-200">
+                          <div className="mt-4 pt-4 border-t border-slate-200">
                             <button
-                              onClick={handleRegenerateRecommendations}
-                              className="w-full px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-all duration-200"
+                              onClick={() => {
+                                // Guardar preferencias del chat antes de navegar
+                                if (typeof window !== 'undefined') {
+                                  sessionStorage.setItem(
+                                    'chatPreferences',
+                                    JSON.stringify(selectedOptions)
+                                  );
+                                }
+                                router.push('/products');
+                              }}
+                              className="w-full px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-md hover:shadow-lg"
                             >
-                              Ver otras opciones o modificar preferencias
+                              Ver todos los productos y explorar más opciones
                             </button>
-                          </div> */}
+                          </div>
                         </div>
                       ) : null}
                     </div>

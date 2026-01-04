@@ -1,10 +1,15 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeftIcon, PlusIcon, HeartIcon } from '@heroicons/react/24/outline';
+import {
+  ArrowLeftIcon,
+  PlusIcon,
+  HeartIcon,
+} from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import { useRouter } from 'next/router';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
+import Link from 'next/link';
 
 interface ChatHeaderProps {
   onNewChat?: () => void;
@@ -12,7 +17,11 @@ interface ChatHeaderProps {
   onToggleFavorites?: () => void;
 }
 
-const ChatHeader: React.FC<ChatHeaderProps> = ({ onNewChat, onGoBack, onToggleFavorites }) => {
+const ChatHeader: React.FC<ChatHeaderProps> = ({
+  onNewChat,
+  onGoBack,
+  onToggleFavorites,
+}) => {
   const router = useRouter();
 
   const handleNewChat = () => {
@@ -59,15 +68,17 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({ onNewChat, onGoBack, onToggleFa
                 <span className="hidden sm:inline">Favoritos</span>
               </button>
             )}
-            
+
             {/* Botón Nueva Búsqueda */}
-            <button
-              onClick={handleNewChat}
-              className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700"
-            >
-              <PlusIcon className="h-5 w-5" />
-              <span>Nueva Búsqueda</span>
-            </button>
+            <Link href={WEBSITE_NAVIGATION.CHAT}>
+              <button
+                onClick={handleNewChat}
+                className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700"
+              >
+                <PlusIcon className="h-5 w-5" />
+                <span>Nueva Búsqueda</span>
+              </button>
+            </Link>
           </div>
         </div>
       </div>

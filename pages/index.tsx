@@ -14,16 +14,13 @@ import PageLoader from '@client/landing/components/page-loader';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
 
 export default function Home() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
 
   const handleAudienceSelect = () => {
-    router.push(WEBSITE_NAVIGATION.CHAT);
-  };
-
-  const handleStart = () => {
     router.push(WEBSITE_NAVIGATION.CHAT);
   };
 
@@ -122,7 +119,7 @@ export default function Home() {
         }`}
       >
         {/* Header */}
-        <ModernHeader onStart={handleStart} />
+        <ModernHeader />
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
         <div className="relative min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 pt-20">
@@ -142,13 +139,12 @@ export default function Home() {
 
             {/* Botón Empezar - Centrado */}
             <div className="flex justify-center mb-6">
-              <button
-                onClick={handleStart}
-                className="w-full md:w-auto px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg"
-              >
-                <span>Empezar</span>
-                <ArrowRightIcon className="w-5 h-5" />
-              </button>
+              <Link href={WEBSITE_NAVIGATION.CHAT}>
+                <button className="w-full md:w-auto px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg">
+                  <span>Empezar</span>
+                  <ArrowRightIcon className="w-5 h-5" />
+                </button>
+              </Link>
             </div>
 
             {/* Audience Buttons - Justo debajo del botón */}
@@ -210,7 +206,7 @@ export default function Home() {
           <TestimonialsSection />
 
           {/* CTA Final */}
-          <FinalCTASection onStart={handleStart} />
+          <FinalCTASection />
 
           {/* Footer */}
           <Footer />

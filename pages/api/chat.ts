@@ -505,6 +505,79 @@ async function interpretUserResponseWithAI(
     return response; // Si no hay opciones predefinidas, retornar la respuesta original
   }
 
+  // 0. Primero verificar si hay múltiples opciones separadas por comas (para selecciones múltiples)
+  // Solo para preguntas que permiten selección múltiple
+  if (
+    questionType === 'duration' ||
+    questionType === 'feeling' ||
+    questionType === 'players'
+  ) {
+    const parts = response
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+
+    if (parts.length > 1) {
+      // Verificar si todas las partes son opciones válidas
+      const validSelections: string[] = [];
+      for (const part of parts) {
+        const partNormalized = part.toLowerCase().trim();
+        // Primero buscar coincidencia exacta (case-insensitive)
+        const exactMatch = options.find(
+          (opt) => opt.toLowerCase().trim() === partNormalized
+        );
+        if (exactMatch && !validSelections.includes(exactMatch)) {
+          validSelections.push(exactMatch);
+          continue; // Ya encontramos una coincidencia exacta, pasar a la siguiente parte
+        }
+
+        // Si no hay coincidencia exacta, buscar coincidencia parcial (por si el usuario escribió algo ligeramente diferente)
+        const partialMatch = options.find(
+          (opt) =>
+            opt.toLowerCase().includes(partNormalized) ||
+            partNormalized.includes(opt.toLowerCase())
+        );
+        if (partialMatch && !validSelections.includes(partialMatch)) {
+          validSelections.push(partialMatch);
+          continue;
+        }
+
+        // Si aún no encontramos nada, intentar interpretar esta parte individualmente
+        const interpreted = interpretUserResponse(part, questionType);
+        // Verificar si la interpretación es válida (no es fallback genérico)
+        const isValidInterpretation =
+          typeof interpreted === 'string' &&
+          interpreted !== part &&
+          interpreted !== 'Un poco' &&
+          interpreted !== '30-60 minutos' &&
+          interpreted !== '3–4' &&
+          interpreted !== 'Para una familia';
+
+        if (isValidInterpretation) {
+          const matchedOption = options.find(
+            (opt) => opt.toLowerCase() === interpreted.toLowerCase()
+          );
+          if (matchedOption && !validSelections.includes(matchedOption)) {
+            validSelections.push(matchedOption);
+          }
+        }
+      }
+
+      // Si encontramos múltiples selecciones válidas, devolverlas como array
+      if (validSelections.length > 1) {
+        console.log(
+          `Multiple selections detected for ${questionType}:`,
+          validSelections
+        );
+        return validSelections;
+      } else if (validSelections.length === 1) {
+        // Si solo hay una válida, devolverla como string
+        return validSelections[0];
+      }
+      // Si no encontramos ninguna válida, continuar con el flujo normal
+    }
+  }
+
   // 1. Primero intentar coincidencia exacta (rápido, sin IA)
   const exactMatch = options.find(
     (opt) => opt.toLowerCase().trim() === normalized
@@ -648,7 +721,7 @@ export default async function handler(
     const preferences: {
       recipient?: string;
       age?: string; // Se asigna automáticamente según el destinatario
-      players?: string;
+      players?: string | string[];
       duration?: string | string[];
       experience?: string;
       feeling?: string | string[];
@@ -703,7 +776,8 @@ export default async function handler(
           // Para preguntas de selección múltiple, procesar las opciones separadas por comas
           if (
             lastQuestionType === 'duration' ||
-            lastQuestionType === 'feeling'
+            lastQuestionType === 'feeling' ||
+            lastQuestionType === 'players'
           ) {
             let selections: string[];
 
@@ -723,6 +797,9 @@ export default async function handler(
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (lastQuestionType === 'feeling') {
               preferences.feeling =
+                selections.length > 1 ? selections : selections[0] || '';
+            } else if (lastQuestionType === 'players') {
+              preferences.players =
                 selections.length > 1 ? selections : selections[0] || '';
             }
           } else if (lastQuestionType === 'recipient') {
@@ -759,10 +836,6 @@ export default async function handler(
                 preferences.age
               );
             }
-          } else if (lastQuestionType === 'players') {
-            preferences.players = Array.isArray(interpretedResponse)
-              ? interpretedResponse[0]
-              : interpretedResponse;
           } else if (lastQuestionType === 'experience') {
             preferences.experience = Array.isArray(interpretedResponse)
               ? interpretedResponse[0]
@@ -862,7 +935,11 @@ export default async function handler(
             );
 
             // Para preguntas de selección múltiple, procesar las opciones separadas por comas
-            if (questionType === 'duration' || questionType === 'feeling') {
+            if (
+              questionType === 'duration' ||
+              questionType === 'feeling' ||
+              questionType === 'players'
+            ) {
               let selections: string[];
 
               // Si la respuesta interpretada es un array, usarlo directamente
@@ -881,6 +958,9 @@ export default async function handler(
                   selections.length > 1 ? selections : selections[0] || '';
               } else if (questionType === 'feeling') {
                 preferences.feeling =
+                  selections.length > 1 ? selections : selections[0] || '';
+              } else if (questionType === 'players') {
+                preferences.players =
                   selections.length > 1 ? selections : selections[0] || '';
               }
             } else if (questionType === 'recipient') {
@@ -917,9 +997,18 @@ export default async function handler(
                 );
               }
             } else if (questionType === 'players') {
-              preferences.players = Array.isArray(interpretedResponse)
-                ? interpretedResponse[0]
-                : interpretedResponse;
+              // Para players, manejar múltiples selecciones igual que duration y feeling
+              let selections: string[];
+              if (Array.isArray(interpretedResponse)) {
+                selections = interpretedResponse;
+              } else {
+                selections = interpretedResponse
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter((s) => s.length > 0);
+              }
+              preferences.players =
+                selections.length > 1 ? selections : selections[0] || '';
             } else if (questionType === 'experience') {
               preferences.experience = Array.isArray(interpretedResponse)
                 ? interpretedResponse[0]
@@ -1360,9 +1449,15 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
       }
 
       // Enriquecer productos con rankings antes de convertir a formato de respuesta
-      console.log(`📊 [chat.ts] Enriching ${selectedProducts.length} products with rankings...`);
-      const enrichedSelectedProducts = await enrichProductsWithRankings(selectedProducts);
-      console.log(`✅ [chat.ts] Enriched ${enrichedSelectedProducts.length} products`);
+      console.log(
+        `📊 [chat.ts] Enriching ${selectedProducts.length} products with rankings...`
+      );
+      const enrichedSelectedProducts = await enrichProductsWithRankings(
+        selectedProducts
+      );
+      console.log(
+        `✅ [chat.ts] Enriched ${enrichedSelectedProducts.length} products`
+      );
 
       // Convertir productos a formato de respuesta con tag de afiliado
       const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';

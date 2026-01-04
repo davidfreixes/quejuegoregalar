@@ -1,0 +1,209 @@
+/**
+ * API Route para obtener productos filtrados con paginación
+ */
+
+import type { NextApiRequest, NextApiResponse } from 'next';
+import { PRODUCTS_DATABASE, ProductData } from '@lib/products-database';
+import {
+  enrichProductsWithRankings,
+  ProductDataWithRankings,
+} from '@lib/utils/enrich-products';
+import {
+  applyProductFilters,
+  ExtendedProductFilters,
+  sortProducts,
+} from '@lib/utils/product-filters';
+import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
+
+export interface FilteredProductsRequest {
+  offset?: number;
+  limit?: number;
+  filters?: ExtendedProductFilters;
+  chatPreferences?: Record<string, string[]>;
+  sortBy?: 'rank' | 'rating' | 'price' | 'year';
+  sortOrder?: 'asc' | 'desc';
+}
+
+export interface FilteredProductsResponse {
+  success: boolean;
+  products?: ProductData[];
+  total?: number;
+  hasMore?: boolean;
+  error?: string;
+}
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse<FilteredProductsResponse>
+) {
+  if (req.method !== 'POST') {
+    return res
+      .status(405)
+      .json({ success: false, error: 'Method not allowed' });
+  }
+
+  try {
+    const {
+      offset = 0,
+      limit = 20,
+      filters = {},
+      chatPreferences,
+      sortBy = 'rating',
+      sortOrder = 'desc',
+    } = req.body as FilteredProductsRequest;
+
+    // Convertir preferencias del chat a filtros si están presentes
+    let baseFilters: ExtendedProductFilters = {};
+    if (chatPreferences && Object.keys(chatPreferences).length > 0) {
+      baseFilters = convertChatPreferencesToFilters(chatPreferences);
+    }
+
+    // Combinar filtros del chat con filtros adicionales del usuario
+    // Los filtros del usuario pueden ajustar los del chat, pero los del chat tienen prioridad
+    const combinedFilters: ExtendedProductFilters = {
+      ...baseFilters,
+      ...filters,
+      // Asegurar que los filtros del chat no se sobrescriban completamente
+      minPlayers: filters.minPlayers ?? baseFilters.minPlayers,
+      maxPlayers: filters.maxPlayers ?? baseFilters.maxPlayers,
+      minDuration: filters.minDuration ?? baseFilters.minDuration,
+      maxDuration: filters.maxDuration ?? baseFilters.maxDuration,
+      experienceLevel: filters.experienceLevel ?? baseFilters.experienceLevel,
+      feeling: filters.feeling ?? baseFilters.feeling,
+      priceRange: filters.priceRange ?? baseFilters.priceRange,
+      ageRange: filters.ageRange ?? baseFilters.ageRange,
+    };
+
+    // Obtener todos los productos de la base de datos
+    let allProducts: ProductData[] = [...PRODUCTS_DATABASE];
+
+    // Aplicar filtros
+    const filteredProducts = applyProductFilters(allProducts, combinedFilters);
+
+    // Aplicar filtros adicionales de ranking si están presentes
+    // Primero enriquecer todos los productos filtrados una sola vez
+    const needsRankingInfo =
+      combinedFilters.minRank !== undefined ||
+      combinedFilters.maxRank !== undefined ||
+      combinedFilters.minBayesianAverage !== undefined ||
+      combinedFilters.minUsersRated !== undefined ||
+      combinedFilters.minYear !== undefined ||
+      combinedFilters.maxYear !== undefined;
+
+    let finalProducts: ProductDataWithRankings[] = filteredProducts;
+
+    // Solo enriquecer si necesitamos información de ranking para los filtros
+    if (needsRankingInfo) {
+      finalProducts = await enrichProductsWithRankings(finalProducts);
+    }
+
+    // Filtrar por ranking si está especificado
+    if (
+      combinedFilters.minRank !== undefined ||
+      combinedFilters.maxRank !== undefined
+    ) {
+      finalProducts = finalProducts.filter((product) => {
+        if (!product.rankingInfo) return false;
+        const rank = product.rankingInfo.rank;
+        if (rank === null) return false;
+        if (
+          combinedFilters.minRank !== undefined &&
+          rank < combinedFilters.minRank
+        ) {
+          return false;
+        }
+        if (
+          combinedFilters.maxRank !== undefined &&
+          rank > combinedFilters.maxRank
+        ) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    // Filtrar por Bayesian average si está especificado
+    if (combinedFilters.minBayesianAverage !== undefined) {
+      finalProducts = finalProducts.filter((product) => {
+        if (!product.rankingInfo) return false;
+        const bayesianAverage = product.rankingInfo.bayesaverage;
+        if (bayesianAverage === null) return false;
+        return bayesianAverage >= combinedFilters.minBayesianAverage!;
+      });
+    }
+
+    // Filtrar por número de valoraciones si está especificado
+    if (combinedFilters.minUsersRated !== undefined) {
+      finalProducts = finalProducts.filter((product) => {
+        if (!product.rankingInfo) return false;
+        const usersRated = product.rankingInfo.usersrated;
+        if (usersRated === null) return false;
+        return usersRated >= combinedFilters.minUsersRated!;
+      });
+    }
+
+    // Filtrar por año si está especificado
+    if (
+      combinedFilters.minYear !== undefined ||
+      combinedFilters.maxYear !== undefined
+    ) {
+      finalProducts = finalProducts.filter((product) => {
+        if (!product.rankingInfo) return false;
+        const year = product.rankingInfo.yearpublished;
+        if (year === null) return false;
+        if (
+          combinedFilters.minYear !== undefined &&
+          year < combinedFilters.minYear
+        ) {
+          return false;
+        }
+        if (
+          combinedFilters.maxYear !== undefined &&
+          year > combinedFilters.maxYear
+        ) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    // Ordenar productos
+    const sortedProducts = sortProducts(finalProducts, sortBy, sortOrder);
+
+    // Aplicar paginación
+    const paginatedProducts = sortedProducts.slice(offset, offset + limit);
+
+    // Enriquecer productos con rankings antes de retornar (solo si no se enriquecieron antes)
+    const enrichedProducts: ProductDataWithRankings[] = needsRankingInfo
+      ? paginatedProducts
+      : await enrichProductsWithRankings(paginatedProducts);
+
+    // Convertir a formato Product para el frontend
+    const formattedProducts = enrichedProducts.map((product): any => {
+      return {
+        id: product.asin || `product-${Date.now()}-${Math.random()}`,
+        title: product.title || product.gameName || 'Producto sin título',
+        price: product.price,
+        imageUrl: product.imageUrl,
+        amazonUrl: product.amazonUrl,
+        delivery: product.delivery || 'Entrega rápida',
+        asin: product.asin,
+        gameName: product.gameName,
+        rankingInfo: product.rankingInfo,
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      products: formattedProducts,
+      total: sortedProducts.length,
+      hasMore: offset + limit < sortedProducts.length,
+    });
+  } catch (error) {
+    console.error('Error fetching filtered products:', error);
+    return res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Error desconocido',
+    });
+  }
+}
