@@ -103,19 +103,18 @@ const QUESTION_KEYWORDS = {
 // Opciones predefinidas para cada tipo de pregunta
 const QUESTION_OPTIONS = {
   recipient: [
-    'Para mí',
-    'Para un amigo/a',
     'Para un niño/a',
-    'Para mi pareja',
+    'Para un adolescente',
+    'Para un adulto',
     'Para una familia',
   ],
-  players: ['1', '2', '3–4', '5 o más'],
+  players: ['Solo', '2 personas', '3–4 personas', '5 o más', 'No lo sé'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
   feeling: [
     'Pensar y planificar',
     'Resolver retos o acertijos',
-    'Competir de forma ligera',
+    'Competir',
     'Jugar cooperando',
     'Reírse y sorprenderse',
     'No lo sé / algo sencillo',
@@ -153,23 +152,6 @@ function interpretUserResponse(
     case 'recipient': {
       // Detectar destinatario por palabras clave
       if (
-        normalized.includes('mí') ||
-        normalized.includes('mi') ||
-        normalized.includes('yo') ||
-        normalized.includes('para mi') ||
-        normalized === 'mí'
-      ) {
-        return 'Para mí';
-      }
-      if (
-        normalized.includes('amigo') ||
-        normalized.includes('amiga') ||
-        normalized.includes('colega') ||
-        normalized.includes('compañero')
-      ) {
-        return 'Para un amigo/a';
-      }
-      if (
         normalized.includes('niño') ||
         normalized.includes('niña') ||
         normalized.includes('hijo') ||
@@ -181,15 +163,32 @@ function interpretUserResponse(
         return 'Para un niño/a';
       }
       if (
+        normalized.includes('adolescente') ||
+        normalized.includes('joven') ||
+        normalized.includes('teen')
+      ) {
+        return 'Para un adolescente';
+      }
+      if (
+        normalized.includes('adulto') ||
+        normalized.includes('mí') ||
+        normalized.includes('mi') ||
+        normalized.includes('yo') ||
+        normalized.includes('para mi') ||
+        normalized.includes('amigo') ||
+        normalized.includes('amiga') ||
+        normalized.includes('colega') ||
+        normalized.includes('compañero') ||
         normalized.includes('pareja') ||
         normalized.includes('novio') ||
         normalized.includes('novia') ||
         normalized.includes('esposo') ||
         normalized.includes('esposa') ||
         normalized.includes('marido') ||
-        normalized.includes('mujer')
+        normalized.includes('mujer') ||
+        normalized === 'mí'
       ) {
-        return 'Para mi pareja';
+        return 'Para un adulto';
       }
       if (
         normalized.includes('familia') ||
@@ -204,16 +203,28 @@ function interpretUserResponse(
     }
 
     case 'players': {
+      // Detectar "No lo sé" primero
+      if (
+        normalized.includes('no lo sé') ||
+        normalized.includes('no lo se') ||
+        normalized.includes('no sé') ||
+        normalized.includes('no se') ||
+        normalized.includes('no tengo idea') ||
+        normalized.includes('no sé') ||
+        normalized.includes('depende')
+      ) {
+        return 'No lo sé';
+      }
       // Extraer número de jugadores
       const numbers = response.match(/\d+/g)?.map(Number) || [];
       if (numbers.length > 0) {
         const numPlayers = numbers[0];
         if (numPlayers === 1) {
-          return '1';
+          return 'Solo';
         } else if (numPlayers === 2) {
-          return '2';
+          return '2 personas';
         } else if (numPlayers >= 3 && numPlayers <= 4) {
-          return '3–4';
+          return '3–4 personas';
         } else if (numPlayers >= 5) {
           return '5 o más';
         }
@@ -222,34 +233,40 @@ function interpretUserResponse(
       if (
         normalized.includes('uno') ||
         normalized.includes('solo') ||
-        normalized.includes('individual')
+        normalized.includes('individual') ||
+        normalized === 'solo'
       ) {
-        return '1';
+        return 'Solo';
       }
       if (
         normalized.includes('dos') ||
+        normalized.includes('2 personas') ||
         normalized.includes('pareja') ||
         normalized.includes('duo')
       ) {
-        return '2';
+        return '2 personas';
       }
       if (
         normalized.includes('tres') ||
         normalized.includes('cuatro') ||
+        normalized.includes('3–4') ||
+        normalized.includes('3-4') ||
         normalized.includes('pocos')
       ) {
-        return '3–4';
+        return '3–4 personas';
       }
       if (
         normalized.includes('muchos') ||
         normalized.includes('varios') ||
         normalized.includes('grupo') ||
-        normalized.includes('fiesta')
+        normalized.includes('fiesta') ||
+        normalized.includes('5 o más') ||
+        normalized.includes('5 o mas')
       ) {
         return '5 o más';
       }
       // Fallback
-      return '3–4';
+      return 'No lo sé';
     }
 
     case 'duration': {
@@ -411,10 +428,9 @@ function interpretUserResponse(
         normalized.includes('ganar') ||
         normalized.includes('perder') ||
         normalized.includes('rival') ||
-        normalized.includes('vs') ||
-        normalized.includes('sin estrés')
+        normalized.includes('vs')
       ) {
-        feelings.push('Competir de forma ligera');
+        feelings.push('Competir');
       }
       if (
         normalized.includes('cooperar') ||
@@ -550,7 +566,7 @@ async function interpretUserResponseWithAI(
           interpreted !== part &&
           interpreted !== 'Un poco' &&
           interpreted !== '30-60 minutos' &&
-          interpreted !== '3–4' &&
+          interpreted !== 'No lo sé' &&
           interpreted !== 'Para una familia';
 
         if (isValidInterpretation) {
@@ -594,7 +610,7 @@ async function interpretUserResponseWithAI(
     ruleBasedResult !== response &&
     ruleBasedResult !== 'Un poco' && // Fallback genérico de experience
     ruleBasedResult !== '30-60 minutos' && // Fallback genérico de duration
-    ruleBasedResult !== '3–4' && // Fallback genérico de players
+    ruleBasedResult !== 'No lo sé' && // Fallback genérico de players
     ruleBasedResult !== 'Para una familia'; // Fallback genérico de recipient
 
   if (isRuleBasedMatch) {
@@ -827,12 +843,20 @@ export default async function handler(
               console.log(
                 'Age automatically assigned for child: Familia (all ages)'
               );
-            } else {
-              // Para mí, pareja, amigo/a → 12+ años
+            } else if (recipient === 'Para un adolescente' || recipient === 'Para un adulto') {
+              // Para adolescente y adulto → 12+ años
               preferences.age = '12+ años';
               collectedInfo.age = true;
               console.log(
-                'Age automatically assigned for adult recipient:',
+                'Age automatically assigned for adolescent/adult:',
+                preferences.age
+              );
+            } else {
+              // Fallback: 12+ años
+              preferences.age = '12+ años';
+              collectedInfo.age = true;
+              console.log(
+                'Age automatically assigned (fallback):',
                 preferences.age
               );
             }
@@ -987,12 +1011,20 @@ export default async function handler(
                 console.log(
                   'Age automatically assigned for child (from previous message): Familia (all ages)'
                 );
-              } else {
-                // Para mí, pareja, amigo/a → 12+ años
+              } else if (recipient === 'Para un adolescente' || recipient === 'Para un adulto') {
+                // Para adolescente y adulto → 12+ años
                 preferences.age = '12+ años';
                 collectedInfo.age = true;
                 console.log(
-                  'Age automatically assigned for adult recipient (from previous message):',
+                  'Age automatically assigned for adolescent/adult (from previous message):',
+                  preferences.age
+                );
+              } else {
+                // Fallback: 12+ años
+                preferences.age = '12+ años';
+                collectedInfo.age = true;
+                console.log(
+                  'Age automatically assigned (fallback from previous message):',
                   preferences.age
                 );
               }
@@ -1521,11 +1553,11 @@ CRÍTICO: Debes hacer EXACTAMENTE la pregunta que se te indique, en el orden esp
 
 El orden de preguntas es:
 1. Destinatario: "¿Para quién va dirigido el juego?"
-2. Jugadores: "¿Cuántas personas suelen jugar juntas?"
+2. Jugadores: "¿Cuántas personas suelen jugar juntas?" (pueden seleccionarse varias opciones)
 3. Duración: "¿Cuánto tiempo quieres que dure una partida?" (pueden seleccionarse varias opciones)
 4. Experiencia: "¿Han jugado antes a juegos de mesa modernos?"
-5. Tipo de juegos: "¿Qué tipo de juegos le suelen gustar más?" (pueden seleccionarse varias opciones)
-6. Presupuesto: "Presupuesto máximo"
+5. Tipo de juegos: "¿Qué tipo de juegos crees que les podrían gustar más? (pueden seleccionarse varias opciones)"
+6. Presupuesto: "¿Tienes un presupuesto en mente?"
 7. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional)
 
 IMPORTANTE:
@@ -1556,7 +1588,7 @@ IMPORTANTE:
         break;
       case 'players':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuántas personas suelen jugar juntas?"';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuántas personas suelen jugar juntas?" (Puedes seleccionar varias opciones)';
         break;
       case 'duration':
         questionPrompt =
@@ -1568,11 +1600,11 @@ IMPORTANTE:
         break;
       case 'feeling':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué tipo de juegos le suelen gustar más?" (Puedes seleccionar varias opciones)';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)"';
         break;
       case 'budget':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "Presupuesto máximo"';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Tienes un presupuesto en mente?"';
         break;
       case 'additional':
         questionPrompt =
@@ -1612,20 +1644,35 @@ IMPORTANTE: Haz EXACTAMENTE esta pregunta, sin modificaciones ni texto adicional
 Conversación hasta ahora:
 ${conversationContext}`;
 
-    const aiMessages = [
-      { role: 'system' as const, content: systemPrompt },
-      { role: 'user' as const, content: userPrompt },
-    ];
+    // Construir el mensaje directamente para las preguntas con indicaciones especiales
+    // Esto asegura que el texto aparezca exactamente como queremos
+    let finalMessage: string;
+    
+    if (nextQuestionType === 'players') {
+      finalMessage = '¿Cuántas personas suelen jugar juntas? (Puedes seleccionar varias opciones)';
+    } else if (nextQuestionType === 'duration') {
+      finalMessage = '¿Cuánto tiempo quieres que dure una partida? (Puedes seleccionar varias opciones)';
+    } else if (nextQuestionType === 'feeling') {
+      finalMessage = '¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)';
+    } else {
+      // Para otras preguntas, usar la IA
+      const aiMessages = [
+        { role: 'system' as const, content: systemPrompt },
+        { role: 'user' as const, content: userPrompt },
+      ];
 
-    // Generar respuesta
-    const response = await aiService.generate(aiMessages, {
-      temperature: 0.8,
-      maxTokens: 200,
-    });
+      // Generar respuesta
+      const response = await aiService.generate(aiMessages, {
+        temperature: 0.8,
+        maxTokens: 200,
+      });
+      
+      finalMessage = response.content;
+    }
 
     return res.status(200).json({
       success: true,
-      message: response.content,
+      message: finalMessage,
       nextQuestionType: nextQuestionType || null,
       recommendationsReady: false,
     });

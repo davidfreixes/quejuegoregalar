@@ -85,19 +85,18 @@ interface Message {
 
 const QUESTION_OPTIONS = {
   recipient: [
-    'Para mí',
-    'Para un amigo/a',
     'Para un niño/a',
-    'Para mi pareja',
+    'Para un adolescente',
+    'Para un adulto',
     'Para una familia',
   ],
-  players: ['1', '2', '3–4', '5 o más'],
+  players: ['Solo', '2 personas', '3–4 personas', '5 o más', 'No lo sé'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
   feeling: [
     'Pensar y planificar',
     'Resolver retos o acertijos',
-    'Competir de forma ligera',
+    'Competir',
     'Jugar cooperando',
     'Reírse y sorprenderse',
     'No lo sé / algo sencillo',
@@ -107,9 +106,10 @@ const QUESTION_OPTIONS = {
 };
 
 // Tipos de preguntas que permiten múltiples selecciones
-const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling'> = [
+const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling' | 'players'> = [
   'duration',
   'feeling',
+  'players',
 ];
 
 export default function ChatPage() {
@@ -133,11 +133,11 @@ export default function ChatPage() {
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
-    mi: 'Para mí',
+    mi: 'Para un adulto',
     familia: 'Para una familia',
-    amigo: 'Para un amigo/a',
+    amigo: 'Para un adulto',
     niño: 'Para un niño/a',
-    pareja: 'Para mi pareja',
+    pareja: 'Para un adulto',
   };
 
   // Ref para rastrear si ya se inicializó para evitar ejecuciones duplicadas
@@ -367,10 +367,10 @@ export default function ChatPage() {
       welcomeContent += '¿Para quién va dirigido el juego?\n\n';
       // Mapear las respuestas a la forma en segunda persona (la IA habla al usuario)
       let recipientText: string;
-      if (autoAnswer === 'Para mí') {
-        recipientText = 'para ti';
-      } else if (autoAnswer === 'Para mi pareja') {
-        recipientText = 'tu pareja';
+      if (autoAnswer === 'Para un adulto') {
+        recipientText = 'para un adulto';
+      } else if (autoAnswer === 'Para una familia') {
+        recipientText = 'para una familia';
       } else {
         recipientText = autoAnswer.toLowerCase();
       }
@@ -529,7 +529,7 @@ export default function ChatPage() {
 
   const handleOptionClick = (option: string, questionType: string) => {
     const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
-      questionType as 'duration' | 'feeling'
+      questionType as 'duration' | 'feeling' | 'players'
     );
 
     if (allowsMultiple) {
@@ -1296,7 +1296,7 @@ export default function ChatPage() {
                     const questionType = message.questionType!;
                     const allowsMultiple =
                       MULTIPLE_SELECTION_QUESTIONS.includes(
-                        questionType as 'duration' | 'feeling'
+                        questionType as 'duration' | 'feeling' | 'players'
                       );
                     const currentSelections =
                       selectedOptions[questionType] || [];

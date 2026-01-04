@@ -170,7 +170,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['competitive', 'strategy'], // Competir de forma ligera
+    feeling: ['competitive', 'strategy'], // Competir
     priceRange: '20-30',
   },
   {
@@ -233,7 +233,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 30,
     maxDuration: 45,
     experienceLevel: 'beginner',
-    feeling: ['competitive', 'strategy'], // Competir de forma ligera
+    feeling: ['competitive', 'strategy'], // Competir
     priceRange: '20-30',
   },
   {
@@ -1851,15 +1851,16 @@ export function filterProductsByPreferences(preferences: {
     const playerRanges: Array<{ min: number; max: number | null }> = [];
     
     players.forEach((playerOption) => {
-      if (playerOption === '1') {
+      if (playerOption === 'Solo') {
         playerRanges.push({ min: 1, max: 1 });
-      } else if (playerOption === '2') {
+      } else if (playerOption === '2 personas') {
         playerRanges.push({ min: 2, max: 2 });
-      } else if (playerOption === '3–4') {
+      } else if (playerOption === '3–4 personas') {
         playerRanges.push({ min: 3, max: 4 });
       } else if (playerOption === '5 o más') {
         playerRanges.push({ min: 5, max: null }); // Sin límite superior
       }
+      // 'No lo sé' no añade ningún filtro específico (no se filtra por jugadores)
     });
 
     if (playerRanges.length > 0) {
@@ -1940,7 +1941,7 @@ export function filterProductsByPreferences(preferences: {
     const feelingMapping: Record<string, string[]> = {
       'Pensar y planificar': ['strategy'],
       'Resolver retos o acertijos': ['puzzle'],
-      'Competir de forma ligera': ['competitive'],
+      'Competir': ['competitive'],
       'Jugar cooperando': ['cooperative'],
       'Reírse y sorprenderse': ['party'],
       'No lo sé / algo sencillo': [

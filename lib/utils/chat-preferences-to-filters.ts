@@ -36,19 +36,20 @@ export function convertChatPreferencesToFilters(
     let maxPlayers: number | null = 0;
 
     selectedOptions.players.forEach((players) => {
-      if (players === '1') {
+      if (players === 'Solo') {
         minPlayers = Math.min(minPlayers, 1);
         maxPlayers = maxPlayers === null ? 1 : Math.max(maxPlayers, 1);
-      } else if (players === '2') {
+      } else if (players === '2 personas') {
         minPlayers = Math.min(minPlayers, 2);
         maxPlayers = maxPlayers === null ? 2 : Math.max(maxPlayers, 2);
-      } else if (players === '3–4') {
+      } else if (players === '3–4 personas') {
         minPlayers = Math.min(minPlayers, 3);
         maxPlayers = maxPlayers === null ? 4 : Math.max(maxPlayers, 4);
       } else if (players === '5 o más') {
         minPlayers = Math.min(minPlayers, 5);
         maxPlayers = null; // Sin límite superior
       }
+      // 'No lo sé' no añade ningún filtro específico
     });
 
     if (minPlayers !== Infinity) {
@@ -114,7 +115,7 @@ export function convertChatPreferencesToFilters(
         feelings.push('strategy');
       } else if (feeling === 'Resolver retos o acertijos') {
         feelings.push('puzzle');
-      } else if (feeling === 'Competir de forma ligera') {
+      } else if (feeling === 'Competir') {
         feelings.push('competitive');
       } else if (feeling === 'Jugar cooperando') {
         feelings.push('cooperative');
@@ -158,9 +159,8 @@ export function convertChatPreferencesToFilters(
     } else if (recipient === 'Para una familia') {
       ageRanges.push('familia', '8-11', '12+');
     } else if (
-      recipient === 'Para mí' ||
-      recipient === 'Para un amigo/a' ||
-      recipient === 'Para mi pareja'
+      recipient === 'Para un adolescente' ||
+      recipient === 'Para un adulto'
     ) {
       ageRanges.push('12+');
     }
