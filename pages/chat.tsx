@@ -564,6 +564,19 @@ export default function ChatPage() {
 
       const currentMessages = [...messages, userMessage];
       setMessages(currentMessages);
+
+      // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
+      if (questionType === 'budget' || questionType === 'additional') {
+        const searchingMessage: Message = {
+          id: (Date.now() + 0.5).toString(),
+          role: 'assistant',
+          content: 'Buscando los productos recomendados para ti...',
+          timestamp: new Date(),
+          questionType: null,
+        };
+        setMessages((prev) => [...prev, searchingMessage]);
+      }
+
       setIsLoading(true);
       sendMessage(currentMessages, questionType);
     }
@@ -582,7 +595,6 @@ export default function ChatPage() {
 
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
-    setIsLoading(true);
 
     // Limpiar selecciones
     setSelectedOptions((prev) => {
@@ -591,6 +603,19 @@ export default function ChatPage() {
       return newState;
     });
 
+    // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
+    if (questionType === 'budget' || questionType === 'additional') {
+      const searchingMessage: Message = {
+        id: (Date.now() + 0.5).toString(),
+        role: 'assistant',
+        content: 'Buscando los productos recomendados para ti...',
+        timestamp: new Date(),
+        questionType: null,
+      };
+      setMessages((prev) => [...prev, searchingMessage]);
+    }
+
+    setIsLoading(true);
     sendMessage(currentMessages, questionType);
   };
 
@@ -612,7 +637,6 @@ export default function ChatPage() {
     const currentMessages = [...messages, userMessage];
     setMessages(currentMessages);
     setInput('');
-    setIsLoading(true);
 
     // Detectar qué tipo de pregunta se está respondiendo basándose en el último mensaje de la IA
     const lastAssistantMessage = messages
@@ -620,6 +644,19 @@ export default function ChatPage() {
       .pop();
     const questionType = lastAssistantMessage?.questionType || null;
 
+    // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
+    if (questionType === 'budget' || questionType === 'additional' || questionType === 'additional-info') {
+      const searchingMessage: Message = {
+        id: (Date.now() + 0.5).toString(),
+        role: 'assistant',
+        content: 'Buscando los productos recomendados para ti...',
+        timestamp: new Date(),
+        questionType: null,
+      };
+      setMessages((prev) => [...prev, searchingMessage]);
+    }
+
+    setIsLoading(true);
     sendMessage(currentMessages, questionType);
   };
 
@@ -735,23 +772,10 @@ export default function ChatPage() {
           setMessages((prev) => [...prev, ...feedbackMessagesArray]);
         } else {
           // Si no hay siguiente pregunta o las recomendaciones están listas, solo añadir el mensaje principal
-          // Si hay que buscar productos, cambiar el mensaje para informar al usuario
-          let messageContent = data.message;
-          if (
-            data.recommendationsReady &&
-            data.games &&
-            data.games.length > 0 &&
-            (!data.products || data.products.length === 0)
-          ) {
-            // Si hay que buscar productos, mostrar mensaje informativo
-            messageContent =
-              'Perfecto, ahora voy a buscar los productos recomendados para ti...';
-          }
-
           const assistantMessage: Message = {
             id: (Date.now() + 1).toString(),
             role: 'assistant',
-            content: messageContent,
+            content: data.message,
             timestamp: new Date(),
             questionType: data.nextQuestionType || null,
             games: data.games || undefined,
@@ -784,46 +808,47 @@ export default function ChatPage() {
             );
           }
 
-          // Guardar productos completos si están disponibles (preferido)
-          if (data.products && data.products.length > 0) {
-            sessionStorage.setItem(
-              'recommendedProducts',
-              JSON.stringify(data.products)
-            );
-            // Usar productos directamente sin necesidad de buscar
-            // Validar y limpiar productos antes de establecerlos
-            const validatedProducts = data.products.map((p: any) => {
-              // Asegurar que amazonUrl sea válida
-              let amazonUrl = p.amazonUrl;
-              if (!amazonUrl || !amazonUrl.startsWith('http')) {
-                if (p.asin) {
-                  amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
-                } else {
-                  amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
-                    p.title || p.gameName || 'juego de mesa'
-                  )}`;
+          // Procesar productos después de un pequeño delay para que el mensaje se renderice primero
+          setTimeout(() => {
+            // Guardar productos completos si están disponibles (preferido)
+            if (data.products && data.products.length > 0) {
+              sessionStorage.setItem(
+                'recommendedProducts',
+                JSON.stringify(data.products)
+              );
+              // Usar productos directamente sin necesidad de buscar
+              // Validar y limpiar productos antes de establecerlos
+              const validatedProducts = data.products.map((p: any) => {
+                // Asegurar que amazonUrl sea válida
+                let amazonUrl = p.amazonUrl;
+                if (!amazonUrl || !amazonUrl.startsWith('http')) {
+                  if (p.asin) {
+                    amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+                  } else {
+                    amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                      p.title || p.gameName || 'juego de mesa'
+                    )}`;
+                  }
                 }
-              }
 
-              return {
-                id: p.asin || `product-${Date.now()}-${Math.random()}`,
-                title: p.title || p.gameName || 'Producto sin título',
-                price: p.price,
-                imageUrl: p.imageUrl,
-                amazonUrl: amazonUrl,
-                delivery: p.delivery || 'Entrega rápida',
-                gameName: p.gameName, // Incluir gameName para matching
-                rankingInfo: p.rankingInfo, // Incluir rankingInfo
-              };
-            });
-            setRecommendedProducts(validatedProducts);
-          } else if (data.games && data.games.length > 0) {
-            // Si no hay productos pero sí hay nombres de juegos, buscar productos
-            // El mensaje principal ya tiene el contenido correcto y los games asignados
-            // Solo necesitamos activar el indicador de carga y buscar productos
-            setIsLoadingProducts(true);
-            fetchProducts(data.games);
-          }
+                return {
+                  id: p.asin || `product-${Date.now()}-${Math.random()}`,
+                  title: p.title || p.gameName || 'Producto sin título',
+                  price: p.price,
+                  imageUrl: p.imageUrl,
+                  amazonUrl: amazonUrl,
+                  delivery: p.delivery || 'Entrega rápida',
+                  gameName: p.gameName, // Incluir gameName para matching
+                  rankingInfo: p.rankingInfo, // Incluir rankingInfo
+                };
+              });
+              setRecommendedProducts(validatedProducts);
+            } else if (data.games && data.games.length > 0) {
+              // Si no hay productos pero sí hay nombres de juegos, buscar productos
+              setIsLoadingProducts(true);
+              fetchProducts(data.games);
+            }
+          }, 300); // Pequeño delay para que el mensaje se muestre primero
         } else if (data.recommendationsReady) {
           // Si recommendationsReady es true pero no hay juegos, mostrar error
           console.error('No se pudieron extraer los juegos de la respuesta');

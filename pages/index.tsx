@@ -203,7 +203,7 @@ export default function Home() {
           <BenefitsSection />
 
           {/* Testimonios */}
-          <TestimonialsSection />
+          {/* <TestimonialsSection /> */}
 
           {/* CTA Final */}
           <FinalCTASection />
