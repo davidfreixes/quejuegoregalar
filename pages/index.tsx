@@ -17,12 +17,7 @@ import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 
 export default function Home() {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
-
-  const handleAudienceSelect = () => {
-    router.push(WEBSITE_NAVIGATION.CHAT);
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -149,7 +144,7 @@ export default function Home() {
 
             {/* Audience Buttons - Justo debajo del botón */}
             <div className="mb-6">
-              <AudienceButtons onSelect={handleAudienceSelect} />
+              <AudienceButtons />
             </div>
 
             {/* Línea de separación */}

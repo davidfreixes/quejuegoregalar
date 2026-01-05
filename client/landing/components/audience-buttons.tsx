@@ -50,24 +50,8 @@ const audienceOptions = [
 ];
 
 const AudienceButtons: React.FC<AudienceButtonsProps> = ({
-  onSelect,
   className = '',
 }) => {
-  const { navigateWithQuery } = useQueryParams<{ context: string }>();
-  const router = useRouter();
-
-  const handleClick = (audience: AudienceType, context: string) => {
-    // Asegurarse de que el router esté listo antes de navegar
-    // Esto es especialmente importante en producción
-
-    // Usar navigateWithQuery que construye la URL manualmente para producción
-    navigateWithQuery(WEBSITE_NAVIGATION.CHAT, { context });
-
-    if (onSelect) {
-      onSelect(audience, context);
-    }
-  };
-
   return (
     <div className={`${className}`}>
       <p className="text-center text-xs font-medium text-slate-600 mb-3">
@@ -78,11 +62,11 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
           const Icon = option.icon;
 
           return (
-            <Link href={`${WEBSITE_NAVIGATION.CHAT}?context=${option.context}`}>
-              <button
-                key={option.id}
-                className="w-full md:w-auto group flex justify-center items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5"
-              >
+            <Link
+              key={option.id}
+              href={`${WEBSITE_NAVIGATION.CHAT}?context=${option.context}`}
+            >
+              <button className="w-full md:w-auto group flex justify-center items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5">
                 <Icon className="h-4 w-4 text-orange-500 group-hover:scale-110 transition-transform" />
                 <span className="font-medium text-sm">{option.label}</span>
               </button>
