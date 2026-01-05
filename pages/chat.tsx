@@ -142,11 +142,12 @@ export default function ChatPage() {
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
-    niño: 'Para un niño/a',
+    nino: 'Para un niño/a',
     adolescente: 'Para un adolescente',
     adulto: 'Para un adulto',
     familia: 'Para una familia',
     // Mantener compatibilidad con contextos antiguos
+    niño: 'Para un niño/a', // Mantener compatibilidad con versión anterior
     mi: 'Para un adulto',
     amigo: 'Para un adulto',
     pareja: 'Para un adulto',

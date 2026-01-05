@@ -20,7 +20,7 @@ const audienceOptions = [
   {
     id: 'child' as AudienceType,
     label: 'Para un niño/a',
-    context: 'niño',
+    context: 'nino',
     icon: FaceSmileIcon,
     color: 'yellow',
   },
