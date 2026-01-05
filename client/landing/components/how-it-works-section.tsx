@@ -63,7 +63,7 @@ const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10">
           {steps.map((step, index) => {
             const Icon = step.icon;
             const colorClasses: Record<string, string> = {
@@ -76,27 +76,27 @@ const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
             return (
               <div
                 key={index}
-                className="relative flex flex-col items-center text-center p-6 bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300"
+                className="relative flex flex-col items-center text-center p-8 md:p-10 bg-white/90 backdrop-blur-sm rounded-2xl border border-slate-200 shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 {/* Number Badge */}
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 w-10 h-10 bg-slate-900 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                <div className="absolute -top-5 left-1/2 transform -translate-x-1/2 w-16 h-16 bg-slate-900 text-white rounded-full flex items-center justify-center font-bold text-2xl">
                   {step.number}
                 </div>
 
                 {/* Icon */}
                 <div
-                  className={`w-16 h-16 ${
+                  className={`w-20 h-20 md:w-24 md:h-24 ${
                     colorClasses[step.color]
-                  } rounded-xl flex items-center justify-center mb-4 mt-2`}
+                  } rounded-xl flex items-center justify-center mb-6 mt-3`}
                 >
-                  <Icon className="w-8 h-8" />
+                  <Icon className="w-10 h-10 md:w-12 md:h-12" />
                 </div>
 
                 {/* Content */}
-                <h3 className="text-xl font-semibold text-slate-900 mb-2">
+                <h3 className="text-2xl md:text-2xl font-semibold text-slate-900 mb-3">
                   {step.title}
                 </h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
+                <p className="text-base md:text-lg text-slate-600 leading-relaxed">
                   {step.description}
                 </p>
               </div>
