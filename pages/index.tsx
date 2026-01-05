@@ -165,7 +165,7 @@ export default function Home() {
                   Bien valorados
                 </p>
                 <p className="text-slate-600 text-xs mt-1">
-                  Juegos con excelentes reseñas
+                  Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group">
@@ -184,10 +184,10 @@ export default function Home() {
                   <ClockIcon className="h-7 w-7 text-orange-600" />
                 </div>
                 <p className="text-slate-800 font-semibold text-base">
-                  Fáciles de jugar
+                  Para cualquier ocasión
                 </p>
                 <p className="text-slate-600 text-xs mt-1">
-                  Rápido de aprender y explicar
+                  Cumpleaños, Navidad o una sorpresa inesperada
                 </p>
               </div>
             </div>
