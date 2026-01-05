@@ -2,14 +2,57 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/router';
-import ModernHeader from '@client/landing/components/modern-header';
+import ChatHeader from '@client/chat/components/chat-header';
+import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import ProductGrid from '@client/products/components/product-grid';
 import ProductFiltersComponent from '@client/products/components/product-filters';
 import { Product } from '@client/chat/components/product-carousel';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
 import { ExtendedProductFilters } from '@lib/utils/product-filters';
+import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
 const PRODUCTS_PER_PAGE = 10;
+const FAVORITES_STORAGE_KEY = 'favoriteProducts';
+
+// Helper para verificar si localStorage está disponible
+const isLocalStorageAvailable = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  try {
+    const test = '__localStorage_test__';
+    localStorage.setItem(test, test);
+    localStorage.removeItem(test);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Helper para guardar en localStorage de forma segura
+const saveToLocalStorage = (key: string, value: string): boolean => {
+  if (!isLocalStorageAvailable()) {
+    return false;
+  }
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error('Error guardando en localStorage:', error);
+    return false;
+  }
+};
+
+// Helper para leer de localStorage de forma segura
+const getFromLocalStorage = (key: string): string | null => {
+  if (!isLocalStorageAvailable()) {
+    return null;
+  }
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    console.error('Error leyendo de localStorage:', error);
+    return null;
+  }
+};
 
 export default function ProductsPage() {
   const router = useRouter();
@@ -24,6 +67,8 @@ export default function ProductsPage() {
   >({});
   const [baseFilters, setBaseFilters] = useState<ExtendedProductFilters>({});
   const [filters, setFilters] = useState<ExtendedProductFilters>({});
+  const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
+  const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
   const observerTarget = useRef<HTMLDivElement>(null);
   const loadMoreProductsRef = useRef<
     ((forceOffset?: number) => Promise<void>) | null
@@ -96,6 +141,19 @@ export default function ProductsPage() {
       }
     }
 
+    // Cargar favoritos desde localStorage
+    const savedFavorites = getFromLocalStorage(FAVORITES_STORAGE_KEY);
+    if (savedFavorites) {
+      try {
+        const parsed = JSON.parse(savedFavorites);
+        if (Array.isArray(parsed)) {
+          setFavoriteProducts(parsed);
+        }
+      } catch (error) {
+        console.error('Error parsing favorites:', error);
+      }
+    }
+
     setIsLoading(false);
 
     // Si no hay productos, redirigir al chat
@@ -105,6 +163,55 @@ export default function ProductsPage() {
       }, 2000);
     }
   }, [router]);
+
+  // Guardar favoritos en localStorage cuando cambien
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const serialized = JSON.stringify(favoriteProducts);
+      saveToLocalStorage(FAVORITES_STORAGE_KEY, serialized);
+    } catch (error) {
+      console.error('Error guardando favoritos:', error);
+    }
+  }, [favoriteProducts]);
+
+  // Manejar agregar/quitar favoritos
+  const handleAddFavorite = (product: Product) => {
+    const productId = product.id || product.title;
+    const isFavorite = favoriteProducts.some(
+      (p) => (p.id || p.title) === productId
+    );
+
+    if (isFavorite) {
+      setFavoriteProducts((prev) =>
+        prev.filter((p) => (p.id || p.title) !== productId)
+      );
+    } else {
+      setFavoriteProducts((prev) => [...prev, product]);
+      // Abrir sidebar cuando se agrega un favorito
+      setIsFavoritesSidebarOpen(true);
+    }
+  };
+
+  const handleRemoveFavorite = (product: Product) => {
+    const productId = product.id || product.title;
+    setFavoriteProducts((prev) =>
+      prev.filter((p) => (p.id || p.title) !== productId)
+    );
+  };
+
+  const handleToggleFavoritesSidebar = () => {
+    setIsFavoritesSidebarOpen((prev) => !prev);
+  };
+
+  const handleGoBackToHome = () => {
+    router.push(WEBSITE_NAVIGATION.HOME);
+  };
+
+  // Crear Set de IDs de favoritos para pasar al ProductGrid
+  const favoriteProductIds = new Set(
+    favoriteProducts.map((p) => p.id || p.title)
+  );
 
   // Función para cargar más productos
   const loadMoreProducts = useCallback(
@@ -458,7 +565,18 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
-      <ModernHeader />
+      <ChatHeader
+        onGoBack={handleGoBackToHome}
+        onToggleFavorites={handleToggleFavoritesSidebar}
+      />
+
+      {/* Sidebar de Favoritos */}
+      <FavoritesSidebar
+        isOpen={isFavoritesSidebarOpen}
+        onClose={() => setIsFavoritesSidebarOpen(false)}
+        favorites={favoriteProducts}
+        onRemoveFavorite={handleRemoveFavorite}
+      />
 
       <div className="max-w-7xl mx-auto px-4 py-12 pt-24">
         {/* Header */}
@@ -478,7 +596,15 @@ export default function ProductsPage() {
         />
 
         {/* Grid de productos */}
-        <ProductGrid products={allProducts} isLoading={isLoadingMore} />
+        <ProductGrid
+          products={allProducts}
+          isLoading={isLoadingMore}
+          onFavorite={handleAddFavorite}
+          onShare={(product) => {
+            // Producto compartido - la funcionalidad está en el componente
+          }}
+          favoriteProductIds={favoriteProductIds}
+        />
 
         {/* Indicador de carga y target para scroll infinito */}
         {hasMore ? (

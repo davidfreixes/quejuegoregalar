@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { StarIcon } from '@heroicons/react/24/outline';
+import { StarIcon, ShareIcon, HeartIcon } from '@heroicons/react/24/outline';
+import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import { Product } from '@client/chat/components/product-carousel';
 import {
   getActiveCategoryRankings,
@@ -24,6 +25,35 @@ export default function ProductGrid({
   favoriteProductIds = new Set(),
   isLoading = false,
 }: ProductGridProps) {
+  const handleFavorite = (e: React.MouseEvent, product: Product) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onFavorite?.(product);
+  };
+
+  const handleShare = (e: React.MouseEvent, product: Product) => {
+    e.stopPropagation();
+    e.preventDefault();
+
+    if (navigator.share && product.amazonUrl) {
+      navigator
+        .share({
+          title: product.title,
+          text: `Mira este producto: ${product.title}`,
+          url: product.amazonUrl,
+        })
+        .catch(console.error);
+    } else if (product.amazonUrl) {
+      navigator.clipboard
+        .writeText(product.amazonUrl)
+        .then(() => {
+          alert('Link copiado al portapapeles');
+        })
+        .catch(console.error);
+    }
+    onShare?.(product);
+  };
+
   if (products.length === 0 && !isLoading) {
     return (
       <div className="text-center py-12">
@@ -48,14 +78,44 @@ export default function ProductGrid({
                 href={product.amazonUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col h-full cursor-pointer"
-                onClick={(e) => {
-                  // Prevenir que el clic en el botón interno propague el evento
-                  if ((e.target as HTMLElement).closest('button')) {
-                    e.stopPropagation();
-                  }
-                }}
+                className="flex flex-col h-full cursor-pointer relative"
               >
+                {/* Botones de acción - esquina superior derecha */}
+                <div className="absolute top-2 right-2 z-10 flex gap-1">
+                  {onShare && (
+                    <button
+                      onClick={(e) => handleShare(e, product)}
+                      className="cursor-pointer p-1.5 bg-white/90 backdrop-blur-sm hover:bg-white rounded-lg shadow-md transition-colors border border-slate-200"
+                      aria-label="Compartir"
+                      title="Compartir"
+                    >
+                      <ShareIcon className="w-4 h-4 text-slate-600" />
+                    </button>
+                  )}
+                  {onFavorite && (
+                    <button
+                      onClick={(e) => handleFavorite(e, product)}
+                      className={`cursor-pointer p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-md transition-colors border ${
+                        isFavorite
+                          ? 'bg-orange-100 border-orange-300 text-orange-600'
+                          : 'border-slate-200 hover:bg-white text-slate-600'
+                      }`}
+                      aria-label="Favorito"
+                      title={
+                        isFavorite
+                          ? 'Quitar de favoritos'
+                          : 'Agregar a favoritos'
+                      }
+                    >
+                      {isFavorite ? (
+                        <HeartSolidIcon className="w-4 h-4" />
+                      ) : (
+                        <HeartIcon className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
                 {/* Imagen del producto */}
                 <div className="w-full h-48 bg-slate-100 flex items-center justify-center overflow-hidden relative">
                   {product.imageUrl ? (
@@ -187,7 +247,62 @@ export default function ProductGrid({
                 </div>
               </a>
             ) : (
-              <div className="flex flex-col h-full">
+              <div className="flex flex-col h-full relative">
+                {/* Botones de acción - esquina superior derecha */}
+                <div className="absolute top-2 right-2 z-10 flex gap-1">
+                  {onShare && (
+                    <button
+                      onClick={(e) => handleShare(e, product)}
+                      className="cursor-pointer p-1.5 bg-white/90 backdrop-blur-sm hover:bg-white rounded-lg shadow-md transition-colors border border-slate-200"
+                      aria-label="Compartir"
+                      title="Compartir"
+                    >
+                      <ShareIcon className="w-4 h-4 text-slate-600" />
+                    </button>
+                  )}
+                  {onFavorite && (
+                    <button
+                      onClick={(e) => handleFavorite(e, product)}
+                      className={`cursor-pointer p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-md transition-colors border ${
+                        isFavorite
+                          ? 'bg-orange-100 border-orange-300 text-orange-600'
+                          : 'border-slate-200 hover:bg-white text-slate-600'
+                      }`}
+                      aria-label="Favorito"
+                      title={
+                        isFavorite
+                          ? 'Quitar de favoritos'
+                          : 'Agregar a favoritos'
+                      }
+                    >
+                      {isFavorite ? (
+                        <HeartSolidIcon className="w-4 h-4" />
+                      ) : (
+                        <HeartIcon className="w-4 h-4" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {/* Imagen del producto */}
+                <div className="w-full h-48 bg-slate-100 flex items-center justify-center overflow-hidden relative">
+                  {product.imageUrl ? (
+                    <Image
+                      src={product.imageUrl}
+                      alt={product.title}
+                      width={256}
+                      height={192}
+                      className="w-auto h-auto max-w-full max-h-full object-cover"
+                      unoptimized={true}
+                      priority={index < 4}
+                    />
+                  ) : (
+                    <div className="text-slate-400 text-sm absolute inset-0 flex items-center justify-center bg-slate-100">
+                      Imagen no disponible
+                    </div>
+                  )}
+                </div>
+
                 {/* Contenido sin enlace cuando no hay amazonUrl */}
                 <div className="p-3 flex-1 flex flex-col">
                   {/* Título */}
