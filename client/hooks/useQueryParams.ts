@@ -46,17 +46,20 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
   };
 
   const navigateWithQuery = (pathname: string, query: Partial<T>) => {
-    // Navegar a una ruta específica con query params
-    // Next.js maneja el encoding automáticamente, pero asegurémonos de que los valores sean strings
-    const normalizedQuery = Object.keys(query).reduce((acc, key) => {
-      const value = query[key];
-      if (value !== undefined && value !== null) {
-        (acc as any)[key] = String(value);
-      }
-      return acc;
-    }, {} as Partial<T>);
-    
-    router.push({ pathname, query: normalizedQuery as any });
+    // Construir la URL manualmente con query params para asegurar que funcione en producción
+    // Esto evita problemas con router.push que pueden perder query params en producción
+    const queryString = Object.keys(query)
+      .filter((key) => query[key] !== undefined && query[key] !== null)
+      .map((key) => {
+        const value = String(query[key]);
+        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+      })
+      .join('&');
+
+    const url = queryString ? `${pathname}?${queryString}` : pathname;
+
+    // Usar router.push con la URL completa para asegurar que los query params se incluyan
+    router.push(url);
   };
 
   const clearQueryParam = (key: keyof T) => {
@@ -84,4 +87,3 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
     clearQueryParams,
   };
 };
-
