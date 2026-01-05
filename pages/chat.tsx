@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import ChatHeader from '@client/chat/components/chat-header';
 import ProductCarousel, {
   Product,
@@ -9,6 +10,7 @@ import ProductCarousel, {
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
@@ -1447,21 +1449,22 @@ export default function ChatPage() {
                             favoriteProductIds={favoriteProductIds}
                           />
                           <div className="mt-4 pt-4 border-t border-slate-200">
-                            <button
-                              onClick={() => {
-                                // Guardar preferencias del chat antes de navegar
-                                if (typeof window !== 'undefined') {
-                                  sessionStorage.setItem(
-                                    'chatPreferences',
-                                    JSON.stringify(selectedOptions)
-                                  );
-                                }
-                                router.push('/products');
-                              }}
-                              className="w-full px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-md hover:shadow-lg"
-                            >
-                              Ver todos los productos y explorar más opciones
-                            </button>
+                            <Link href={WEBSITE_NAVIGATION.PRODUCTS}>
+                              <button
+                                onClick={() => {
+                                  // Guardar preferencias del chat antes de navegar
+                                  if (typeof window !== 'undefined') {
+                                    sessionStorage.setItem(
+                                      'chatPreferences',
+                                      JSON.stringify(selectedOptions)
+                                    );
+                                  }
+                                }}
+                                className="cursor-pointer w-full px-4 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-md hover:shadow-lg"
+                              >
+                                Ver todos los productos y explorar más opciones
+                              </button>
+                            </Link>
                           </div>
                         </div>
                       ) : null}

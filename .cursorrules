@@ -41,6 +41,37 @@ Ejemplo con fill:
 - Usar Tailwind CSS para estilos
 - Mantener componentes pequeños y reutilizables
 
+## Navegación
+- **SIEMPRE preferir `<Link>` de `next/link` sobre `router.push()` cuando sea posible**
+- Usar `<Link>` para navegación directa desde elementos clicables (botones, enlaces, etc.)
+- Solo usar `router.push()` cuando sea necesario:
+  - Navegación programática después de validaciones o lógica condicional compleja
+  - Navegación desde efectos (useEffect) o callbacks asíncronos
+  - Cuando necesites controlar el comportamiento de navegación programáticamente
+- Importar: `import Link from 'next/link'`
+- Para query params con Link: usar `href` con template strings: `href="/chat?context=nino"`
+- Para navegación con query params complejos, usar el objeto `href` de Next.js:
+  ```tsx
+  <Link href={{ pathname: '/chat', query: { context: 'nino' } }}>
+  ```
+
+Ejemplo preferido:
+```tsx
+import Link from 'next/link';
+
+<Link href="/chat?context=nino">
+  <button>Ir al chat</button>
+</Link>
+```
+
+Ejemplo cuando router.push es necesario:
+```tsx
+// Solo cuando hay lógica programática
+if (isValid) {
+  router.push('/chat');
+}
+```
+
 ## Convenciones
 - Nombres de componentes en PascalCase
 - Archivos de componentes en kebab-case
