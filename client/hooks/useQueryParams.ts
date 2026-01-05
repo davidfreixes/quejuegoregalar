@@ -46,38 +46,8 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
   };
 
   const navigateWithQuery = (pathname: string, query: Partial<T>) => {
-    // Normalizar los valores del query a strings y filtrar undefined/null
-    const normalizedQuery = Object.keys(query).reduce((acc, key) => {
-      const value = query[key];
-      if (value !== undefined && value !== null) {
-        (acc as any)[key] = String(value);
-      }
-      return acc;
-    }, {} as Partial<T>);
-
-    // Construir la URL con query params para usar como 'as' parameter
-    // Esto asegura que la URL visible en el navegador incluya los query params
-    const queryString = Object.keys(normalizedQuery)
-      .map(
-        (key) =>
-          `${encodeURIComponent(key)}=${encodeURIComponent(
-            String(normalizedQuery[key])
-          )}`
-      )
-      .join('&');
-    const asPath = queryString ? `${pathname}?${queryString}` : pathname;
-
-    // Usar router.replace en lugar de router.push para evitar que Next.js
-    // limpie los query params durante la navegación inicial en producción.
-    // replace es más fluido que window.location y preserva mejor los query params.
-    router.replace(
-      {
-        pathname,
-        query: normalizedQuery as any,
-      },
-      asPath,
-      { shallow: false }
-    );
+    // Navegar a una ruta específica con query params
+    router.push({ pathname, query: query as any });
   };
 
   const clearQueryParam = (key: keyof T) => {

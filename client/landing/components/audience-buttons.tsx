@@ -58,13 +58,6 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
   const handleClick = (audience: AudienceType, context: string) => {
     // Asegurarse de que el router esté listo antes de navegar
     // Esto es especialmente importante en producción
-    if (!router.isReady) {
-      // Si el router no está listo, esperar un momento y reintentar
-      setTimeout(() => {
-        navigateWithQuery(WEBSITE_NAVIGATION.CHAT, { context });
-      }, 100);
-      return;
-    }
 
     // Usar navigateWithQuery que construye la URL manualmente para producción
     navigateWithQuery(WEBSITE_NAVIGATION.CHAT, { context });
