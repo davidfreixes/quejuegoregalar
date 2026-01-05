@@ -491,55 +491,61 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   {
     gameName: 'Agricola',
     asin: 'B001HJ8QZ5',
-    title: 'Agricola - Juego de Mesa',
-    price: '54.99€',
+    title: 'Agricola - Juego de Mesa de Estrategia Ganador de Varios Premios',
+    description:
+      'EDICIÓN REVISADA: ¡La edición revisada de un juego de estrategia de fama mundial! LA TRAMA: Estamos en Europa Central, en el año 1670 d. C. Por fin ha desaparecido la plaga que llevaba siglos asolando la región, y el mundo civilizado vuelve a ponerse en marcha. OBJETIVO: Hay que labrar y sembrar los campos para recolectar los cultivos. La dieta básica se compone de gachas, pan y hortalizas, pero tras años de hambruna la carne empieza a ser cada vez más frecuente. CÓMO GANAR: Al final de la partida, el jugador más próspero será el ganador. Curiosamente, los animales que no te hayas comido contribuirán a tu fortuna. JUGADORES: De 1 a 4 jugadores, a partir de 12 años de edad.',
+    price: '44.95€',
     imageUrl: '/img/products/agricola.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B001HJ8QZ5',
+    amazonUrl: 'https://amzn.to/49ngvyM',
     delivery: 'Entrega rápida',
     rating: 4.7,
-    reviewsCount: 3456,
+    reviewsCount: 162,
     ageRange: ['12+'],
     minPlayers: 1,
-    maxPlayers: 5,
-    minDuration: 30,
-    maxDuration: 150,
+    maxPlayers: 4,
+    minDuration: 90,
+    maxDuration: 90,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
-    priceRange: '45+',
+    priceRange: '30-45',
   },
   {
     gameName: 'Puerto Rico',
     asin: 'B000HJ8QZ5',
-    title: 'Puerto Rico - Juego de Mesa',
-    price: '49.99€',
+    title: 'Puerto Rico 1897 - Juego de Mesa de Estrategia Inmersiva',
+    description:
+      'El año es 1897 d.C. Puerto Rico ha perdido los últimos restos del colonialismo y busca remodelarse para el mundo moderno. Como agricultor puertorriqueño independiente y terrateniente en esta nueva era, competirás con otros agricultores locales para contratar trabajadores, cultivar, vender y comerciar cultivos valiosos, así como construir infraestructura vital de la ciudad. ¿Acumularás más riqueza y prestigio que tus oponentes y te convertirás en el agricultor más próspero de la tierra? Este juego es adecuado para 2-5 jugadores, a partir de 12 años. Tiempo de juego: 90-120 minutos. Instrucciones claras: instrucciones de alta calidad, fáciles de entender que hacen que sea fácil empezar a jugar de inmediato. Gran valor de reproducción: para una experiencia de juego verdaderamente épica, todas las partes de la serie de juegos de construcción de mazos más vendida se pueden combinar.',
+    price: '37.44€',
     imageUrl: '/img/products/puerto-rico.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B000HJ8QZ5',
+    amazonUrl: 'https://amzn.to/4qEPdLr',
     delivery: 'Entrega rápida',
-    rating: 4.6,
-    reviewsCount: 4123,
+    rating: 4.3,
+    reviewsCount: 75,
     ageRange: ['12+'],
     minPlayers: 2,
     maxPlayers: 5,
     minDuration: 90,
-    maxDuration: 150,
+    maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy'],
-    priceRange: '45+',
+    priceRange: '30-45',
   },
   {
     gameName: 'Power Grid',
     asin: 'B000HJ8QZ6',
-    title: 'Power Grid - Juego de Mesa',
-    price: '44.99€',
+    title: 'Alta Tensión Reenergizado',
+    description:
+      'Considerado uno de los mejores juegos de tablero de todos los tiempos creado por el reconocido autor alemán Friedemann Friese. En esta versión de Alta Tensión se incluyen pequeños cambios y mejoras en la experiencia de juego. Un juego de 2-6 jugadores. Tiempo estimado de partida: 90-120 minutos. Juego de tablero y estrategia.',
+    price: '39.99€',
     imageUrl: '/img/products/power-grid.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B000HJ8QZ6',
+    amazonUrl: 'https://amzn.to/49FGmDu',
     delivery: 'Entrega rápida',
-    rating: 4.7,
-    reviewsCount: 2891,
+    rating: 4.4,
+    reviewsCount: 94,
     ageRange: ['12+'],
     minPlayers: 2,
     maxPlayers: 6,
-    minDuration: 120,
+    minDuration: 90,
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
@@ -548,17 +554,19 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   {
     gameName: 'Gloomhaven',
     asin: 'B01NBNJNBT',
-    title: 'Gloomhaven - Juego de Mesa',
-    price: '149.99€',
+    title: 'Gloomhaven - Juego de Figuras',
+    description:
+      'Gloomhaven es un buceo escénarítico sin precedentes. Este dungeon-crawler en un mundo completo de fantasía ofrece 95 escenarios, más de 1500 cartas, 17 clases de personaje, múltiples opciones acompañadas de un sistema evolutivo, que hacen de cada campaña de Gloomhaven una experiencia única, una verdadera saga. Encarna un grupo de aventureros mercenarios. Cada una caracterizada por habilidades específicas y también por las razones que la han llevado a aventurarse en esta esquina perdida. Los jugadores tendrán que entrarse para enterrar las amenazas tapizadas en el fondo de donjones o ruinas olvidadas gracias a un innovador sistema de cartas que permite determinar sus acciones y el orden de juego. De este modo, ganarán experiencia y butina, descubrirán nuevos lugares para explorar y desarrollar una historia llena de rebotes y eventos alimentados por las decisiones de los jugadores. Empleado y aducido en todo el mundo, por una comunidad que crece constantemente, Gloomhaven es un juego excepcional, en más de un título: material abundante y de calidad, aventuras ricas y numerosas, una vida útil y una rejugabilidad nunca vista. Gloomhaven es el número 1 de BoardGameGeek desde hace varios años.',
+    price: '151.33€',
     imageUrl: '/img/products/gloomhaven.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B01NBNJNBT',
+    amazonUrl: 'https://amzn.to/4plXsLi',
     delivery: 'Entrega rápida',
-    rating: 4.9,
-    reviewsCount: 5678,
+    rating: 4.4,
+    reviewsCount: 127,
     ageRange: ['12+'],
     minPlayers: 1,
     maxPlayers: 4,
-    minDuration: 60,
+    minDuration: 30,
     maxDuration: 120,
     experienceLevel: 'expert',
     feeling: ['cooperative', 'puzzle'],
@@ -719,32 +727,36 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   {
     gameName: 'Gloomhaven Jaws of the Lion',
     asin: 'B08HJ8QZ5H',
-    title: 'Gloomhaven: Jaws of the Lion',
-    price: '49.99€',
+    title:
+      'Gloomhaven Fauces del león - Juego de Mesa Cooperativo de Aventuras',
+    description:
+      'Gloomhaven: Fauces del León es un juego totalmente cooperativo de combate táctico en un mundo de fantasía único. Los jugadores asumen el papel de un grupo de aguerridos mercenarios que se abrirán paso a sangre y fuego en una campaña repleta de desafíos, sorpresas y elecciones constantes. Cada escenario ofrece combates tácticos sin dados contra enemigos totalmente automáticos, en los que el uso de la capacidad correcta en el momento adecuado puede significar la diferencia entre el éxito y el fracaso. No necesitas que nadie prepare la campaña ni lleve a los monstruos. De 1 a 4 jugadores, recomendado a partir de 14 años.',
+    price: '59.00€',
     imageUrl: '/img/products/gloomhaven-jaws-of-the-lion.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B08HJ8QZ5H',
+    amazonUrl: 'https://amzn.to/45tyXVj',
     delivery: 'Entrega rápida',
-    rating: 4.8,
-    reviewsCount: 1892,
+    rating: 4.7,
+    reviewsCount: 180,
     ageRange: ['12+'],
     minPlayers: 1,
     maxPlayers: 4,
-    minDuration: 60,
+    minDuration: 30,
     maxDuration: 120,
     experienceLevel: 'intermediate',
     feeling: ['cooperative', 'puzzle'],
-    priceRange: '30-45',
+    priceRange: '45+',
   },
   {
     gameName: 'Terraforming Mars Ares Expedition',
     asin: 'B09HJ8QZ5H',
-    title: 'Terraforming Mars: Ares Expedition',
-    price: '34.99€',
+    title:
+      'Terraforming Mars Ares Expedition Card Game - Edición Coleccionista',
+    price: '47.25€',
     imageUrl: '/img/products/terraforming-mars-ares-expedition.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B09HJ8QZ5H',
+    amazonUrl: 'https://amzn.to/49qBCjP',
     delivery: 'Entrega rápida',
-    rating: 4.7,
-    reviewsCount: 1234,
+    rating: 4.6,
+    reviewsCount: 830,
     ageRange: ['12+'],
     minPlayers: 1,
     maxPlayers: 4,
@@ -752,18 +764,20 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'intermediate',
     feeling: ['puzzle'],
-    priceRange: '30-45',
+    priceRange: '45+',
   },
   {
     gameName: 'The Mind',
     asin: 'B07HJ8QZ5K',
-    title: 'The Mind - Juego de Cartas',
-    price: '14.99€',
+    title: 'The Mind - con el Solo Ayuda de la Mente',
+    description:
+      'The Mind es más que un simple juego de cartas: es un experimento de telepatía. En The Mind se gana y se pierde todos juntos: si el equipo logra completar con éxito todos los niveles, gana la victoria. Si en cambio pierde la última vida, ha sido derrotada. Perfecto para jugar con tu pareja o con un pequeño grupo de amigos bien establecido: después de todo, estar en la misma longitud de onda no es para todos. Con la ayuda de la mente, The Mind te hará descubrir la experiencia de equipo más brillante que puedas vivir. Finalista del premio Spiel des Jahres 2018.',
+    price: '10.47€',
     imageUrl: '/img/products/the-mind.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B07HJ8QZ5K',
+    amazonUrl: 'https://amzn.to/3YUOg5F',
     delivery: 'Entrega rápida',
-    rating: 4.5,
-    reviewsCount: 4567,
+    rating: 4.6,
+    reviewsCount: 1843,
     ageRange: ['12+', 'familia'],
     minPlayers: 2,
     maxPlayers: 4,
@@ -1849,7 +1863,7 @@ export function filterProductsByPreferences(preferences: {
 
     // Mapear cada selección a un rango de jugadores
     const playerRanges: Array<{ min: number; max: number | null }> = [];
-    
+
     players.forEach((playerOption) => {
       if (playerOption === 'Solo') {
         playerRanges.push({ min: 1, max: 1 });
@@ -1871,8 +1885,7 @@ export function filterProductsByPreferences(preferences: {
           if (range.max !== null) {
             // El producto debe tener jugadores en común con el rango
             return (
-              product.minPlayers <= range.max &&
-              product.maxPlayers >= range.min
+              product.minPlayers <= range.max && product.maxPlayers >= range.min
             );
           } else {
             // Si no hay límite superior (5 o más), el producto debe soportar al menos 5 jugadores
@@ -1941,7 +1954,7 @@ export function filterProductsByPreferences(preferences: {
     const feelingMapping: Record<string, string[]> = {
       'Pensar y planificar': ['strategy'],
       'Resolver retos o acertijos': ['puzzle'],
-      'Competir': ['competitive'],
+      Competir: ['competitive'],
       'Jugar cooperando': ['cooperative'],
       'Reírse y sorprenderse': ['party'],
       'No lo sé / algo sencillo': [
