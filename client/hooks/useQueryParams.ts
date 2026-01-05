@@ -67,9 +67,10 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
       .join('&');
     const asPath = queryString ? `${pathname}?${queryString}` : pathname;
 
-    // Usar router.push con pathname/query y también especificar 'as' para la URL visible
-    // Esto es más confiable en producción
-    router.push(
+    // Usar router.replace en lugar de router.push para evitar que Next.js
+    // limpie los query params durante la navegación inicial en producción.
+    // replace es más fluido que window.location y preserva mejor los query params.
+    router.replace(
       {
         pathname,
         query: normalizedQuery as any,
