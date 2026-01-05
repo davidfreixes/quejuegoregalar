@@ -9,6 +9,7 @@ import {
   FaceSmileIcon,
 } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
+import Link from 'next/link';
 
 export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
 
@@ -77,14 +78,15 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
           const Icon = option.icon;
 
           return (
-            <button
-              key={option.id}
-              onClick={() => handleClick(option.id, option.context)}
-              className="w-full md:w-auto group flex justify-center items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5"
-            >
-              <Icon className="h-4 w-4 text-orange-500 group-hover:scale-110 transition-transform" />
-              <span className="font-medium text-sm">{option.label}</span>
-            </button>
+            <Link href={`${WEBSITE_NAVIGATION.CHAT}?context=${option.context}`}>
+              <button
+                key={option.id}
+                className="w-full md:w-auto group flex justify-center items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5"
+              >
+                <Icon className="h-4 w-4 text-orange-500 group-hover:scale-110 transition-transform" />
+                <span className="font-medium text-sm">{option.label}</span>
+              </button>
+            </Link>
           );
         })}
       </div>
