@@ -21,6 +21,7 @@ export interface ProductData {
   maxDuration: number; // minutos
   experienceLevel: 'beginner' | 'intermediate' | 'advanced' | 'expert';
   feeling: string[]; // ['strategy', 'puzzle', 'competitive', 'cooperative', 'party']
+  theme: string[]; // ['fantasy', 'sci-fi', 'adventure', 'mystery', 'nature', 'historical', 'sports']
   priceRange: '<20' | '20-30' | '30-45' | '45+';
 }
 
@@ -45,6 +46,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'intermediate',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical'], // Época histórica/colonización
     priceRange: '30-45',
   },
   {
@@ -66,6 +68,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['strategy', 'competitive'],
+    theme: ['historical'], // Época histórica/ferrocarriles
     priceRange: '45+',
   },
   {
@@ -87,6 +90,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle', 'strategy', 'competitive'],
+    theme: ['historical'], // Época histórica/artesanía portuguesa
     priceRange: '20-30',
   },
   {
@@ -108,6 +112,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['party', 'puzzle'], // Party/social - deducción y risas
+    theme: ['mystery'], // Detectives y misterios
     priceRange: '20-30',
   },
   {
@@ -129,6 +134,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 70,
     experienceLevel: 'intermediate',
     feeling: ['puzzle', 'strategy', 'competitive'], // Puzzle/estrategia
+    theme: ['nature'], // Animales y naturaleza/aves
     priceRange: '45+',
   },
   {
@@ -150,6 +156,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'intermediate',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['adventure'], // Exploración y aventuras/viajar por el mundo
     priceRange: '20-30',
   },
   {
@@ -171,6 +178,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['competitive', 'strategy'], // Competir
+    theme: ['historical'], // Época histórica/renacimiento
     priceRange: '20-30',
   },
   {
@@ -192,6 +200,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'intermediate',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical'], // Época histórica/civilizaciones antiguas
     priceRange: '30-45',
   },
   {
@@ -213,6 +222,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['party'], // Party/social - creatividad y risas
+    theme: ['fantasy'], // Magia y fantasía/imaginación
     priceRange: '30-45',
   },
   {
@@ -234,6 +244,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['competitive', 'strategy'], // Competir
+    theme: ['historical'], // Época histórica/medieval
     priceRange: '20-30',
   },
   {
@@ -255,6 +266,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['party', 'competitive'], // Party/social
+    theme: ['fantasy'], // Magia y fantasía/monstruos
     priceRange: '30-45',
   },
   {
@@ -276,6 +288,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['party', 'competitive'],
+    theme: ['nature'], // Animales y naturaleza/comida
     priceRange: '<20',
   },
   {
@@ -297,6 +310,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['party', 'competitive'], // Party/social
+    theme: ['historical'], // Época histórica/medieval
     priceRange: '<20',
   },
   {
@@ -318,6 +332,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'intermediate',
     feeling: ['party', 'puzzle'], // Party/social - deducción y risas
+    theme: ['sci-fi'], // Espacio y futuro/distorsión
     priceRange: '20-30',
   },
   {
@@ -339,6 +354,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 42,
     experienceLevel: 'intermediate',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['mystery'], // Detectives y misterios
     priceRange: '30-45',
   },
   {
@@ -360,6 +376,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['puzzle', 'strategy'], // Puzzle/estrategia
+    theme: ['historical'], // Época histórica/artesanía
     priceRange: '20-30',
   },
   {
@@ -381,6 +398,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['sci-fi'], // Espacio y futuro/Marte
     priceRange: '45+',
   },
   {
@@ -402,6 +420,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 80,
     experienceLevel: 'intermediate',
     feeling: ['puzzle', 'strategy'],
+    theme: ['fantasy'], // Magia y fantasía/animales fantásticos
     priceRange: '45+',
   },
   {
@@ -423,6 +442,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'], // Cooperativo puro
+    theme: ['sci-fi'], // Espacio y futuro/exploración espacial
     priceRange: '<20',
   },
   {
@@ -444,6 +464,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle', 'strategy'],
+    theme: ['nature'], // Animales y naturaleza
     priceRange: '20-30',
   },
   {
@@ -465,6 +486,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['party', 'competitive'], // Party/social - empujar su suerte
+    theme: ['fantasy'], // Magia y fantasía/pociones
     priceRange: '45+',
   },
   {
@@ -486,6 +508,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'intermediate',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical'], // Época histórica/viñedos
     priceRange: '45+',
   },
   {
@@ -507,6 +530,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical'], // Época histórica/granja medieval
     priceRange: '30-45',
   },
   {
@@ -528,6 +552,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/colonización
     priceRange: '30-45',
   },
   {
@@ -549,6 +574,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical'], // Época histórica/industrial
     priceRange: '30-45',
   },
   {
@@ -570,6 +596,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'expert',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['fantasy', 'adventure'], // Magia y fantasía/exploración
     priceRange: '45+',
   },
   {
@@ -589,6 +616,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['adventure'], // Exploración y aventuras/isla
     priceRange: '20-30',
   },
   {
@@ -608,6 +636,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['adventure'], // Exploración y aventuras/desierto
     priceRange: '20-30',
   },
   {
@@ -627,6 +656,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['historical'], // Época histórica/fuegos artificiales
     priceRange: '<20',
   },
   {
@@ -646,7 +676,8 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'intermediate',
     feeling: ['cooperative', 'puzzle'],
-    priceRange: '30-45',
+    theme: ['mystery'], // Detectives y misterios
+    priceRange: '45+',
   },
   {
     gameName: 'Betrayal at House on the Hill',
@@ -665,6 +696,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'intermediate',
     feeling: ['party'], // Party/social - temática única y divertida
+    theme: ['mystery'], // Detectives y misterios/casa encantada
     priceRange: '45+',
   },
   {
@@ -684,6 +716,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['sci-fi'], // Espacio y futuro/zombies
     priceRange: '45+',
   },
   {
@@ -703,6 +736,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 115,
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'], // Estrategia y planificación
+    theme: ['historical', 'sci-fi'], // Época histórica/alternativa steampunk
     priceRange: '45+',
   },
   {
@@ -722,6 +756,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['fantasy', 'adventure'], // Magia y fantasía/isla espiritual
     priceRange: '45+',
   },
   {
@@ -744,6 +779,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'intermediate',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['fantasy', 'adventure'], // Magia y fantasía/aventuras
     priceRange: '45+',
   },
   {
@@ -764,6 +800,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'intermediate',
     feeling: ['puzzle'],
+    theme: ['sci-fi'], // Espacio y futuro/Marte
     priceRange: '45+',
   },
   {
@@ -785,6 +822,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['mystery'], // Detectives y misterios/telepatía
     priceRange: '<20',
   },
   {
@@ -804,6 +842,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'party'],
+    theme: ['mystery'], // Detectives y misterios/palabras
     priceRange: '<20',
   },
   {
@@ -823,6 +862,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['mystery'], // Detectives y misterios/adivinanza
     priceRange: '20-30',
   },
   {
@@ -842,6 +882,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['party'], // Party/social/dibujo
     priceRange: '30-45',
   },
   {
@@ -861,6 +902,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['historical'], // Época histórica/piratas
     priceRange: '<20',
   },
   {
@@ -880,6 +922,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['nature'], // Animales y naturaleza/insectos
     priceRange: '<20',
   },
   {
@@ -899,6 +942,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['nature'], // Animales y naturaleza/vacas
     priceRange: '<20',
   },
   {
@@ -918,6 +962,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['nature'], // Animales y naturaleza/vacas
     priceRange: '<20',
   },
   {
@@ -937,6 +982,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/medieval
     priceRange: '<20',
   },
   {
@@ -956,6 +1002,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 40,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/medieval
     priceRange: '20-30',
   },
   {
@@ -975,6 +1022,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['historical'], // Época histórica/catedral
     priceRange: '30-45',
   },
   {
@@ -994,6 +1042,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/gatos
     priceRange: '30-45',
   },
   {
@@ -1013,6 +1062,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/parques
     priceRange: '30-45',
   },
   {
@@ -1032,6 +1082,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 70,
     experienceLevel: 'intermediate',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/aves
     priceRange: '20-30',
   },
   {
@@ -1051,6 +1102,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'advanced',
     feeling: ['puzzle'],
+    theme: ['sci-fi'], // Espacio y futuro/galaxia
     priceRange: '30-45',
   },
   {
@@ -1070,6 +1122,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/colonización
     priceRange: '20-30',
   },
   {
@@ -1089,7 +1142,8 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
-    priceRange: '30-45',
+    theme: ['historical'], // Época histórica/romana
+    priceRange: '45+',
   },
   {
     gameName: 'Great Western Trail',
@@ -1108,6 +1162,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 150,
     experienceLevel: 'advanced',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Oeste americano
     priceRange: '45+',
   },
   {
@@ -1127,6 +1182,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'advanced',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/revolución industrial
     priceRange: '45+',
   },
   {
@@ -1146,6 +1202,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 480,
     experienceLevel: 'expert',
     feeling: ['puzzle'],
+    theme: ['sci-fi'], // Espacio y futuro/imperio galáctico
     priceRange: '45+',
   },
   {
@@ -1165,6 +1222,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'advanced',
     feeling: ['puzzle'],
+    theme: ['fantasy', 'nature'], // Magia y fantasía/animales del bosque
     priceRange: '45+',
   },
   {
@@ -1184,6 +1242,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'advanced',
     feeling: ['puzzle'],
+    theme: ['fantasy'], // Magia y fantasía/cavernas
     priceRange: '45+',
   },
   {
@@ -1203,6 +1262,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'advanced',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/maya
     priceRange: '45+',
   },
   {
@@ -1222,6 +1282,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Borgoña
     priceRange: '30-45',
   },
   {
@@ -1241,6 +1302,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/medieval
     priceRange: '45+',
   },
   {
@@ -1260,6 +1322,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Alhambra
     priceRange: '30-45',
   },
   {
@@ -1279,6 +1342,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 90,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/prehistoria
     priceRange: '30-45',
   },
   {
@@ -1298,7 +1362,8 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 120,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
-    priceRange: '30-45',
+    theme: ['fantasy'], // Magia y fantasía/D&D
+    priceRange: '45+',
   },
   {
     gameName: 'Five Tribes',
@@ -1317,6 +1382,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 80,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Oriente Medio
     priceRange: '45+',
   },
   {
@@ -1336,6 +1402,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 50,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Escocia
     priceRange: '30-45',
   },
   {
@@ -1355,6 +1422,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['nature'], // Animales y naturaleza/osos
     priceRange: '30-45',
   },
   {
@@ -1374,6 +1442,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['nature'], // Animales y naturaleza/osos
     priceRange: '20-30',
   },
   {
@@ -1393,6 +1462,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['cooperative', 'puzzle'],
+    theme: ['nature'], // Animales y naturaleza/pueblo alemán
     priceRange: '30-45',
   },
   {
@@ -1412,6 +1482,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['nature'], // Animales y naturaleza/camellos
     priceRange: '30-45',
   },
   {
@@ -1431,6 +1502,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 40,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['historical'], // Época histórica/Oeste americano
     priceRange: '30-45',
   },
   {
@@ -1450,6 +1522,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['nature'], // Animales y naturaleza/panda
     priceRange: '30-45',
   },
   {
@@ -1469,6 +1542,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 60,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/árboles
     priceRange: '30-45',
   },
   {
@@ -1488,6 +1562,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/planeta
     priceRange: '30-45',
   },
   {
@@ -1507,6 +1582,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['historical'], // Época histórica/Japón
     priceRange: '30-45',
   },
   {
@@ -1526,6 +1602,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'beginner',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/Japón
     priceRange: '20-30',
   },
   {
@@ -1545,6 +1622,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 30,
     experienceLevel: 'intermediate',
     feeling: ['strategy'],
+    theme: ['historical'], // Época histórica/civilizaciones antiguas
     priceRange: '30-45',
   },
   {
@@ -1564,6 +1642,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['historical'], // Época histórica/artes marciales
     priceRange: '20-30',
   },
   {
@@ -1583,6 +1662,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['nature'], // Animales y naturaleza/insectos
     priceRange: '20-30',
   },
   {
@@ -1602,6 +1682,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 20,
     experienceLevel: 'beginner',
     feeling: ['party'],
+    theme: ['nature'], // Animales y naturaleza/insectos
     priceRange: '30-45',
   },
   {
@@ -1621,6 +1702,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['historical'], // Época histórica/artesanía portuguesa
     priceRange: '30-45',
   },
   {
@@ -1640,6 +1722,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     maxDuration: 45,
     experienceLevel: 'beginner',
     feeling: ['puzzle'],
+    theme: ['historical'], // Época histórica/artesanía portuguesa
     priceRange: '30-45',
   },
   // Puedes agregar más productos aquí manualmente
@@ -1713,6 +1796,7 @@ export function interpretBudgetRange(
     '<20 €': ['<20'],
     '20–30 €': ['20-30'],
     '30–45 €': ['30-45'],
+    '>45 €': ['45+'],
     'me da igual': ['<20', '20-30', '30-45', '45+'],
   };
 
@@ -1833,6 +1917,7 @@ export function filterProductsByPreferences(preferences: {
   duration?: string | string[];
   experience?: string;
   feeling?: string | string[];
+  theme?: string | string[];
   budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Aceptar también array de rangos
 }): ProductData[] {
   let filtered = [...PRODUCTS_DATABASE];
@@ -1991,6 +2076,52 @@ export function filterProductsByPreferences(preferences: {
     }
   }
 
+  // Filtrar por theme/tema (soporta selecciones múltiples)
+  if (preferences.theme) {
+    const themeMapping: Record<string, string[]> = {
+      'Magia y fantasía': ['fantasy'],
+      'Espacio y futuro': ['sci-fi'],
+      'Exploración y aventuras': ['adventure'],
+      'Detectives y misterios': ['mystery'],
+      'Animales y naturaleza': ['nature'],
+      'Época histórica': ['historical'],
+      'Deportes y competición': ['sports'],
+      'No lo sé': [
+        'fantasy',
+        'sci-fi',
+        'adventure',
+        'mystery',
+        'nature',
+        'historical',
+        'sports',
+      ],
+    };
+
+    // Manejar selecciones múltiples (array) o selección única (string)
+    const themes = Array.isArray(preferences.theme)
+      ? preferences.theme
+      : [preferences.theme];
+
+    // Recopilar todos los themes objetivo de todas las selecciones
+    const allTargetThemes = new Set<string>();
+    themes.forEach((theme) => {
+      const mappedThemes = themeMapping[theme] || [];
+      mappedThemes.forEach((t) => allTargetThemes.add(t));
+    });
+
+    // Si hay "No lo sé", no filtrar (aceptar todos)
+    if (themes.includes('No lo sé')) {
+      // No filtrar por theme
+    } else if (allTargetThemes.size > 0) {
+      // Un producto coincide si tiene al menos uno de los themes objetivo
+      filtered = filtered.filter((product) =>
+        Array.from(allTargetThemes).some((theme) =>
+          product.theme.includes(theme)
+        )
+      );
+    }
+  }
+
   // Filtrar por presupuesto
   if (preferences.budget) {
     let targetBudgets: ('<20' | '20-30' | '30-45' | '45+')[] = [];
@@ -2007,6 +2138,7 @@ export function filterProductsByPreferences(preferences: {
         '<20 €': ['<20'],
         '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
         '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
+        '>45 €': ['45+'],
         'Me da igual': ['<20', '20-30', '30-45', '45+'],
       };
       targetBudgets = budgetMapping[preferences.budget] || [];
@@ -2087,6 +2219,9 @@ export function validateProduct(product: ProductData): {
   }
   if (!product.feeling || product.feeling.length === 0) {
     errors.push('feeling debe tener al menos un valor');
+  }
+  if (!product.theme || product.theme.length === 0) {
+    errors.push('theme debe tener al menos un valor');
   }
   if (!['<20', '20-30', '30-45', '45+'].includes(product.priceRange)) {
     errors.push('priceRange debe ser uno de: <20, 20-30, 30-45, 45+');

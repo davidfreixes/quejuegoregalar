@@ -25,6 +25,7 @@ export interface ChatMessage {
     | 'duration'
     | 'experience'
     | 'feeling'
+    | 'theme'
     | 'budget'
     | 'additional'
     | 'additional-info'
@@ -45,6 +46,7 @@ export interface ChatResponse {
     | 'duration'
     | 'experience'
     | 'feeling'
+    | 'theme'
     | 'budget'
     | 'additional'
     | 'additional-info'
@@ -72,6 +74,7 @@ const QUESTION_SEQUENCE: Array<
   | 'duration'
   | 'experience'
   | 'feeling'
+  | 'theme'
   | 'budget'
   | 'additional'
 > = [
@@ -80,6 +83,7 @@ const QUESTION_SEQUENCE: Array<
   'duration',
   'experience',
   'feeling',
+  'theme',
   'budget',
   'additional',
 ];
@@ -97,6 +101,20 @@ const QUESTION_KEYWORDS = {
   ],
   experience: ['experiencia', 'jugado', 'conocen', 'saben', 'nivel'],
   feeling: ['sensación', 'gustaría', 'quieres', 'prefieres', 'tipo'],
+  theme: [
+    'mundo',
+    'historia',
+    'tema',
+    'temática',
+    'ambientación',
+    'fantasía',
+    'espacio',
+    'aventura',
+    'misterio',
+    'naturaleza',
+    'histórica',
+    'deportes',
+  ],
   budget: ['presupuesto', 'precio', 'coste', 'cuánto', 'euros', '€'],
 };
 
@@ -119,7 +137,17 @@ const QUESTION_OPTIONS = {
     'Reírse y sorprenderse',
     'No lo sé / algo sencillo',
   ],
-  budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
+  theme: [
+    'Magia y fantasía',
+    'Espacio y futuro',
+    'Exploración y aventuras',
+    'Detectives y misterios',
+    'Animales y naturaleza',
+    'Época histórica',
+    'Deportes y competición',
+    'No lo sé',
+  ],
+  budget: ['<20 €', '20–30 €', '30–45 €', '>45 €', 'Me da igual'],
   additional: ['Sí, quiero añadir algo', 'No, ya está todo'],
 };
 
@@ -473,6 +501,126 @@ function interpretUserResponse(
       return feelings.length === 1 ? feelings[0] : feelings;
     }
 
+    case 'theme': {
+      // Detectar tipo de mundo/historia preferido (puede retornar múltiples)
+      const themes: string[] = [];
+
+      if (
+        normalized.includes('magia') ||
+        normalized.includes('fantasía') ||
+        normalized.includes('fantasia') ||
+        normalized.includes('fantástico') ||
+        normalized.includes('fantastico') ||
+        normalized.includes('dragones') ||
+        normalized.includes('hechizos') ||
+        normalized.includes('mago') ||
+        normalized.includes('elfo') ||
+        normalized.includes('medieval')
+      ) {
+        themes.push('Magia y fantasía');
+      }
+      if (
+        normalized.includes('espacio') ||
+        normalized.includes('futuro') ||
+        normalized.includes('ciencia ficción') ||
+        normalized.includes('ciencia ficcion') ||
+        normalized.includes('sci-fi') ||
+        normalized.includes('naves') ||
+        normalized.includes('planetas') ||
+        normalized.includes('galaxia') ||
+        normalized.includes('futurista')
+      ) {
+        themes.push('Espacio y futuro');
+      }
+      if (
+        normalized.includes('aventura') ||
+        normalized.includes('aventuras') ||
+        normalized.includes('exploración') ||
+        normalized.includes('exploracion') ||
+        normalized.includes('explorar') ||
+        normalized.includes('viaje') ||
+        normalized.includes('viajes') ||
+        normalized.includes('expedición') ||
+        normalized.includes('expedicion')
+      ) {
+        themes.push('Exploración y aventuras');
+      }
+      if (
+        normalized.includes('detective') ||
+        normalized.includes('detectives') ||
+        normalized.includes('misterio') ||
+        normalized.includes('misterios') ||
+        normalized.includes('investigación') ||
+        normalized.includes('investigacion') ||
+        normalized.includes('caso') ||
+        normalized.includes('casos') ||
+        normalized.includes('crimen') ||
+        normalized.includes('policía') ||
+        normalized.includes('policia')
+      ) {
+        themes.push('Detectives y misterios');
+      }
+      if (
+        normalized.includes('animal') ||
+        normalized.includes('animales') ||
+        normalized.includes('naturaleza') ||
+        normalized.includes('naturale') ||
+        normalized.includes('fauna') ||
+        normalized.includes('flora') ||
+        normalized.includes('medio ambiente') ||
+        normalized.includes('medioambiente') ||
+        normalized.includes('ecológico') ||
+        normalized.includes('ecologico')
+      ) {
+        themes.push('Animales y naturaleza');
+      }
+      if (
+        normalized.includes('histórica') ||
+        normalized.includes('historica') ||
+        normalized.includes('historia') ||
+        normalized.includes('época') ||
+        normalized.includes('epoca') ||
+        normalized.includes('antigua') ||
+        normalized.includes('antiguo') ||
+        normalized.includes('guerra') ||
+        normalized.includes('guerras') ||
+        normalized.includes('civilización') ||
+        normalized.includes('civilizacion')
+      ) {
+        themes.push('Época histórica');
+      }
+      if (
+        normalized.includes('deporte') ||
+        normalized.includes('deportes') ||
+        normalized.includes('competición') ||
+        normalized.includes('competicion') ||
+        normalized.includes('competencia') ||
+        normalized.includes('fútbol') ||
+        normalized.includes('futbol') ||
+        normalized.includes('baloncesto') ||
+        normalized.includes('fórmula') ||
+        normalized.includes('formula')
+      ) {
+        themes.push('Deportes y competición');
+      }
+      if (
+        normalized.includes('no lo sé') ||
+        normalized.includes('no lo se') ||
+        normalized.includes('no sé') ||
+        normalized.includes('no se') ||
+        normalized.includes('no tengo idea') ||
+        normalized.includes('depende') ||
+        normalized.includes('cualquiera') ||
+        normalized.includes('cualquier')
+      ) {
+        themes.push('No lo sé');
+      }
+      if (themes.length === 0) {
+        return 'No lo sé';
+      }
+      return themes.length === 1 ? themes[0] : themes;
+    }
+
     case 'budget': {
       // Usar la función interpretBudgetRange y convertir a formato de opción
       const ranges = interpretBudgetRange(response);
@@ -485,6 +633,8 @@ function interpretUserResponse(
           return '20–30 €';
         } else if (ranges[0] === '30-45') {
           return '30–45 €';
+        } else if (ranges[0] === '45+') {
+          return '>45 €';
         }
       }
 
@@ -526,7 +676,8 @@ async function interpretUserResponseWithAI(
   if (
     questionType === 'duration' ||
     questionType === 'feeling' ||
-    questionType === 'players'
+    questionType === 'players' ||
+    questionType === 'theme'
   ) {
     const parts = response
       .split(',')
@@ -728,6 +879,7 @@ export default async function handler(
       duration: false,
       experience: false,
       feeling: false,
+      theme: false,
       budget: false,
       additional: false,
       'additional-info': false,
@@ -741,6 +893,7 @@ export default async function handler(
       duration?: string | string[];
       experience?: string;
       feeling?: string | string[];
+      theme?: string | string[];
       budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Puede ser string o array de rangos interpretados
       additional?: string;
     } = {};
@@ -793,7 +946,8 @@ export default async function handler(
           if (
             lastQuestionType === 'duration' ||
             lastQuestionType === 'feeling' ||
-            lastQuestionType === 'players'
+            lastQuestionType === 'players' ||
+            lastQuestionType === 'theme'
           ) {
             let selections: string[];
 
@@ -816,6 +970,9 @@ export default async function handler(
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (lastQuestionType === 'players') {
               preferences.players =
+                selections.length > 1 ? selections : selections[0] || '';
+            } else if (lastQuestionType === 'theme') {
+              preferences.theme =
                 selections.length > 1 ? selections : selections[0] || '';
             }
           } else if (lastQuestionType === 'recipient') {
@@ -843,7 +1000,10 @@ export default async function handler(
               console.log(
                 'Age automatically assigned for child: Familia (all ages)'
               );
-            } else if (recipient === 'Para un adolescente' || recipient === 'Para un adulto') {
+            } else if (
+              recipient === 'Para un adolescente' ||
+              recipient === 'Para un adulto'
+            ) {
               // Para adolescente y adulto → 12+ años
               preferences.age = '12+ años';
               collectedInfo.age = true;
@@ -864,6 +1024,19 @@ export default async function handler(
             preferences.experience = Array.isArray(interpretedResponse)
               ? interpretedResponse[0]
               : interpretedResponse;
+          } else if (lastQuestionType === 'theme') {
+            // Para theme, procesar como selección múltiple
+            let selections: string[];
+            if (Array.isArray(interpretedResponse)) {
+              selections = interpretedResponse;
+            } else {
+              selections = interpretedResponse
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0);
+            }
+            preferences.theme =
+              selections.length > 1 ? selections : selections[0] || '';
           } else if (lastQuestionType === 'budget') {
             // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
             // usar los rangos interpretados directamente
@@ -876,6 +1049,7 @@ export default async function handler(
               '<20 €',
               '20–30 €',
               '30–45 €',
+              '>45 €',
               'Me da igual',
             ];
             if (predefinedOptions.includes(budgetResponse)) {
@@ -962,7 +1136,8 @@ export default async function handler(
             if (
               questionType === 'duration' ||
               questionType === 'feeling' ||
-              questionType === 'players'
+              questionType === 'players' ||
+              questionType === 'theme'
             ) {
               let selections: string[];
 
@@ -985,6 +1160,9 @@ export default async function handler(
                   selections.length > 1 ? selections : selections[0] || '';
               } else if (questionType === 'players') {
                 preferences.players =
+                  selections.length > 1 ? selections : selections[0] || '';
+              } else if (questionType === 'theme') {
+                preferences.theme =
                   selections.length > 1 ? selections : selections[0] || '';
               }
             } else if (questionType === 'recipient') {
@@ -1011,7 +1189,10 @@ export default async function handler(
                 console.log(
                   'Age automatically assigned for child (from previous message): Familia (all ages)'
                 );
-              } else if (recipient === 'Para un adolescente' || recipient === 'Para un adulto') {
+              } else if (
+                recipient === 'Para un adolescente' ||
+                recipient === 'Para un adulto'
+              ) {
                 // Para adolescente y adulto → 12+ años
                 preferences.age = '12+ años';
                 collectedInfo.age = true;
@@ -1045,6 +1226,19 @@ export default async function handler(
               preferences.experience = Array.isArray(interpretedResponse)
                 ? interpretedResponse[0]
                 : interpretedResponse;
+            } else if (questionType === 'theme') {
+              // Para theme, procesar como selección múltiple
+              let selections: string[];
+              if (Array.isArray(interpretedResponse)) {
+                selections = interpretedResponse;
+              } else {
+                selections = interpretedResponse
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter((s) => s.length > 0);
+              }
+              preferences.theme =
+                selections.length > 1 ? selections : selections[0] || '';
             } else if (questionType === 'budget') {
               // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
               // usar los rangos interpretados directamente
@@ -1057,6 +1251,7 @@ export default async function handler(
                 '<20 €',
                 '20–30 €',
                 '30–45 €',
+                '>45 €',
                 'Me da igual',
               ];
               if (predefinedOptions.includes(budgetResponse)) {
@@ -1091,6 +1286,7 @@ export default async function handler(
       | 'duration'
       | 'experience'
       | 'feeling'
+      | 'theme'
       | 'budget'
       | 'additional'
       | 'additional-info'
@@ -1126,6 +1322,7 @@ export default async function handler(
       'duration',
       'experience',
       'feeling',
+      'theme',
       'budget',
     ];
     const allRequiredCollected =
@@ -1306,6 +1503,7 @@ Esta información adicional es muy importante y debe influir en las recomendacio
 - Duración de partida deseada
 - Experiencia con juegos de mesa
 - Tipo de juegos preferidos
+- Tipo de mundo o historia preferida
 - Presupuesto${additionalInfoSection}
 
 Conversación:
@@ -1553,10 +1751,10 @@ CRÍTICO: Debes hacer EXACTAMENTE la pregunta que se te indique, en el orden esp
 
 El orden de preguntas es:
 1. Destinatario: "¿Para quién va dirigido el juego?"
-2. Jugadores: "¿Cuántas personas suelen jugar juntas?" (pueden seleccionarse varias opciones)
-3. Duración: "¿Cuánto tiempo quieres que dure una partida?" (pueden seleccionarse varias opciones)
-4. Experiencia: "¿Han jugado antes a juegos de mesa modernos?"
-5. Tipo de juegos: "¿Qué tipo de juegos crees que les podrían gustar más? (pueden seleccionarse varias opciones)"
+2. Jugadores: "¿Cuántas personas suelen jugar juntas?" (puedes seleccionar varias opciones)
+3. Duración: "¿Cuánto tiempo quieres que dure una partida?" (puedes seleccionar varias opciones)
+4. Experiencia: "¿Ha jugado antes a juegos de mesa modernos?"
+5. Tipo de juegos: "¿Qué tipo de juegos crees que le podrían gustar más? (puedes seleccionar varias opciones)"
 6. Presupuesto: "¿Tienes un presupuesto en mente?"
 7. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional)
 
@@ -1596,11 +1794,15 @@ IMPORTANTE:
         break;
       case 'experience':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Han jugado antes a juegos de mesa modernos?"';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Ha jugado antes a juegos de mesa modernos?"';
         break;
       case 'feeling':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)"';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué tipo de juegos crees que le podrían gustar más? (Puedes seleccionar varias opciones)"';
+        break;
+      case 'theme':
+        questionPrompt =
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué tipo de mundo o historia crees que le gustaría más? (Puedes seleccionar varias opciones)"';
         break;
       case 'budget':
         questionPrompt =
@@ -1647,13 +1849,16 @@ ${conversationContext}`;
     // Construir el mensaje directamente para las preguntas con indicaciones especiales
     // Esto asegura que el texto aparezca exactamente como queremos
     let finalMessage: string;
-    
+
     if (nextQuestionType === 'players') {
-      finalMessage = '¿Cuántas personas suelen jugar juntas? (Puedes seleccionar varias opciones)';
+      finalMessage =
+        '¿Cuántas personas suelen jugar juntas? (Puedes seleccionar varias opciones)';
     } else if (nextQuestionType === 'duration') {
-      finalMessage = '¿Cuánto tiempo quieres que dure una partida? (Puedes seleccionar varias opciones)';
+      finalMessage =
+        '¿Cuánto tiempo quieres que dure una partida? (Puedes seleccionar varias opciones)';
     } else if (nextQuestionType === 'feeling') {
-      finalMessage = '¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)';
+      finalMessage =
+        '¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)';
     } else {
       // Para otras preguntas, usar la IA
       const aiMessages = [
@@ -1666,7 +1871,7 @@ ${conversationContext}`;
         temperature: 0.8,
         maxTokens: 200,
       });
-      
+
       finalMessage = response.content;
     }
 

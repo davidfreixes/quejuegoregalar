@@ -8,6 +8,7 @@ export interface ChatPreferences {
   duration?: string[];
   experience?: string[];
   feeling?: string[];
+  theme?: string[];
   budget?: string[];
 }
 
@@ -18,6 +19,7 @@ export interface ProductFilters {
   maxDuration?: number | null;
   experienceLevel?: ('beginner' | 'intermediate' | 'advanced' | 'expert')[];
   feeling?: string[];
+  theme?: string[];
   priceRange?: ('<20' | '20-30' | '30-45' | '45+')[];
   ageRange?: string[];
 }
@@ -130,6 +132,34 @@ export function convertChatPreferencesToFilters(
     }
   }
 
+  // Theme
+  if (selectedOptions.theme && selectedOptions.theme.length > 0) {
+    const themes: string[] = [];
+
+    selectedOptions.theme.forEach((theme) => {
+      if (theme === 'Magia y fantasía') {
+        themes.push('fantasy');
+      } else if (theme === 'Espacio y futuro') {
+        themes.push('sci-fi');
+      } else if (theme === 'Exploración y aventuras') {
+        themes.push('adventure');
+      } else if (theme === 'Detectives y misterios') {
+        themes.push('mystery');
+      } else if (theme === 'Animales y naturaleza') {
+        themes.push('nature');
+      } else if (theme === 'Época histórica') {
+        themes.push('historical');
+      } else if (theme === 'Deportes y competición') {
+        themes.push('sports');
+      }
+      // "No lo sé" no añade ningún filtro específico
+    });
+
+    if (themes.length > 0) {
+      filters.theme = themes;
+    }
+  }
+
   // Budget
   if (selectedOptions.budget && selectedOptions.budget.length > 0) {
     const budget = selectedOptions.budget[0];
@@ -141,6 +171,8 @@ export function convertChatPreferencesToFilters(
       priceRanges.push('20-30');
     } else if (budget === '30–45 €') {
       priceRanges.push('30-45');
+    } else if (budget === '>45 €') {
+      priceRanges.push('45+');
     }
     // "Me da igual" no añade filtro de precio
 

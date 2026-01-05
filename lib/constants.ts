@@ -39,4 +39,3 @@ export const TEXT = {
 } as const;
 
 export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
-

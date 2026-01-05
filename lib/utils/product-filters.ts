@@ -71,6 +71,16 @@ export function applyProductFilters(
       }
     }
 
+    // Filtro por theme (tema/mundo)
+    if (filters.theme && filters.theme.length > 0) {
+      const hasMatchingTheme = filters.theme.some((theme) =>
+        product.theme.includes(theme)
+      );
+      if (!hasMatchingTheme) {
+        return false;
+      }
+    }
+
     // Filtro por rango de precio
     if (filters.priceRange && filters.priceRange.length > 0) {
       const hasMatchingPriceRange = filters.priceRange.includes(product.priceRange);

@@ -76,6 +76,7 @@ interface Message {
     | 'duration'
     | 'experience'
     | 'feeling'
+    | 'theme'
     | 'budget'
     | 'additional'
     | 'additional-info'
@@ -101,16 +102,24 @@ const QUESTION_OPTIONS = {
     'Reírse y sorprenderse',
     'No lo sé / algo sencillo',
   ],
-  budget: ['<20 €', '20–30 €', '30–45 €', 'Me da igual'],
+  theme: [
+    'Magia y fantasía',
+    'Espacio y futuro',
+    'Exploración y aventuras',
+    'Detectives y misterios',
+    'Animales y naturaleza',
+    'Época histórica',
+    'Deportes y competición',
+    'No lo sé',
+  ],
+  budget: ['<20 €', '20–30 €', '30–45 €', '>45 €', 'Me da igual'],
   additional: ['Sí, quiero añadir algo', 'No, ya está todo'],
 };
 
 // Tipos de preguntas que permiten múltiples selecciones
-const MULTIPLE_SELECTION_QUESTIONS: Array<'duration' | 'feeling' | 'players'> = [
-  'duration',
-  'feeling',
-  'players',
-];
+const MULTIPLE_SELECTION_QUESTIONS: Array<
+  'duration' | 'feeling' | 'players' | 'theme'
+> = ['duration', 'feeling', 'players', 'theme'];
 
 export default function ChatPage() {
   const router = useRouter();
@@ -568,8 +577,14 @@ export default function ChatPage() {
       const currentMessages = [...messages, userMessage];
       setMessages(currentMessages);
 
-      // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
-      if (questionType === 'budget' || questionType === 'additional') {
+      // Si es la última pregunta, agregar mensaje de búsqueda antes del loading
+      // Para 'additional', solo mostrar si el usuario seleccionó "No, ya está todo"
+      // Para 'additional-info', siempre mostrar porque es la última pregunta
+      const shouldShowSearchingMessage =
+        questionType === 'additional-info' ||
+        (questionType === 'additional' && option === 'No, ya está todo');
+
+      if (shouldShowSearchingMessage) {
         const searchingMessage: Message = {
           id: (Date.now() + 0.5).toString(),
           role: 'assistant',
@@ -606,8 +621,10 @@ export default function ChatPage() {
       return newState;
     });
 
-    // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
-    if (questionType === 'budget' || questionType === 'additional') {
+    // Si es la última pregunta, agregar mensaje de búsqueda antes del loading
+    // Para 'additional-info', siempre mostrar porque es la última pregunta
+    // Nota: 'additional' no es una pregunta de selección múltiple, pero por consistencia lo incluimos
+    if (questionType === 'additional-info') {
       const searchingMessage: Message = {
         id: (Date.now() + 0.5).toString(),
         role: 'assistant',
@@ -647,8 +664,9 @@ export default function ChatPage() {
       .pop();
     const questionType = lastAssistantMessage?.questionType || null;
 
-    // Si es la última pregunta (budget o additional), agregar mensaje de búsqueda antes del loading
-    if (questionType === 'budget' || questionType === 'additional' || questionType === 'additional-info') {
+    // Si es la última pregunta, agregar mensaje de búsqueda antes del loading
+    // Solo mostrar para 'additional-info' porque es la última pregunta cuando el usuario quiere añadir algo
+    if (questionType === 'additional-info') {
       const searchingMessage: Message = {
         id: (Date.now() + 0.5).toString(),
         role: 'assistant',
@@ -693,11 +711,12 @@ export default function ChatPage() {
         const userResponse = lastUserMessage?.content || '';
 
         // Si hay una siguiente pregunta, añadir un mensaje de feedback corto primero
-        // NO mostrar feedback después de la pregunta del presupuesto
+        // NO mostrar feedback después de la pregunta del presupuesto ni de la pregunta adicional
         if (
           data.nextQuestionType &&
           !data.recommendationsReady &&
-          questionType !== 'budget'
+          questionType !== 'budget' &&
+          questionType !== 'additional'
         ) {
           // Generar feedback contextual basado en la respuesta del usuario y el tipo de pregunta
           let feedbackMessage = '';
@@ -744,6 +763,16 @@ export default function ChatPage() {
                 Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'feeling') {
+            const feedbackOptions = [
+              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Genial! Entendido 😊',
+              '¡Perfecto! Continuemos... 😊',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'theme') {
             const feedbackOptions = [
               '¡Perfecto! Esto me ayuda mucho 😊',
               '¡Genial! Entendido 😊',
