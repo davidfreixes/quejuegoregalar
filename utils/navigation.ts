@@ -7,9 +7,9 @@ export const WEBSITE_NAVIGATION = {
   CHAT: '/chat',
   RESULTS: '/results',
   PRODUCTS: '/products',
+  CONTACT: '/contact',
   // Add more routes as needed
   // ABOUT: '/about',
-  // CONTACT: '/contact',
   // PRIVACY: '/privacy',
   // TERMS: '/terms',
 };
