@@ -5,13 +5,11 @@ import { useQueryParams } from '@client/hooks/useQueryParams';
 import {
   UserIcon,
   UserGroupIcon,
-  GiftIcon,
   FaceSmileIcon,
-  HeartIcon,
 } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
-export type AudienceType = 'me' | 'family' | 'friend' | 'child' | 'partner';
+export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
 
 interface AudienceButtonsProps {
   onSelect?: (audience: AudienceType, context: string) => void;
@@ -20,27 +18,6 @@ interface AudienceButtonsProps {
 
 const audienceOptions = [
   {
-    id: 'me' as AudienceType,
-    label: 'Para mí',
-    context: 'mi',
-    icon: UserIcon,
-    color: 'orange',
-  },
-  {
-    id: 'family' as AudienceType,
-    label: 'Para una familia',
-    context: 'familia',
-    icon: UserGroupIcon,
-    color: 'blue',
-  },
-  {
-    id: 'friend' as AudienceType,
-    label: 'Para un amigo',
-    context: 'amigo',
-    icon: GiftIcon,
-    color: 'purple',
-  },
-  {
     id: 'child' as AudienceType,
     label: 'Para un niño/a',
     context: 'niño',
@@ -48,11 +25,25 @@ const audienceOptions = [
     color: 'yellow',
   },
   {
-    id: 'partner' as AudienceType,
-    label: 'Para mi pareja',
-    context: 'pareja',
-    icon: HeartIcon,
-    color: 'pink',
+    id: 'teenager' as AudienceType,
+    label: 'Para un adolescente',
+    context: 'adolescente',
+    icon: UserIcon,
+    color: 'orange',
+  },
+  {
+    id: 'adult' as AudienceType,
+    label: 'Para un adulto',
+    context: 'adulto',
+    icon: UserIcon,
+    color: 'blue',
+  },
+  {
+    id: 'family' as AudienceType,
+    label: 'Para una familia',
+    context: 'familia',
+    icon: UserGroupIcon,
+    color: 'purple',
   },
 ];
 

@@ -26,10 +26,10 @@ export const TEXT = {
     button: 'EMPEZAR',
   },
   audience: {
+    child: 'Para un niño/a',
+    teenager: 'Para un adolescente',
+    adult: 'Para un adulto',
     family: 'Para una familia',
-    friend: 'Para un amigo',
-    child: 'Para un niño',
-    partner: 'Para mi pareja',
   },
   features: {
     wellRated: 'Bien valorados',
@@ -38,5 +38,5 @@ export const TEXT = {
   },
 } as const;
 
-export type AudienceType = 'family' | 'friend' | 'child' | 'partner';
+export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
 
