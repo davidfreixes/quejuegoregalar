@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/router';
+import { useQueryParams } from '@client/hooks/useQueryParams';
 import {
   UserIcon,
   UserGroupIcon,
@@ -51,17 +51,11 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
   onSelect,
   className = '',
 }) => {
-  const router = useRouter();
+  const { navigateWithQuery } = useQueryParams<{ context: string }>();
 
   const handleClick = (audience: AudienceType, context: string) => {
-    // Construir la URL manualmente para asegurar que funcione en producción
-    // Esto evita problemas con router.push que pueden perder query params en producción
-    const url = `${WEBSITE_NAVIGATION.CHAT}?context=${encodeURIComponent(
-      context
-    )}`;
-
-    // Usar router.push con la URL completa
-    router.push(url);
+    // Usar navigateWithQuery que construye la URL manualmente para producción
+    navigateWithQuery(WEBSITE_NAVIGATION.CHAT, { context });
 
     if (onSelect) {
       onSelect(audience, context);
@@ -71,7 +65,7 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
   return (
     <div className={`${className}`}>
       <p className="text-center text-xs font-medium text-slate-600 mb-3">
-        O elige una opción rápida:
+        ¿Para quién va dirigido el juego?
       </p>
       <div className="flex flex-wrap gap-2 justify-center">
         {audienceOptions.map((option) => {

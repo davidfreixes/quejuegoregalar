@@ -46,20 +46,37 @@ export const useQueryParams = <T extends { [key: string]: unknown }>(): {
   };
 
   const navigateWithQuery = (pathname: string, query: Partial<T>) => {
-    // Construir la URL manualmente con query params para asegurar que funcione en producción
-    // Esto evita problemas con router.push que pueden perder query params en producción
-    const queryString = Object.keys(query)
-      .filter((key) => query[key] !== undefined && query[key] !== null)
-      .map((key) => {
-        const value = String(query[key]);
-        return `${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
-      })
+    // Normalizar los valores del query a strings y filtrar undefined/null
+    const normalizedQuery = Object.keys(query).reduce((acc, key) => {
+      const value = query[key];
+      if (value !== undefined && value !== null) {
+        (acc as any)[key] = String(value);
+      }
+      return acc;
+    }, {} as Partial<T>);
+
+    // Construir la URL con query params para usar como 'as' parameter
+    // Esto asegura que la URL visible en el navegador incluya los query params
+    const queryString = Object.keys(normalizedQuery)
+      .map(
+        (key) =>
+          `${encodeURIComponent(key)}=${encodeURIComponent(
+            String(normalizedQuery[key])
+          )}`
+      )
       .join('&');
+    const asPath = queryString ? `${pathname}?${queryString}` : pathname;
 
-    const url = queryString ? `${pathname}?${queryString}` : pathname;
-
-    // Usar router.push con la URL completa para asegurar que los query params se incluyan
-    router.push(url);
+    // Usar router.push con pathname/query y también especificar 'as' para la URL visible
+    // Esto es más confiable en producción
+    router.push(
+      {
+        pathname,
+        query: normalizedQuery as any,
+      },
+      asPath,
+      { shallow: false }
+    );
   };
 
   const clearQueryParam = (key: keyof T) => {
