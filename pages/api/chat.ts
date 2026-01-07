@@ -21,6 +21,7 @@ export interface ChatMessage {
   content: string;
   questionType?:
     | 'recipient'
+    | 'child-age'
     | 'players'
     | 'duration'
     | 'experience'
@@ -42,6 +43,7 @@ export interface ChatResponse {
   message?: string;
   nextQuestionType?:
     | 'recipient'
+    | 'child-age'
     | 'players'
     | 'duration'
     | 'experience'
@@ -126,6 +128,7 @@ const QUESTION_OPTIONS = {
     'Para un adulto',
     'Para una familia',
   ],
+  'child-age': ['2-4 años', '5-7 años', '8-11 años'],
   players: ['Solo', '2 personas', '3–4 personas', '5 o más', 'No lo sé'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
@@ -875,6 +878,7 @@ export default async function handler(
     const assistantMessages = messages.filter((m) => m.role === 'assistant');
     const collectedInfo: Record<string, boolean> = {
       recipient: false,
+      'child-age': false, // Solo se usa cuando recipient es "Para un niño/a"
       players: false,
       duration: false,
       experience: false,
@@ -888,7 +892,8 @@ export default async function handler(
     // Extraer preferencias de los mensajes del usuario
     const preferences: {
       recipient?: string;
-      age?: string; // Se asigna automáticamente según el destinatario
+      childAge?: string; // Rango de edad específico para niños (2-4, 5-7, 8-11)
+      age?: string; // Se asigna automáticamente según el destinatario o childAge
       players?: string | string[];
       duration?: string | string[];
       experience?: string;
@@ -976,7 +981,7 @@ export default async function handler(
                 selections.length > 1 ? selections : selections[0] || '';
             }
           } else if (lastQuestionType === 'recipient') {
-            // Cuando se selecciona el destinatario, asignar edad automáticamente
+            // Cuando se selecciona el destinatario
             collectedInfo.recipient = true; // Marcar como completado
             const recipient = Array.isArray(interpretedResponse)
               ? interpretedResponse[0]
@@ -984,6 +989,7 @@ export default async function handler(
             preferences.recipient = recipient; // Almacenar la respuesta interpretada
 
             // Asignar edad automáticamente según el destinatario
+            // EXCEPTO para niños, que preguntaremos el rango de edad específico
             if (recipient === 'Para una familia') {
               // Para familia, usar 'Familia' que incluye todas las edades
               preferences.age = 'Familia';
@@ -993,13 +999,12 @@ export default async function handler(
                 preferences.age
               );
             } else if (recipient === 'Para un niño/a') {
-              // Para niños, usar 'Familia' que incluye todas las edades (2-4, 5-7, 8-11, 12+)
-              // Esto permite recomendar juegos apropiados para cualquier edad infantil
-              preferences.age = 'Familia';
-              collectedInfo.age = true;
+              // Para niños, NO asignar edad automáticamente
+              // Se preguntará el rango de edad específico con la pregunta 'child-age'
               console.log(
-                'Age automatically assigned for child: Familia (all ages)'
+                'Child selected - will ask for specific age range'
               );
+              // No asignamos edad ni marcamos collectedInfo.age = true
             } else if (
               recipient === 'Para un adolescente' ||
               recipient === 'Para un adulto'
@@ -1020,6 +1025,28 @@ export default async function handler(
                 preferences.age
               );
             }
+          } else if (lastQuestionType === 'child-age') {
+            // Cuando se responde la edad del niño
+            collectedInfo['child-age'] = true;
+            const childAgeResponse = Array.isArray(interpretedResponse)
+              ? interpretedResponse[0]
+              : interpretedResponse;
+            preferences.childAge = childAgeResponse;
+            
+            // Mapear la respuesta a un formato de edad compatible con el filtro
+            const childAgeMapping: Record<string, string> = {
+              '2-4 años': '2–4 años',
+              '5-7 años': '5–7 años',
+              '8-11 años': '8–11 años',
+            };
+            preferences.age = childAgeMapping[childAgeResponse] || '8–11 años';
+            collectedInfo.age = true;
+            console.log(
+              'Child age set:',
+              childAgeResponse,
+              '-> filter age:',
+              preferences.age
+            );
           } else if (lastQuestionType === 'experience') {
             preferences.experience = Array.isArray(interpretedResponse)
               ? interpretedResponse[0]
@@ -1166,7 +1193,7 @@ export default async function handler(
                   selections.length > 1 ? selections : selections[0] || '';
               }
             } else if (questionType === 'recipient') {
-              // Cuando se selecciona el destinatario, asignar edad automáticamente
+              // Cuando se selecciona el destinatario
               collectedInfo.recipient = true; // Marcar como completado
               const recipient = Array.isArray(interpretedResponse)
                 ? interpretedResponse[0]
@@ -1174,6 +1201,7 @@ export default async function handler(
               preferences.recipient = recipient; // Almacenar la respuesta interpretada
 
               // Asignar edad automáticamente según el destinatario
+              // EXCEPTO para niños, que preguntaremos el rango de edad específico
               if (recipient === 'Para una familia') {
                 // Para familia, usar 'Familia' que incluye todas las edades
                 preferences.age = 'Familia';
@@ -1183,12 +1211,12 @@ export default async function handler(
                   preferences.age
                 );
               } else if (recipient === 'Para un niño/a') {
-                // Para niños, usar 'Familia' que incluye todas las edades (2-4, 5-7, 8-11, 12+)
-                preferences.age = 'Familia';
-                collectedInfo.age = true;
+                // Para niños, NO asignar edad automáticamente
+                // Se preguntará el rango de edad específico con la pregunta 'child-age'
                 console.log(
-                  'Age automatically assigned for child (from previous message): Familia (all ages)'
+                  'Child selected (from previous message) - will ask for specific age range'
                 );
+                // No asignamos edad ni marcamos collectedInfo.age = true
               } else if (
                 recipient === 'Para un adolescente' ||
                 recipient === 'Para un adulto'
@@ -1209,6 +1237,28 @@ export default async function handler(
                   preferences.age
                 );
               }
+            } else if (questionType === 'child-age') {
+              // Cuando se responde la edad del niño
+              collectedInfo['child-age'] = true;
+              const childAgeResponse = Array.isArray(interpretedResponse)
+                ? interpretedResponse[0]
+                : interpretedResponse;
+              preferences.childAge = childAgeResponse;
+              
+              // Mapear la respuesta a un formato de edad compatible con el filtro
+              const childAgeMapping: Record<string, string> = {
+                '2-4 años': '2–4 años',
+                '5-7 años': '5–7 años',
+                '8-11 años': '8–11 años',
+              };
+              preferences.age = childAgeMapping[childAgeResponse] || '8–11 años';
+              collectedInfo.age = true;
+              console.log(
+                'Child age set (from previous message):',
+                childAgeResponse,
+                '-> filter age:',
+                preferences.age
+              );
             } else if (questionType === 'players') {
               // Para players, manejar múltiples selecciones igual que duration y feeling
               let selections: string[];
@@ -1281,6 +1331,7 @@ export default async function handler(
     // Determinar la siguiente pregunta
     let nextQuestionType:
       | 'recipient'
+      | 'child-age'
       | 'age'
       | 'players'
       | 'duration'
@@ -1303,12 +1354,22 @@ export default async function handler(
         nextQuestionType = null;
       }
     } else {
-      // Lógica normal: seguir la secuencia de preguntas
-      // La edad se asigna automáticamente según el destinatario, no se pregunta
-      for (const questionType of QUESTION_SEQUENCE) {
-        if (!collectedInfo[questionType]) {
-          nextQuestionType = questionType;
-          break;
+      // Lógica especial: si se seleccionó "Para un niño/a" y aún no se ha preguntado la edad del niño
+      if (
+        preferences.recipient === 'Para un niño/a' &&
+        !collectedInfo['child-age'] &&
+        collectedInfo.recipient
+      ) {
+        // Preguntar el rango de edad del niño
+        nextQuestionType = 'child-age';
+      } else {
+        // Lógica normal: seguir la secuencia de preguntas
+        // La edad se asigna automáticamente según el destinatario (excepto para niños), no se pregunta
+        for (const questionType of QUESTION_SEQUENCE) {
+          if (!collectedInfo[questionType]) {
+            nextQuestionType = questionType;
+            break;
+          }
         }
       }
     }
@@ -1784,6 +1845,10 @@ IMPORTANTE:
         questionPrompt =
           'Haz SOLO esta pregunta directa, sin texto adicional: "¿Para quién va dirigido el juego?"';
         break;
+      case 'child-age':
+        questionPrompt =
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué edad tiene el niño/a?"';
+        break;
       case 'players':
         questionPrompt =
           'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuántas personas suelen jugar juntas?" (Puedes seleccionar varias opciones)';
@@ -1834,8 +1899,10 @@ IMPORTANTE:
       .join('\n');
 
     const questionNumber =
-      nextQuestionType && nextQuestionType !== 'additional-info'
-        ? QUESTION_SEQUENCE.indexOf(nextQuestionType) + 1
+      nextQuestionType && nextQuestionType !== 'additional-info' && nextQuestionType !== 'child-age'
+        ? QUESTION_SEQUENCE.indexOf(nextQuestionType as typeof QUESTION_SEQUENCE[number]) + 1
+        : nextQuestionType === 'child-age'
+        ? 1.5 // child-age es entre recipient (1) y players (2)
         : nextQuestionType === 'additional-info'
         ? QUESTION_SEQUENCE.length + 1
         : 0;
@@ -1853,6 +1920,9 @@ ${conversationContext}`;
     switch (nextQuestionType) {
       case 'recipient':
         finalMessage = '¿Para quién va dirigido el juego?';
+        break;
+      case 'child-age':
+        finalMessage = '¿Qué edad tiene el niño/a?';
         break;
       case 'players':
         finalMessage =

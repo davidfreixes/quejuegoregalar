@@ -74,6 +74,7 @@ interface Message {
   timestamp: Date;
   questionType?:
     | 'recipient'
+    | 'child-age'
     | 'players'
     | 'duration'
     | 'experience'
@@ -93,6 +94,7 @@ const QUESTION_OPTIONS = {
     'Para un adulto',
     'Para una familia',
   ],
+  'child-age': ['2-4 años', '5-7 años', '8-11 años'],
   players: ['Solo', '2 personas', '3–4 personas', '5 o más', 'No lo sé'],
   duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
   experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
@@ -727,9 +729,21 @@ export default function ChatPage() {
           // Feedback según el tipo de pregunta respondida
           if (questionType === 'recipient') {
             const feedbackOptions = [
-              '¡Perfecto! Va a estar encantad@ 😊',
-              '¡Genial! Vamos bien 😊',
-              '¡Perfecto! Esto me ayuda mucho 😊',
+              '¡Perfecto! Va a estar encantad@ 🎁',
+              '¡Genial! Vamos bien 👍',
+              '¡Estupendo! Esto me ayuda mucho ✨',
+              '¡Muy bien! Sigamos 🎯',
+            ];
+            feedbackMessage =
+              feedbackOptions[
+                Math.floor(Math.random() * feedbackOptions.length)
+              ];
+          } else if (questionType === 'child-age') {
+            const feedbackOptions = [
+              '¡Perfecto! Buscaré juegos para esa edad 🧒',
+              '¡Genial! Tengo juegos perfectos para esa edad 🎲',
+              '¡Estupendo! Vamos a encontrar algo ideal ✨',
+              '¡Muy bien! Sé exactamente qué buscar 🎯',
             ];
             feedbackMessage =
               feedbackOptions[
@@ -737,9 +751,10 @@ export default function ChatPage() {
               ];
           } else if (questionType === 'players') {
             const feedbackOptions = [
-              '¡Perfecto! Esto me ayuda mucho 😊',
-              '¡Genial! Sigamos... 😊',
-              '¡Perfecto! Continuemos... 😊',
+              '¡Perfecto! Esto me ayuda mucho 👥',
+              '¡Genial! Sigamos... 👍',
+              '¡Entendido! Continuemos 🎯',
+              '¡Muy bien! Casi lo tenemos ✨',
             ];
             feedbackMessage =
               feedbackOptions[
@@ -747,9 +762,10 @@ export default function ChatPage() {
               ];
           } else if (questionType === 'duration') {
             const feedbackOptions = [
-              '¡Perfecto! Esto me ayuda mucho 😊',
-              '¡Genial! Entendido 😊',
-              '¡Perfecto! Continuemos... 😊',
+              '¡Perfecto! Esto me ayuda mucho ⏱️',
+              '¡Genial! Entendido 👍',
+              '¡Muy bien! Continuemos 🎲',
+              '¡Estupendo! Vamos progresando ✨',
             ];
             feedbackMessage =
               feedbackOptions[
@@ -757,9 +773,10 @@ export default function ChatPage() {
               ];
           } else if (questionType === 'experience') {
             const feedbackOptions = [
-              '¡Perfecto! Esto me ayuda mucho 😊',
-              '¡Genial! Entendido 😊',
-              '¡Perfecto! Continuemos... 😊',
+              '¡Perfecto! Buscaré algo adecuado 🎯',
+              '¡Genial! Entendido 👍',
+              '¡Muy bien! Ya casi terminamos ✨',
+              '¡Estupendo! Eso ayuda mucho 🎲',
             ];
             feedbackMessage =
               feedbackOptions[
@@ -767,9 +784,10 @@ export default function ChatPage() {
               ];
           } else if (questionType === 'feeling') {
             const feedbackOptions = [
-              '¡Perfecto! Esto me ayuda mucho 😊',
-              '¡Genial! Entendido 😊',
-              '¡Perfecto! Continuemos... 😊',
+              '¡Perfecto! Me encanta saberlo 🎮',
+              '¡Genial! Entendido 👍',
+              '¡Muy bien! Quedan pocas preguntas ✨',
+              '¡Estupendo! Esto define mucho 🎯',
             ];
             feedbackMessage =
               feedbackOptions[
@@ -777,9 +795,10 @@ export default function ChatPage() {
               ];
           } else if (questionType === 'theme') {
             const feedbackOptions = [
-              '¡Perfecto! Esto me ayuda mucho 😊',
-              '¡Genial! Entendido 😊',
-              '¡Perfecto! Continuemos... 😊',
+              '¡Perfecto! Gran elección 🌟',
+              '¡Genial! Ya casi tenemos todo 👍',
+              '¡Muy bien! Solo una pregunta más ✨',
+              '¡Estupendo! Me encanta ese estilo 🎲',
             ];
             feedbackMessage =
               feedbackOptions[

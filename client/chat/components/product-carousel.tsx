@@ -181,17 +181,17 @@ export default function ProductCarousel({
                       </div>
                     )}
 
-                    {/* Rating */}
+                    {/* Rating BGG (escala 1-10) */}
                     {product.rankingInfo.bayesaverage && (
                       <div className="flex items-center gap-1 text-xs">
                         <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                         <span className="font-semibold text-slate-700">
-                          {product.rankingInfo.bayesaverage.toFixed(2)}
+                          {(product.rankingInfo.bayesaverage / 100).toFixed(1)}/10
                         </span>
                         {product.rankingInfo.usersrated && (
                           <span className="text-slate-500">
                             ({product.rankingInfo.usersrated.toLocaleString()}{' '}
-                            valoraciones)
+                            votos)
                           </span>
                         )}
                       </div>
