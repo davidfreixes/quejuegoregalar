@@ -2119,9 +2119,12 @@ export function interpretBudgetRange(
   const normalized = text.toLowerCase().trim();
 
   // Si coincide exactamente con una opción predefinida, usar el mapeo estándar
+  // Soportar tanto guiones cortos (-) como largos (–) por compatibilidad
   const budgetMapping: Record<string, ('<20' | '20-30' | '30-45' | '45+')[]> = {
     '<20 €': ['<20'],
+    '20-30 €': ['20-30'],
     '20–30 €': ['20-30'],
+    '30-45 €': ['30-45'],
     '30–45 €': ['30-45'],
     '>45 €': ['45+'],
     'me da igual': ['<20', '20-30', '30-45', '45+'],
@@ -2252,8 +2255,12 @@ export function filterProductsByPreferences(preferences: {
   // Filtrar por edad
   if (preferences.age) {
     const ageMapping: Record<string, string[]> = {
+      // Soportar tanto guiones cortos (-) como largos (–) por compatibilidad
+      '2-4 años': ['2-4'],
       '2–4 años': ['2-4'],
+      '5-7 años': ['5-7'],
       '5–7 años': ['5-7'],
+      '8-11 años': ['8-11'],
       '8–11 años': ['8-11'],
       '12+ años': ['12+'],
       Familia: ['2-4', '5-7', '8-11', '12+', 'familia'], // Incluir todas las edades para juegos familiares
@@ -2458,15 +2465,23 @@ export function filterProductsByPreferences(preferences: {
       targetBudgets = preferences.budget;
     } else {
       // Si es un string, usar el mapeo estándar o interpretar
+      // Soportar tanto guiones cortos (-) como largos (–) por compatibilidad
       const budgetMapping: Record<
         string,
         ('<20' | '20-30' | '30-45' | '45+')[]
       > = {
         '<20 €': ['<20'],
-        '20–30 €': ['20-30'], // Solo juegos entre 20 y 30 euros
-        '30–45 €': ['30-45'], // Solo juegos entre 30 y 45 euros
+        '<20': ['<20'],
+        '20-30 €': ['20-30'],
+        '20–30 €': ['20-30'],
+        '20-30': ['20-30'],
+        '30-45 €': ['30-45'],
+        '30–45 €': ['30-45'],
+        '30-45': ['30-45'],
         '>45 €': ['45+'],
+        '45+': ['45+'],
         'Me da igual': ['<20', '20-30', '30-45', '45+'],
+        'me da igual': ['<20', '20-30', '30-45', '45+'],
       };
       targetBudgets = budgetMapping[preferences.budget] || [];
 

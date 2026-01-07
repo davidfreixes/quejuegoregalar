@@ -936,24 +936,38 @@ export default async function handler(
           // Para otras preguntas, marcar como completado normalmente
           collectedInfo[lastQuestionType] = true;
 
-          // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
-          const interpretedResponse = await interpretUserResponseWithAI(
-            lastUserMessage.content,
-            lastQuestionType,
-            aiService
-          );
-          console.log(`Interpreted response for ${lastQuestionType}:`, {
-            original: lastUserMessage.content,
-            interpreted: interpretedResponse,
-          });
-
-          // Para preguntas de selección múltiple, procesar las opciones separadas por comas
-          if (
+          // Para preguntas de selección múltiple, verificar si son opciones predefinidas
+          const isMultipleSelectionQuestion = 
             lastQuestionType === 'duration' ||
             lastQuestionType === 'feeling' ||
             lastQuestionType === 'players' ||
-            lastQuestionType === 'theme'
-          ) {
+            lastQuestionType === 'theme' ||
+            lastQuestionType === 'budget';
+
+          let interpretedResponse: string | string[];
+          
+          // Si el mensaje contiene comas, son probablemente opciones predefinidas seleccionadas
+          // Usar directamente sin pasar por el AI
+          if (isMultipleSelectionQuestion && lastUserMessage.content.includes(',')) {
+            interpretedResponse = lastUserMessage.content;
+            console.log(`Using direct response for ${lastQuestionType} (multiple selection):`, {
+              original: lastUserMessage.content,
+            });
+          } else {
+            // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
+            interpretedResponse = await interpretUserResponseWithAI(
+              lastUserMessage.content,
+              lastQuestionType,
+              aiService
+            );
+            console.log(`Interpreted response for ${lastQuestionType}:`, {
+              original: lastUserMessage.content,
+              interpreted: interpretedResponse,
+            });
+          }
+
+          // Para preguntas de selección múltiple, procesar las opciones separadas por comas
+          if (isMultipleSelectionQuestion) {
             let selections: string[];
 
             // Si la respuesta interpretada es un array, usarlo directamente
@@ -979,6 +993,21 @@ export default async function handler(
             } else if (lastQuestionType === 'theme') {
               preferences.theme =
                 selections.length > 1 ? selections : selections[0] || '';
+            } else if (lastQuestionType === 'budget') {
+              // Para budget, convertir las opciones a rangos
+              const budgetSelections = selections.map((s): '<20' | '20-30' | '30-45' | '45+' | string => {
+                // Mapear opciones de texto a rangos internos
+                if (s.includes('<20') || s.includes('menos de 20')) return '<20';
+                if (s.includes('20') && s.includes('30')) return '20-30';
+                if (s.includes('30') && s.includes('45')) return '30-45';
+                if (s.includes('>45') || s.includes('más de 45')) return '45+';
+                if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
+                return s;
+              });
+              preferences.budget =
+                budgetSelections.length > 1 
+                  ? (budgetSelections as ('<20' | '20-30' | '30-45' | '45+')[])
+                  : budgetSelections[0] || '';
             }
           } else if (lastQuestionType === 'recipient') {
             // Cuando se selecciona el destinatario
@@ -1034,12 +1063,13 @@ export default async function handler(
             preferences.childAge = childAgeResponse;
             
             // Mapear la respuesta a un formato de edad compatible con el filtro
+            // Usar guiones cortos (-) que es el estándar
             const childAgeMapping: Record<string, string> = {
-              '2-4 años': '2–4 años',
-              '5-7 años': '5–7 años',
-              '8-11 años': '8–11 años',
+              '2-4 años': '2-4 años',
+              '5-7 años': '5-7 años',
+              '8-11 años': '8-11 años',
             };
-            preferences.age = childAgeMapping[childAgeResponse] || '8–11 años';
+            preferences.age = childAgeMapping[childAgeResponse] || '8-11 años';
             collectedInfo.age = true;
             console.log(
               'Child age set:',
@@ -1064,29 +1094,6 @@ export default async function handler(
             }
             preferences.theme =
               selections.length > 1 ? selections : selections[0] || '';
-          } else if (lastQuestionType === 'budget') {
-            // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
-            // usar los rangos interpretados directamente
-            const budgetResponse = Array.isArray(interpretedResponse)
-              ? interpretedResponse[0]
-              : interpretedResponse;
-
-            // Verificar si es una opción predefinida o texto libre
-            const predefinedOptions = [
-              '<20 €',
-              '20–30 €',
-              '30–45 €',
-              '>45 €',
-              'Me da igual',
-            ];
-            if (predefinedOptions.includes(budgetResponse)) {
-              preferences.budget = budgetResponse;
-            } else {
-              // Si es texto libre, usar los rangos interpretados directamente
-              const ranges = interpretBudgetRange(lastUserMessage.content);
-              preferences.budget = ranges as any; // Cast necesario para el tipo
-              console.log('Budget interpreted as ranges:', ranges);
-            }
           }
         }
       }
@@ -1164,7 +1171,8 @@ export default async function handler(
               questionType === 'duration' ||
               questionType === 'feeling' ||
               questionType === 'players' ||
-              questionType === 'theme'
+              questionType === 'theme' ||
+              questionType === 'budget'
             ) {
               let selections: string[];
 
@@ -1191,6 +1199,20 @@ export default async function handler(
               } else if (questionType === 'theme') {
                 preferences.theme =
                   selections.length > 1 ? selections : selections[0] || '';
+              } else if (questionType === 'budget') {
+                // Para budget, convertir las opciones a rangos
+                const budgetSelections = selections.map((s): '<20' | '20-30' | '30-45' | '45+' | string => {
+                  if (s.includes('<20') || s.includes('menos de 20')) return '<20';
+                  if (s.includes('20') && s.includes('30')) return '20-30';
+                  if (s.includes('30') && s.includes('45')) return '30-45';
+                  if (s.includes('>45') || s.includes('más de 45')) return '45+';
+                  if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
+                  return s;
+                });
+                preferences.budget =
+                  budgetSelections.length > 1 
+                    ? (budgetSelections as ('<20' | '20-30' | '30-45' | '45+')[])
+                    : budgetSelections[0] || '';
               }
             } else if (questionType === 'recipient') {
               // Cuando se selecciona el destinatario
@@ -1246,12 +1268,13 @@ export default async function handler(
               preferences.childAge = childAgeResponse;
               
               // Mapear la respuesta a un formato de edad compatible con el filtro
+              // Usar guiones cortos (-) que es el estándar
               const childAgeMapping: Record<string, string> = {
-                '2-4 años': '2–4 años',
-                '5-7 años': '5–7 años',
-                '8-11 años': '8–11 años',
+                '2-4 años': '2-4 años',
+                '5-7 años': '5-7 años',
+                '8-11 años': '8-11 años',
               };
-              preferences.age = childAgeMapping[childAgeResponse] || '8–11 años';
+              preferences.age = childAgeMapping[childAgeResponse] || '8-11 años';
               collectedInfo.age = true;
               console.log(
                 'Child age set (from previous message):',
@@ -1289,32 +1312,6 @@ export default async function handler(
               }
               preferences.theme =
                 selections.length > 1 ? selections : selections[0] || '';
-            } else if (questionType === 'budget') {
-              // Para presupuesto, si la respuesta interpretada no coincide con una opción predefinida,
-              // usar los rangos interpretados directamente
-              const budgetResponse = Array.isArray(interpretedResponse)
-                ? interpretedResponse[0]
-                : interpretedResponse;
-
-              // Verificar si es una opción predefinida o texto libre
-              const predefinedOptions = [
-                '<20 €',
-                '20–30 €',
-                '30–45 €',
-                '>45 €',
-                'Me da igual',
-              ];
-              if (predefinedOptions.includes(budgetResponse)) {
-                preferences.budget = budgetResponse;
-              } else {
-                // Si es texto libre, usar los rangos interpretados directamente
-                const ranges = interpretBudgetRange(msg.content);
-                preferences.budget = ranges as any; // Cast necesario para el tipo
-                console.log(
-                  'Budget interpreted as ranges (from previous message):',
-                  ranges
-                );
-              }
             }
           }
         }
