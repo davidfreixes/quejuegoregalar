@@ -1871,7 +1871,7 @@ IMPORTANTE:
         break;
       case 'budget':
         questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Tienes un presupuesto en mente?"';
+          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuál es tu presupuesto?" (Puedes seleccionar varias opciones)';
         break;
       case 'additional':
         questionPrompt =
@@ -1944,7 +1944,7 @@ ${conversationContext}`;
           '¿Qué tipo de mundo o historia crees que le gustaría más? (Puedes seleccionar varias opciones)';
         break;
       case 'budget':
-        finalMessage = '¿Cuál es tu presupuesto en mente?';
+        finalMessage = '¿Cuál es tu presupuesto? (Puedes seleccionar varias opciones)';
         break;
       case 'additional':
         finalMessage = '¿Quieres añadir algo más?';

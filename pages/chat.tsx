@@ -9,7 +9,7 @@ import ProductCarousel, {
 } from '@client/chat/components/product-carousel';
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
-import { PaperAirplaneIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { PaperAirplaneIcon, ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 
 const CHAT_STORAGE_KEY = 'chatSession';
@@ -122,8 +122,8 @@ const QUESTION_OPTIONS = {
 
 // Tipos de preguntas que permiten múltiples selecciones
 const MULTIPLE_SELECTION_QUESTIONS: Array<
-  'duration' | 'feeling' | 'players' | 'theme'
-> = ['duration', 'feeling', 'players', 'theme'];
+  'duration' | 'feeling' | 'players' | 'theme' | 'budget'
+> = ['duration', 'feeling', 'players', 'theme', 'budget'];
 
 export default function ChatPage() {
   const router = useRouter();
@@ -546,7 +546,7 @@ export default function ChatPage() {
 
   const handleOptionClick = (option: string, questionType: string) => {
     const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
-      questionType as 'duration' | 'feeling' | 'players'
+      questionType as 'duration' | 'feeling' | 'players' | 'theme' | 'budget'
     );
 
     if (allowsMultiple) {
@@ -1036,6 +1036,73 @@ export default function ChatPage() {
     }, 100);
   };
 
+  // Función para saltar/pasar una pregunta (selecciona todas las opciones o usa opción de skip)
+  const handleSkipQuestion = (questionType: string) => {
+    if (isLoading || isInitializing) return;
+
+    const options = getOptionsForQuestion(questionType);
+    if (!options || options.length === 0) return;
+
+    // Para preguntas que ya tienen opción "No lo sé" o similar, usar esa opción
+    const skipOption = options.find(
+      (opt) =>
+        opt.toLowerCase().includes('no lo sé') ||
+        opt.toLowerCase().includes('me da igual') ||
+        opt.toLowerCase().includes('ya está todo')
+    );
+
+    const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
+      questionType as 'duration' | 'feeling' | 'players' | 'theme' | 'budget'
+    );
+
+    if (skipOption && !allowsMultiple) {
+      // Para selección única con opción de skip, usar esa opción
+      handleOptionClick(skipOption, questionType);
+    } else {
+      // Para selección múltiple o preguntas sin opción de skip:
+      // Mostrar "Sin preferencia" al usuario pero enviar todas las opciones al backend
+      const allOptions = options.join(', ');
+      
+      // Mensaje visual para el usuario
+      const displayMessage: Message = {
+        id: Date.now().toString(),
+        role: 'user',
+        content: 'Sin preferencia',
+        timestamp: new Date(),
+      };
+      
+      // Mensaje para el backend (con todas las opciones)
+      const backendMessage: Message = {
+        id: Date.now().toString(),
+        role: 'user',
+        content: allOptions, // Todas las opciones para que no se filtre
+        timestamp: new Date(),
+      };
+      
+      // Mostrar al usuario el mensaje simple
+      const displayMessages = [...messages, displayMessage];
+      setMessages(displayMessages);
+      
+      // Limpiar selecciones
+      setSelectedOptions((prev) => {
+        const newState = { ...prev };
+        delete newState[questionType];
+        return newState;
+      });
+      
+      // Enviar al servidor con todas las opciones
+      const backendMessages = [...messages, backendMessage];
+      sendMessage(backendMessages, questionType);
+    }
+  };
+
+  // Verificar si se puede saltar una pregunta
+  const canSkipQuestion = (questionType: string | null | undefined): boolean => {
+    if (!questionType) return false;
+    // No permitir saltar recipient ni child-age
+    return questionType !== 'recipient' && questionType !== 'child-age';
+  };
+
   // Verificar si se puede volver atrás para un mensaje específico (la pregunta actual sin respuesta)
   const canGoBackForMessage = (messageIndex: number): boolean => {
     if (messages.length === 0 || isLoading || isInitializing) return false;
@@ -1351,11 +1418,11 @@ export default function ChatPage() {
                       {message.content}
                     </p>
 
-                    {/* Botón Volver Atrás - Solo para mensajes del asistente con pregunta actual */}
+                    {/* Botones de navegación - Solo para mensajes del asistente con pregunta actual */}
                     {message.role === 'assistant' &&
                       message.questionType &&
                       canGoBackForMessage(index) && (
-                        <div className="mt-2 pt-1 border-t border-slate-200/60">
+                        <div className="mt-2 pt-1 border-t border-slate-200/60 flex items-center justify-between gap-4">
                           <button
                             onClick={handleGoBack}
                             disabled={isLoading || isInitializing}
@@ -1364,6 +1431,16 @@ export default function ChatPage() {
                             <ArrowLeftIcon className="w-3 h-3" />
                             <span>Volver respuesta anterior</span>
                           </button>
+                          {canSkipQuestion(message.questionType) && (
+                            <button
+                              onClick={() => handleSkipQuestion(message.questionType!)}
+                              disabled={isLoading || isInitializing}
+                              className="cursor-pointer gap-2 inline-flex items-center text-xs font-medium text-slate-600 hover:text-orange-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <span>Pasar pregunta</span>
+                              <ArrowRightIcon className="w-3 h-3" />
+                            </button>
+                          )}
                         </div>
                       )}
                   </div>
