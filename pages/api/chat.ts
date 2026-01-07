@@ -1846,33 +1846,53 @@ IMPORTANTE: Haz EXACTAMENTE esta pregunta, sin modificaciones ni texto adicional
 Conversación hasta ahora:
 ${conversationContext}`;
 
-    // Construir el mensaje directamente para las preguntas con indicaciones especiales
-    // Esto asegura que el texto aparezca exactamente como queremos
+    // Construir el mensaje directamente para todas las preguntas con texto predefinido
+    // Esto evita errores de la IA generando preguntas incorrectas
     let finalMessage: string;
 
-    if (nextQuestionType === 'players') {
-      finalMessage =
-        '¿Cuántas personas suelen jugar juntas? (Puedes seleccionar varias opciones)';
-    } else if (nextQuestionType === 'duration') {
-      finalMessage =
-        '¿Cuánto tiempo quieres que dure una partida? (Puedes seleccionar varias opciones)';
-    } else if (nextQuestionType === 'feeling') {
-      finalMessage =
-        '¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)';
-    } else {
-      // Para otras preguntas, usar la IA
-      const aiMessages = [
-        { role: 'system' as const, content: systemPrompt },
-        { role: 'user' as const, content: userPrompt },
-      ];
-
-      // Generar respuesta
-      const response = await aiService.generate(aiMessages, {
-        temperature: 0.8,
-        maxTokens: 200,
-      });
-
-      finalMessage = response.content;
+    switch (nextQuestionType) {
+      case 'recipient':
+        finalMessage = '¿Para quién va dirigido el juego?';
+        break;
+      case 'players':
+        finalMessage =
+          '¿Cuántas personas suelen jugar juntas? (Puedes seleccionar varias opciones)';
+        break;
+      case 'duration':
+        finalMessage =
+          '¿Cuánto tiempo quieres que dure una partida? (Puedes seleccionar varias opciones)';
+        break;
+      case 'experience':
+        finalMessage = '¿Ha jugado antes a juegos de mesa modernos?';
+        break;
+      case 'feeling':
+        finalMessage =
+          '¿Qué tipo de juegos crees que les podrían gustar más? (Puedes seleccionar varias opciones)';
+        break;
+      case 'theme':
+        finalMessage =
+          '¿Qué tipo de mundo o historia crees que le gustaría más? (Puedes seleccionar varias opciones)';
+        break;
+      case 'budget':
+        finalMessage = '¿Cuál es tu presupuesto en mente?';
+        break;
+      case 'additional':
+        finalMessage = '¿Quieres añadir algo más?';
+        break;
+      case 'additional-info':
+        finalMessage = '¿Qué te gustaría añadir?';
+        break;
+      default:
+        // Fallback: usar la IA solo si no hay un caso definido
+        const aiMessages = [
+          { role: 'system' as const, content: systemPrompt },
+          { role: 'user' as const, content: userPrompt },
+        ];
+        const response = await aiService.generate(aiMessages, {
+          temperature: 0.8,
+          maxTokens: 200,
+        });
+        finalMessage = response.content;
     }
 
     return res.status(200).json({
