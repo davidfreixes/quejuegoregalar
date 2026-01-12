@@ -937,7 +937,7 @@ export default async function handler(
           collectedInfo[lastQuestionType] = true;
 
           // Para preguntas de selección múltiple, verificar si son opciones predefinidas
-          const isMultipleSelectionQuestion = 
+          const isMultipleSelectionQuestion =
             lastQuestionType === 'duration' ||
             lastQuestionType === 'feeling' ||
             lastQuestionType === 'players' ||
@@ -945,14 +945,20 @@ export default async function handler(
             lastQuestionType === 'budget';
 
           let interpretedResponse: string | string[];
-          
+
           // Si el mensaje contiene comas, son probablemente opciones predefinidas seleccionadas
           // Usar directamente sin pasar por el AI
-          if (isMultipleSelectionQuestion && lastUserMessage.content.includes(',')) {
+          if (
+            isMultipleSelectionQuestion &&
+            lastUserMessage.content.includes(',')
+          ) {
             interpretedResponse = lastUserMessage.content;
-            console.log(`Using direct response for ${lastQuestionType} (multiple selection):`, {
-              original: lastUserMessage.content,
-            });
+            console.log(
+              `Using direct response for ${lastQuestionType} (multiple selection):`,
+              {
+                original: lastUserMessage.content,
+              }
+            );
           } else {
             // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
             interpretedResponse = await interpretUserResponseWithAI(
@@ -995,17 +1001,21 @@ export default async function handler(
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (lastQuestionType === 'budget') {
               // Para budget, convertir las opciones a rangos
-              const budgetSelections = selections.map((s): '<20' | '20-30' | '30-45' | '45+' | string => {
-                // Mapear opciones de texto a rangos internos
-                if (s.includes('<20') || s.includes('menos de 20')) return '<20';
-                if (s.includes('20') && s.includes('30')) return '20-30';
-                if (s.includes('30') && s.includes('45')) return '30-45';
-                if (s.includes('>45') || s.includes('más de 45')) return '45+';
-                if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
-                return s;
-              });
+              const budgetSelections = selections.map(
+                (s): '<20' | '20-30' | '30-45' | '45+' | string => {
+                  // Mapear opciones de texto a rangos internos
+                  if (s.includes('<20') || s.includes('menos de 20'))
+                    return '<20';
+                  if (s.includes('20') && s.includes('30')) return '20-30';
+                  if (s.includes('30') && s.includes('45')) return '30-45';
+                  if (s.includes('>45') || s.includes('más de 45'))
+                    return '45+';
+                  if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
+                  return s;
+                }
+              );
               preferences.budget =
-                budgetSelections.length > 1 
+                budgetSelections.length > 1
                   ? (budgetSelections as ('<20' | '20-30' | '30-45' | '45+')[])
                   : budgetSelections[0] || '';
             }
@@ -1030,9 +1040,7 @@ export default async function handler(
             } else if (recipient === 'Para un niño/a') {
               // Para niños, NO asignar edad automáticamente
               // Se preguntará el rango de edad específico con la pregunta 'child-age'
-              console.log(
-                'Child selected - will ask for specific age range'
-              );
+              console.log('Child selected - will ask for specific age range');
               // No asignamos edad ni marcamos collectedInfo.age = true
             } else if (
               recipient === 'Para un adolescente' ||
@@ -1061,7 +1069,7 @@ export default async function handler(
               ? interpretedResponse[0]
               : interpretedResponse;
             preferences.childAge = childAgeResponse;
-            
+
             // Mapear la respuesta a un formato de edad compatible con el filtro
             // Usar guiones cortos (-) que es el estándar
             const childAgeMapping: Record<string, string> = {
@@ -1201,17 +1209,26 @@ export default async function handler(
                   selections.length > 1 ? selections : selections[0] || '';
               } else if (questionType === 'budget') {
                 // Para budget, convertir las opciones a rangos
-                const budgetSelections = selections.map((s): '<20' | '20-30' | '30-45' | '45+' | string => {
-                  if (s.includes('<20') || s.includes('menos de 20')) return '<20';
-                  if (s.includes('20') && s.includes('30')) return '20-30';
-                  if (s.includes('30') && s.includes('45')) return '30-45';
-                  if (s.includes('>45') || s.includes('más de 45')) return '45+';
-                  if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
-                  return s;
-                });
+                const budgetSelections = selections.map(
+                  (s): '<20' | '20-30' | '30-45' | '45+' | string => {
+                    if (s.includes('<20') || s.includes('menos de 20'))
+                      return '<20';
+                    if (s.includes('20') && s.includes('30')) return '20-30';
+                    if (s.includes('30') && s.includes('45')) return '30-45';
+                    if (s.includes('>45') || s.includes('más de 45'))
+                      return '45+';
+                    if (s.toLowerCase().includes('me da igual')) return s; // Mantener como string
+                    return s;
+                  }
+                );
                 preferences.budget =
-                  budgetSelections.length > 1 
-                    ? (budgetSelections as ('<20' | '20-30' | '30-45' | '45+')[])
+                  budgetSelections.length > 1
+                    ? (budgetSelections as (
+                        | '<20'
+                        | '20-30'
+                        | '30-45'
+                        | '45+'
+                      )[])
                     : budgetSelections[0] || '';
               }
             } else if (questionType === 'recipient') {
@@ -1266,7 +1283,7 @@ export default async function handler(
                 ? interpretedResponse[0]
                 : interpretedResponse;
               preferences.childAge = childAgeResponse;
-              
+
               // Mapear la respuesta a un formato de edad compatible con el filtro
               // Usar guiones cortos (-) que es el estándar
               const childAgeMapping: Record<string, string> = {
@@ -1274,7 +1291,8 @@ export default async function handler(
                 '5-7 años': '5-7 años',
                 '8-11 años': '8-11 años',
               };
-              preferences.age = childAgeMapping[childAgeResponse] || '8-11 años';
+              preferences.age =
+                childAgeMapping[childAgeResponse] || '8-11 años';
               collectedInfo.age = true;
               console.log(
                 'Child age set (from previous message):',
@@ -1386,6 +1404,392 @@ export default async function handler(
     const allRequiredCollected =
       requiredQuestions.every((q) => collectedInfo[q] === true) &&
       (collectedInfo.age || preferences.age); // La edad se asigna automáticamente
+
+    // Detectar si ya se generaron recomendaciones previas (si hay un mensaje del asistente con recommendationsReady)
+    const hasRecommendationsAlready = assistantMessages.some(
+      (msg) =>
+        msg.content.includes('Buscando los productos recomendados') ||
+        msg.content.includes('Preparando tus recomendaciones')
+    );
+
+    // Si ya se generaron recomendaciones y el usuario está enviando un nuevo mensaje,
+    // manejar la conversación post-recomendaciones
+    if (hasRecommendationsAlready && userMessages.length > 0) {
+      const lastUserMessage = userMessages[userMessages.length - 1];
+      const userQuery = lastUserMessage.content.toLowerCase().trim();
+
+      console.log('Post-recommendations conversation detected:', userQuery);
+
+      // Detectar si el usuario quiere cambiar preferencias o hacer una pregunta general
+      const wantsToChangePreferences =
+        userQuery.includes('cambiar') ||
+        userQuery.includes('modificar') ||
+        userQuery.includes('otras opciones') ||
+        userQuery.includes('otros juegos') ||
+        userQuery.includes('diferentes') ||
+        userQuery.includes('nuevas recomendaciones') ||
+        userQuery.includes('nueva búsqueda') ||
+        userQuery.includes('otro presupuesto') ||
+        userQuery.includes('más jugadores') ||
+        userQuery.includes('menos jugadores') ||
+        userQuery.includes('más tiempo') ||
+        userQuery.includes('menos tiempo') ||
+        userQuery.includes('más corto') ||
+        userQuery.includes('más largo') ||
+        userQuery.includes('otro tema') ||
+        userQuery.includes('otra temática');
+
+      // Si quiere cambiar preferencias, generar nuevas recomendaciones
+      if (wantsToChangePreferences) {
+        console.log(
+          'User wants to modify preferences, generating new recommendations...'
+        );
+
+        // Detectar cambios específicos en las preferencias del usuario
+        const updatedPreferences = { ...preferences };
+        let specificChanges: string[] = [];
+
+        // Detectar cambios en presupuesto
+        if (
+          userQuery.includes('más barato') ||
+          userQuery.includes('mas barato') ||
+          userQuery.includes('más económico') ||
+          userQuery.includes('más asequible') ||
+          userQuery.includes('menos de')
+        ) {
+          // Ajustar a presupuesto más bajo
+          updatedPreferences.budget = '<20';
+          specificChanges.push('presupuesto más económico');
+        } else if (
+          userQuery.includes('más caro') ||
+          userQuery.includes('mas caro') ||
+          userQuery.includes('mayor presupuesto') ||
+          userQuery.includes('más dinero') ||
+          userQuery.includes('sin límite')
+        ) {
+          // Ajustar a presupuesto más alto
+          updatedPreferences.budget = '45+';
+          specificChanges.push('presupuesto mayor');
+        } else if (
+          userQuery.match(/(\d+)\s*€/) ||
+          userQuery.match(/(\d+)\s*euros/)
+        ) {
+          // Si menciona un precio específico, interpretar el rango
+          const priceMatch = userQuery.match(/(\d+)/);
+          if (priceMatch) {
+            const price = parseInt(priceMatch[1]);
+            if (price < 20) {
+              updatedPreferences.budget = '<20';
+            } else if (price < 30) {
+              updatedPreferences.budget = '20-30';
+            } else if (price < 45) {
+              updatedPreferences.budget = '30-45';
+            } else {
+              updatedPreferences.budget = '45+';
+            }
+            specificChanges.push(`presupuesto alrededor de ${price}€`);
+          }
+        }
+
+        // Detectar cambios en número de jugadores
+        if (
+          userQuery.includes('más jugadores') ||
+          userQuery.includes('mas jugadores') ||
+          userQuery.includes('grupo grande') ||
+          userQuery.includes('muchas personas')
+        ) {
+          updatedPreferences.players = '5 o más';
+          specificChanges.push('más jugadores');
+        } else if (
+          userQuery.includes('menos jugadores') ||
+          userQuery.includes('pocos jugadores') ||
+          userQuery.includes('dos personas') ||
+          userQuery.includes('2 personas') ||
+          userQuery.includes('solo dos')
+        ) {
+          updatedPreferences.players = '2 personas';
+          specificChanges.push('menos jugadores');
+        } else if (
+          userQuery.includes('solo') ||
+          userQuery.includes('solitario')
+        ) {
+          updatedPreferences.players = 'Solo';
+          specificChanges.push('modo solitario');
+        }
+
+        // Detectar cambios en duración
+        if (
+          userQuery.includes('más corto') ||
+          userQuery.includes('mas corto') ||
+          userQuery.includes('menos tiempo') ||
+          userQuery.includes('rápido') ||
+          userQuery.includes('partida corta')
+        ) {
+          updatedPreferences.duration = '15-30 minutos';
+          specificChanges.push('partidas más cortas');
+        } else if (
+          userQuery.includes('más largo') ||
+          userQuery.includes('mas largo') ||
+          userQuery.includes('más tiempo') ||
+          userQuery.includes('mas tiempo') ||
+          userQuery.includes('partida larga')
+        ) {
+          updatedPreferences.duration = 'Más de 2 horas';
+          specificChanges.push('partidas más largas');
+        }
+
+        // Detectar cambios en dificultad/experiencia
+        if (
+          userQuery.includes('más fácil') ||
+          userQuery.includes('mas facil') ||
+          userQuery.includes('más simple') ||
+          userQuery.includes('principiante')
+        ) {
+          updatedPreferences.experience = 'No / casi nada';
+          specificChanges.push('juegos más sencillos');
+        } else if (
+          userQuery.includes('más complejo') ||
+          userQuery.includes('mas complejo') ||
+          userQuery.includes('más difícil') ||
+          userQuery.includes('experto') ||
+          userQuery.includes('avanzado')
+        ) {
+          updatedPreferences.experience = 'Expertos';
+          specificChanges.push('juegos más complejos');
+        }
+
+        // Detectar cambios en temática
+        if (
+          userQuery.includes('fantasía') ||
+          userQuery.includes('fantasia') ||
+          userQuery.includes('magia')
+        ) {
+          updatedPreferences.theme = 'Magia y fantasía';
+          specificChanges.push('temática de fantasía');
+        } else if (
+          userQuery.includes('espacio') ||
+          userQuery.includes('ciencia ficción')
+        ) {
+          updatedPreferences.theme = 'Espacio y futuro';
+          specificChanges.push('temática espacial');
+        } else if (userQuery.includes('aventura')) {
+          updatedPreferences.theme = 'Exploración y aventuras';
+          specificChanges.push('temática de aventuras');
+        } else if (
+          userQuery.includes('detective') ||
+          userQuery.includes('misterio')
+        ) {
+          updatedPreferences.theme = 'Detectives y misterios';
+          specificChanges.push('temática de misterio');
+        }
+
+        console.log('Detected specific changes:', specificChanges);
+        console.log('Updated preferences:', updatedPreferences);
+
+        // Usar IA para generar un mensaje de confirmación contextual
+        const systemPrompt = `Eres un asistente experto en juegos de mesa. El usuario ya recibió recomendaciones pero quiere hacer cambios.
+
+Preferencias ANTERIORES:
+- Destinatario: ${preferences.recipient || 'No especificado'}
+- Edad: ${preferences.age || 'No especificado'}
+- Jugadores: ${
+          Array.isArray(preferences.players)
+            ? preferences.players.join(', ')
+            : preferences.players || 'No especificado'
+        }
+- Duración: ${
+          Array.isArray(preferences.duration)
+            ? preferences.duration.join(', ')
+            : preferences.duration || 'No especificado'
+        }
+- Experiencia: ${preferences.experience || 'No especificado'}
+- Tipo de juegos: ${
+          Array.isArray(preferences.feeling)
+            ? preferences.feeling.join(', ')
+            : preferences.feeling || 'No especificado'
+        }
+- Tema: ${
+          Array.isArray(preferences.theme)
+            ? preferences.theme.join(', ')
+            : preferences.theme || 'No especificado'
+        }
+- Presupuesto: ${
+          Array.isArray(preferences.budget)
+            ? preferences.budget.join(', ')
+            : preferences.budget || 'No especificado'
+        }
+
+${
+  specificChanges.length > 0
+    ? `Cambios detectados: ${specificChanges.join(', ')}`
+    : 'El usuario simplemente quiere ver otras opciones'
+}
+
+Responde con un mensaje amigable confirmando el cambio y mencionando que vas a buscar nuevas opciones.
+Si el usuario quiere simplemente ver otras opciones, menciona que vas a buscar alternativas diferentes.
+Si se detectaron cambios específicos, confirma esos cambios.
+
+Sé breve (máximo 2 frases) y amigable.`;
+
+        const aiMessages = [
+          { role: 'system' as const, content: systemPrompt },
+          { role: 'user' as const, content: lastUserMessage.content },
+        ];
+
+        const response = await aiService.generate(aiMessages, {
+          temperature: 0.7,
+          maxTokens: 150,
+        });
+
+        const confirmationMessage = response.content;
+
+        // Filtrar productos con las preferencias actualizadas
+        let filteredProducts = filterProductsByPreferences(updatedPreferences);
+
+        // Aleatorizar para obtener resultados diferentes
+        const shuffled = [...filteredProducts].sort(() => 0.5 - Math.random());
+        let selectedProducts = shuffled.slice(0, Math.min(10, shuffled.length));
+
+        // Si no hay suficientes productos, relajar filtros
+        if (selectedProducts.length < 5) {
+          console.log('Not enough products, relaxing filters...');
+          const relaxedPrefs = { ...updatedPreferences };
+          delete relaxedPrefs.feeling;
+          delete relaxedPrefs.theme;
+          const relaxedFiltered = filterProductsByPreferences(relaxedPrefs);
+          const relaxedShuffled = [...relaxedFiltered].sort(
+            () => 0.5 - Math.random()
+          );
+          selectedProducts = relaxedShuffled.slice(
+            0,
+            Math.min(10, relaxedShuffled.length)
+          );
+        }
+
+        // Enriquecer productos con rankings
+        console.log(
+          `📊 [chat.ts] Enriching ${selectedProducts.length} products with rankings (post-recommendations)...`
+        );
+        const enrichedSelectedProducts = await enrichProductsWithRankings(
+          selectedProducts
+        );
+
+        // Convertir productos a formato de respuesta
+        const affiliateTag = ENV_CONFIG.AMAZON_PARTNER_TAG || '';
+        const productsForResponse = enrichedSelectedProducts.map((product) => {
+          const imageUrl = product.imageUrl || '';
+          let amazonUrl = product.amazonUrl;
+          if (!amazonUrl || !amazonUrl.startsWith('http')) {
+            amazonUrl = `https://www.amazon.es/dp/${product.asin}`;
+          }
+          amazonUrl = addAffiliateTag(amazonUrl, affiliateTag);
+
+          return {
+            gameName: product.gameName,
+            asin: product.asin,
+            title: product.title,
+            price: product.price,
+            imageUrl: imageUrl,
+            amazonUrl: amazonUrl,
+            delivery: product.delivery || 'Entrega rápida',
+            rating: product.rating,
+            reviewsCount: product.reviewsCount,
+            rankingInfo: product.rankingInfo,
+          };
+        });
+
+        const games = enrichedSelectedProducts.map((p) => p.gameName);
+
+        return res.status(200).json({
+          success: true,
+          message: confirmationMessage,
+          recommendationsReady: true,
+          games: games.length > 0 ? games : undefined,
+          products:
+            productsForResponse.length > 0 ? productsForResponse : undefined,
+        });
+      }
+
+      // Si es una pregunta general sobre juegos de mesa
+      console.log('User is asking a general question about board games...');
+
+      // Extraer los juegos recomendados de los mensajes anteriores
+      const recommendedGames: string[] = [];
+      for (const msg of messages) {
+        if (
+          msg.role === 'assistant' &&
+          (msg as any).games &&
+          (msg as any).games.length > 0
+        ) {
+          recommendedGames.push(...(msg as any).games);
+        }
+      }
+      // Eliminar duplicados
+      const uniqueGames = [...new Set(recommendedGames)];
+      console.log('Recommended games found in conversation:', uniqueGames);
+
+      const systemPrompt = `Eres un experto en juegos de mesa con amplio conocimiento sobre:
+- Reglas y mecánicas de juegos
+- Recomendaciones y comparaciones entre juegos
+- Historia y cultura de los juegos de mesa
+- Estrategias y consejos para jugar
+- Información sobre editoriales, diseñadores, etc.
+
+${
+  uniqueGames.length > 0
+    ? `El usuario recibió estas recomendaciones específicas:
+${uniqueGames.map((game, i) => `${i + 1}. ${game}`).join('\n')}
+
+Cuando el usuario pregunta sobre "estos juegos", "el primero", "el más [adjetivo]", "cuál de estos", etc., se refiere a la lista anterior.
+Para preguntas generales sobre juegos de mesa, usa tu conocimiento amplio sin limitarte a la lista.
+`
+    : 'El usuario ya recibió recomendaciones y ahora está haciendo preguntas adicionales.'
+}
+
+Responde de manera amigable, informativa y concisa (máximo 3-4 oraciones).
+
+Si el usuario pregunta sobre un juego específico, proporciona información útil.
+Si pregunta comparaciones, explica las diferencias de manera clara.
+Si pregunta sobre reglas o mecánicas, explica de forma simple.
+
+Preferencias del usuario (para contexto):
+- Destinatario: ${preferences.recipient || 'No especificado'}
+- Edad: ${preferences.age || 'No especificado'}
+- Jugadores: ${
+        Array.isArray(preferences.players)
+          ? preferences.players.join(', ')
+          : preferences.players || 'No especificado'
+      }
+- Experiencia: ${preferences.experience || 'No especificado'}`;
+
+      const conversationContext = messages
+        .filter((m) => m.role !== 'system')
+        .slice(-6) // Últimos 6 mensajes para contexto
+        .map(
+          (m) => `${m.role === 'user' ? 'Usuario' : 'Asistente'}: ${m.content}`
+        )
+        .join('\n');
+
+      const aiMessages = [
+        { role: 'system' as const, content: systemPrompt },
+        {
+          role: 'user' as const,
+          content: `Contexto reciente:\n${conversationContext}\n\nPregunta actual: ${lastUserMessage.content}`,
+        },
+      ];
+
+      const response = await aiService.generate(aiMessages, {
+        temperature: 0.7,
+        maxTokens: 300,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: response.content,
+        nextQuestionType: null,
+        recommendationsReady: false, // No generar nuevas recomendaciones, solo responder
+      });
+    }
 
     // Si todas las preguntas requeridas están respondidas y la adicional está respondida, generar recomendaciones
     const allCollected =
@@ -1896,8 +2300,12 @@ IMPORTANTE:
       .join('\n');
 
     const questionNumber =
-      nextQuestionType && nextQuestionType !== 'additional-info' && nextQuestionType !== 'child-age'
-        ? QUESTION_SEQUENCE.indexOf(nextQuestionType as typeof QUESTION_SEQUENCE[number]) + 1
+      nextQuestionType &&
+      nextQuestionType !== 'additional-info' &&
+      nextQuestionType !== 'child-age'
+        ? QUESTION_SEQUENCE.indexOf(
+            nextQuestionType as (typeof QUESTION_SEQUENCE)[number]
+          ) + 1
         : nextQuestionType === 'child-age'
         ? 1.5 // child-age es entre recipient (1) y players (2)
         : nextQuestionType === 'additional-info'
@@ -1941,7 +2349,8 @@ ${conversationContext}`;
           '¿Qué tipo de mundo o historia crees que le gustaría más? (Puedes seleccionar varias opciones)';
         break;
       case 'budget':
-        finalMessage = '¿Cuál es tu presupuesto? (Puedes seleccionar varias opciones)';
+        finalMessage =
+          '¿Cuál es tu presupuesto? (Puedes seleccionar varias opciones)';
         break;
       case 'additional':
         finalMessage = '¿Quieres añadir algo más?';

@@ -85,6 +85,7 @@ interface Message {
     | 'additional-info'
     | null;
   games?: string[]; // Juegos recomendados en este mensaje
+  products?: Product[]; // Productos recomendados en este mensaje
 }
 
 const QUESTION_OPTIONS = {
@@ -647,10 +648,8 @@ export default function ChatPage() {
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
 
-    // Si hay productos mostrados, limpiarlos al enviar un nuevo mensaje
-    if (recommendedProducts.length > 0) {
-      setRecommendedProducts([]);
-    }
+    // NO limpiar productos aquí - se limpiarán solo cuando lleguen nuevos productos del backend
+    // Esto permite que los productos recomendados se mantengan visibles durante la conversación
 
     const userMessage: Message = {
       id: Date.now().toString(),
@@ -897,6 +896,22 @@ export default function ChatPage() {
                 };
               });
               setRecommendedProducts(validatedProducts);
+              
+              // Actualizar el mensaje con los productos
+              setMessages((prev) => {
+                const updated = [...prev];
+                // Encontrar el último mensaje del asistente con games
+                for (let i = updated.length - 1; i >= 0; i--) {
+                  if (updated[i].role === 'assistant' && updated[i].games) {
+                    updated[i] = {
+                      ...updated[i],
+                      products: validatedProducts,
+                    };
+                    break;
+                  }
+                }
+                return updated;
+              });
             } else if (data.games && data.games.length > 0) {
               // Si no hay productos pero sí hay nombres de juegos, buscar productos
               setIsLoadingProducts(true);
@@ -1191,12 +1206,27 @@ export default function ChatPage() {
           };
         });
         setRecommendedProducts(validatedProducts);
+        
+        // Actualizar el mensaje con los productos
+        setMessages((prev) => {
+          const updated = [...prev];
+          // Encontrar el último mensaje del asistente con games
+          for (let i = updated.length - 1; i >= 0; i--) {
+            if (updated[i].role === 'assistant' && updated[i].games) {
+              updated[i] = {
+                ...updated[i],
+                products: validatedProducts,
+              };
+              break;
+            }
+          }
+          return updated;
+        });
       } else {
         console.error('Error fetching products:', data.error);
         // Crear productos básicos con los nombres de los juegos
         const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
-        setRecommendedProducts(
-          gameNames.map((name, index) => {
+        const fallbackProducts = gameNames.map((name, index) => {
             const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
               name + ' juego de mesa'
             )}`;
@@ -1214,34 +1244,65 @@ export default function ChatPage() {
               amazonUrl: amazonUrl,
               delivery: 'Entrega rápida',
             };
-          })
-        );
+          });
+        setRecommendedProducts(fallbackProducts);
+        
+        // Actualizar el mensaje con los productos
+        setMessages((prev) => {
+          const updated = [...prev];
+          // Encontrar el último mensaje del asistente con games
+          for (let i = updated.length - 1; i >= 0; i--) {
+            if (updated[i].role === 'assistant' && updated[i].games) {
+              updated[i] = {
+                ...updated[i],
+                products: fallbackProducts,
+              };
+              break;
+            }
+          }
+          return updated;
+        });
       }
     } catch (error) {
       console.error('Error fetching products:', error);
       // Crear productos básicos en caso de error
       const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
-      setRecommendedProducts(
-        gameNames.map((name, index) => {
-          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
-            name + ' juego de mesa'
-          )}`;
-          const amazonUrl = affiliateTag
-            ? baseUrl.includes('?')
-              ? `${baseUrl}&tag=${affiliateTag}`
-              : `${baseUrl}?tag=${affiliateTag}`
-            : baseUrl;
+      const errorFallbackProducts = gameNames.map((name, index) => {
+        const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+          name + ' juego de mesa'
+        )}`;
+        const amazonUrl = affiliateTag
+          ? baseUrl.includes('?')
+            ? `${baseUrl}&tag=${affiliateTag}`
+            : `${baseUrl}?tag=${affiliateTag}`
+          : baseUrl;
 
-          return {
-            id: `game-${index}`,
-            title: name,
-            price: undefined,
-            imageUrl: undefined,
-            amazonUrl: amazonUrl,
-            delivery: 'Entrega rápida',
-          };
-        })
-      );
+        return {
+          id: `game-${index}`,
+          title: name,
+          price: undefined,
+          imageUrl: undefined,
+          amazonUrl: amazonUrl,
+          delivery: 'Entrega rápida',
+        };
+      });
+      setRecommendedProducts(errorFallbackProducts);
+      
+      // Actualizar el mensaje con los productos
+      setMessages((prev) => {
+        const updated = [...prev];
+        // Encontrar el último mensaje del asistente con games
+        for (let i = updated.length - 1; i >= 0; i--) {
+          if (updated[i].role === 'assistant' && updated[i].games) {
+            updated[i] = {
+              ...updated[i],
+              products: errorFallbackProducts,
+            };
+            break;
+          }
+        }
+        return updated;
+      });
     } finally {
       setIsLoadingProducts(false);
     }
@@ -1522,7 +1583,7 @@ export default function ChatPage() {
                 {message.games && message.games.length > 0 && (
                   <div className="flex justify-start mt-4 mb-6">
                     <div className="w-full">
-                      {isLoadingProducts ? (
+                      {isLoadingProducts && !message.products ? (
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
                           <div className="flex items-center justify-center gap-3">
                             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
@@ -1534,17 +1595,17 @@ export default function ChatPage() {
                             Esto puede tardar unos segundos
                           </p>
                         </div>
-                      ) : recommendedProducts.length > 0 ? (
+                      ) : message.products && message.products.length > 0 ? (
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-slate-200 shadow-lg">
                           <ProductCarousel
-                            products={recommendedProducts}
+                            products={message.products}
                             onFavorite={handleAddFavorite}
                             onShare={(product) => {
                               // Producto compartido
                             }}
                             favoriteProductIds={favoriteProductIds}
                           />
-                          <div className="mt-4 pt-4 border-t border-slate-200">
+                          <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
                             <Link href={WEBSITE_NAVIGATION.PRODUCTS}>
                               <button
                                 onClick={() => {
@@ -1561,6 +1622,52 @@ export default function ChatPage() {
                                 Ver todos los productos y explorar más opciones
                               </button>
                             </Link>
+                            <div className="bg-blue-50/50 backdrop-blur-sm rounded-xl p-4 border border-blue-100">
+                              <p className="text-sm text-slate-700 font-medium mb-3">
+                                💬 ¿Tienes dudas sobre los juegos?
+                              </p>
+                              <div className="flex flex-wrap gap-2 mb-2">
+                                <button
+                                  onClick={() => {
+                                    setInput('¿Cuál de estos juegos es mejor para principiantes?');
+                                    setTimeout(() => inputRef.current?.focus(), 100);
+                                  }}
+                                  className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
+                                >
+                                  ¿Cuál para principiantes?
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setInput('¿Puedes explicarme más sobre el primer juego?');
+                                    setTimeout(() => inputRef.current?.focus(), 100);
+                                  }}
+                                  className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
+                                >
+                                  Explícame más
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setInput('¿Cuál es el más divertido?');
+                                    setTimeout(() => inputRef.current?.focus(), 100);
+                                  }}
+                                  className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
+                                >
+                                  ¿Cuál es más divertido?
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setInput('¿Cómo se juega?');
+                                    setTimeout(() => inputRef.current?.focus(), 100);
+                                  }}
+                                  className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
+                                >
+                                  ¿Cómo se juega?
+                                </button>
+                              </div>
+                              <p className="text-xs text-slate-500 italic">
+                                Puedes hacer cualquier pregunta sobre los juegos recomendados...
+                              </p>
+                            </div>
                           </div>
                         </div>
                       ) : null}
@@ -1619,7 +1726,11 @@ export default function ChatPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyPress={handleKeyPress}
-              placeholder="Escribe tu respuesta o selecciona una opción..."
+              placeholder={
+                messages.some((m) => m.products && m.products.length > 0)
+                  ? "Pregúntame sobre los juegos recomendados..."
+                  : "Escribe tu respuesta o selecciona una opción..."
+              }
               disabled={isLoading || isInitializing}
               className="flex-1 px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent text-slate-900 placeholder-slate-400 disabled:opacity-50 disabled:cursor-not-allowed"
             />
