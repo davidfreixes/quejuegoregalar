@@ -37,7 +37,7 @@ const ModernHeader: React.FC = () => {
                   isScrolled ? 'text-xl' : 'text-2xl'
                 } text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
               >
-                RegalarJuego
+                QueJuegoRegalar
               </h2>
             </Link>
           </div>
