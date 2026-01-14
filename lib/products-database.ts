@@ -429,9 +429,9 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     title: 'La Tripulación (The Crew) - En Busca del Noveno Planeta',
     description:
       'Devir - La Tripulación (The Crew) : En Busca del Noveno Planeta, Juego de Mesa Cooperativo, Juego de Cartas, Juego Divertido y Ingenioso con Amigos (BGTRIPSP). Cooperativo puro, sin efecto líder. Sistema de juego tradicional, basado en los juegos clásicos de bazas. Cada partida es un reto superior a la anterior. Nominado al Kennerspiel des Jahres 2020 (Juego Experto del Año). Mecánicas: Gestión de la mano; juego de bazas; cooperativo.',
-    price: '16.99€',
+    price: '17.99€',
     imageUrl: '/img/products/the-crew.jpg',
-    amazonUrl: 'https://www.amazon.es/dp/B07XJ8QZ5H',
+    amazonUrl: 'https://amzn.to/4byIApB',
     delivery: 'Entrega rápida',
     rating: 4.5,
     reviewsCount: 236,
@@ -453,7 +453,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
       'Kosmos 682590 Cascadia - En el corazón de la Naturaleza, Juego del año 2022, Juego de Mesa con Elementos de Madera, Juego Familiar para 1-4 Personas a Partir de 10 años, Juego de Mesa. Ganador del Spiel des Jahres 2022. Juego de colocación de losetas con elementos de madera que combina estrategia y belleza natural.',
     price: '23.49€',
     imageUrl: '/img/products/cascadia.jpg',
-    amazonUrl: 'https://amzn.to/499wArF',
+    amazonUrl: 'https://amzn.to/3LtDAIo',
     delivery: 'Entrega rápida',
     rating: 4.8,
     reviewsCount: 2113,
@@ -473,7 +473,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     title: 'The Quacks of Quedlinburg - Juego de Mesa',
     description:
       'Quacks of Quedlinburg Board Game. Juegos con construcción de mazos, Juegos de tipo empujar su suerte. Juego familiar de construcción de mazos donde los jugadores preparan pociones arriesgándose a que exploten. Cada ronda, los jugadores sacan ingredientes de su bolsa para añadirlos a su olla, pero deben tener cuidado de no añadir demasiadas bombas de cereza blancas o su olla explotará.',
-    price: '66.99€',
+    price: '64.99€',
     imageUrl: '/img/products/quacks-of-quedlinburg.jpg',
     amazonUrl: 'https://amzn.to/4pg2jxn',
     delivery: 'Entrega rápida',
@@ -487,28 +487,6 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     experienceLevel: 'beginner',
     feeling: ['party', 'competitive'], // Party/social - empujar su suerte
     theme: ['fantasy'], // Magia y fantasía/pociones
-    priceRange: '45+',
-  },
-  {
-    gameName: 'Viticulture',
-    asin: 'B00HJ8QZ5H',
-    title: 'Viticulture: Essential Edition - Juego de Mesa',
-    description:
-      'Stonemaier Games GTGSTM105 Viticulture: Essential Edition. La Toscana del viejo mundo espera tu habilidad de elaboración de vino y astucia estratégica. Plantarás vides, cosecharás uvas, envejecerás vinos y llenarás pedidos de comerciantes para crear la mejor bodega de Italia. Viticulture es un juego de estrategia de colocación de trabajadores que permite a los jugadores crear su propio viñedo toscano donde se pueda encontrar una mesa y un amigo. Viticulture - Essential Edition viene con componentes para viticultura, pero añade algunas de las expansiones de la Toscana. Para 1 a 6 jugadores | 45 a 90 minutos de tiempo de juego | A partir de 13 años.',
-    price: '58.19€',
-    imageUrl: '/img/products/viticulture.jpg',
-    amazonUrl: 'https://amzn.to/3YwEp6d',
-    delivery: 'Entrega rápida',
-    rating: 4.8,
-    reviewsCount: 2192,
-    ageRange: ['12+'],
-    minPlayers: 1,
-    maxPlayers: 6,
-    minDuration: 45,
-    maxDuration: 90,
-    experienceLevel: 'intermediate',
-    feeling: ['strategy', 'competitive'], // Estrategia y planificación
-    theme: ['historical'], // Época histórica/viñedos
     priceRange: '45+',
   },
   {
