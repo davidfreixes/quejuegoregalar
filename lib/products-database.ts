@@ -419,8 +419,8 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     minDuration: 40,
     maxDuration: 80,
     experienceLevel: 'intermediate',
-    feeling: ['puzzle', 'strategy'],
-    theme: ['fantasy'], // Magia y fantasía/animales fantásticos
+    feeling: ['puzzle', 'strategy', 'competitive'],
+    theme: ['fantasy', 'nature'], // Magia y fantasía/animales fantásticos
     priceRange: '45+',
   },
   {
