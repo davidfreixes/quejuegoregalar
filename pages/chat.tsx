@@ -126,6 +126,62 @@ const MULTIPLE_SELECTION_QUESTIONS: Array<
   'duration' | 'feeling' | 'players' | 'theme' | 'budget'
 > = ['duration', 'feeling', 'players', 'theme', 'budget'];
 
+// Función para formatear el contenido del mensaje (convertir markdown básico y mejorar formato)
+const formatMessageContent = (content: string): string => {
+  // Normalizar múltiples saltos de línea consecutivos (máximo 2 saltos = 1 párrafo)
+  let formatted = content.replace(/\n{3,}/g, '\n\n');
+  
+  // Convertir **texto** a <strong>texto</strong> (negrita)
+  formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
+  
+  // Dividir en líneas y procesar
+  const lines = formatted.split('\n');
+  const result: string[] = [];
+  let inList = false;
+  let pendingParagraph: string[] = [];
+  
+  const flushParagraph = () => {
+    if (pendingParagraph.length > 0) {
+      result.push(`<p class="mb-2">${pendingParagraph.join(' ')}</p>`);
+      pendingParagraph = [];
+    }
+  };
+  
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const listMatch = lines[i].match(/^[\s]*[-*]\s+(.+)$/);
+    
+    if (listMatch) {
+      // Es un elemento de lista
+      flushParagraph(); // Cerrar cualquier párrafo pendiente
+      
+      if (!inList) {
+        result.push('<ul class="list-disc list-inside my-2 space-y-1">');
+        inList = true;
+      }
+      result.push(`<li class="ml-2">${listMatch[1]}</li>`);
+    } else if (line) {
+      // Es una línea de texto normal
+      if (inList) {
+        result.push('</ul>');
+        inList = false;
+      }
+      pendingParagraph.push(line);
+    } else {
+      // Línea vacía - finalizar párrafo si hay contenido pendiente
+      flushParagraph();
+    }
+  }
+  
+  // Finalizar elementos pendientes
+  flushParagraph();
+  if (inList) {
+    result.push('</ul>');
+  }
+  
+  return result.join('');
+};
+
 export default function ChatPage() {
   const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -700,6 +756,8 @@ export default function ChatPage() {
             role: msg.role,
             content: msg.content,
             questionType: msg.questionType || undefined,
+            games: msg.games || undefined, // Incluir juegos recomendados
+            products: msg.products || undefined, // Incluir productos recomendados
           })),
           lastQuestionType: questionType,
         }),
@@ -1475,9 +1533,12 @@ export default function ChatPage() {
                         : 'bg-white/95 backdrop-blur-sm text-slate-900 border border-slate-200/80 shadow-md'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap leading-relaxed text-base">
-                      {message.content}
-                    </p>
+                    <div 
+                      className="leading-relaxed text-base prose prose-slate max-w-none"
+                      dangerouslySetInnerHTML={{ 
+                        __html: formatMessageContent(message.content) 
+                      }}
+                    />
 
                     {/* Botones de navegación - Solo para mensajes del asistente con pregunta actual */}
                     {message.role === 'assistant' &&
@@ -1638,7 +1699,7 @@ export default function ChatPage() {
                                 </button>
                                 <button
                                   onClick={() => {
-                                    setInput('¿Puedes explicarme más sobre el primer juego?');
+                                    setInput('¿Puedes explicarme más sobre estos juegos recomendados?');
                                     setTimeout(() => inputRef.current?.focus(), 100);
                                   }}
                                   className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
@@ -1647,7 +1708,7 @@ export default function ChatPage() {
                                 </button>
                                 <button
                                   onClick={() => {
-                                    setInput('¿Cuál es el más divertido?');
+                                    setInput('¿Cuál de estos juegos es el más divertido?');
                                     setTimeout(() => inputRef.current?.focus(), 100);
                                   }}
                                   className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
@@ -1656,12 +1717,12 @@ export default function ChatPage() {
                                 </button>
                                 <button
                                   onClick={() => {
-                                    setInput('¿Cómo se juega?');
+                                    setInput('¿Cuáles son las diferencias entre estos juegos?');
                                     setTimeout(() => inputRef.current?.focus(), 100);
                                   }}
                                   className="cursor-pointer px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-700 rounded-lg hover:border-orange-400 hover:bg-orange-50 transition-all duration-200"
                                 >
-                                  ¿Cómo se juega?
+                                  Comparar juegos
                                 </button>
                               </div>
                               <p className="text-xs text-slate-500 italic">

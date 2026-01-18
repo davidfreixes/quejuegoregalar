@@ -87,7 +87,7 @@ const QUESTION_SEQUENCE: Array<
   'feeling',
   'theme',
   'budget',
-  'additional',
+  // 'additional', // Comentado temporalmente - no se implementará por ahora
 ];
 
 const QUESTION_KEYWORDS = {
@@ -1716,17 +1716,50 @@ Sé breve (máximo 2 frases) y amigable.`;
       // Extraer los juegos recomendados de los mensajes anteriores
       const recommendedGames: string[] = [];
       for (const msg of messages) {
-        if (
-          msg.role === 'assistant' &&
-          (msg as any).games &&
-          (msg as any).games.length > 0
-        ) {
-          recommendedGames.push(...(msg as any).games);
+        if (msg.role === 'assistant') {
+          // Primero intentar obtener de games directamente
+          if ((msg as any).games && Array.isArray((msg as any).games) && (msg as any).games.length > 0) {
+            recommendedGames.push(...(msg as any).games);
+          }
+          // Si no hay games, intentar extraer de products
+          else if ((msg as any).products && Array.isArray((msg as any).products)) {
+            const gamesFromProducts = (msg as any).products
+              .map((p: any) => p.gameName)
+              .filter((name: string) => name && name.trim().length > 0);
+            if (gamesFromProducts.length > 0) {
+              recommendedGames.push(...gamesFromProducts);
+            }
+          }
         }
       }
       // Eliminar duplicados
       const uniqueGames = [...new Set(recommendedGames)];
       console.log('Recommended games found in conversation:', uniqueGames);
+
+      // Detectar si la pregunta se refiere a los juegos recomendados
+      const userQueryLower = lastUserMessage.content.toLowerCase();
+      const refersToRecommendedGames = 
+        uniqueGames.length > 0 && (
+          userQueryLower.includes('estos juegos') ||
+          userQueryLower.includes('estos juegos recomendados') ||
+          userQueryLower.includes('los juegos recomendados') ||
+          userQueryLower.includes('el primero') ||
+          userQueryLower.includes('el más') ||
+          userQueryLower.includes('el menos') ||
+          userQueryLower.includes('cuál de estos') ||
+          userQueryLower.includes('cual de estos') ||
+          userQueryLower.includes('diferencias entre estos') ||
+          userQueryLower.includes('comparar estos') ||
+          userQueryLower.includes('entre estos') ||
+          userQueryLower.includes('comparación') ||
+          userQueryLower.includes('comparacion') ||
+          // Verificar si menciona algún nombre de juego específico de la lista
+          uniqueGames.some(game => 
+            userQueryLower.includes(game.toLowerCase())
+          )
+        );
+
+      console.log('Question refers to recommended games:', refersToRecommendedGames);
 
       const systemPrompt = `Eres un experto en juegos de mesa con amplio conocimiento sobre:
 - Reglas y mecánicas de juegos
@@ -1736,21 +1769,30 @@ Sé breve (máximo 2 frases) y amigable.`;
 - Información sobre editoriales, diseñadores, etc.
 
 ${
-  uniqueGames.length > 0
+  refersToRecommendedGames && uniqueGames.length > 0
     ? `El usuario recibió estas recomendaciones específicas:
 ${uniqueGames.map((game, i) => `${i + 1}. ${game}`).join('\n')}
 
-Cuando el usuario pregunta sobre "estos juegos", "el primero", "el más [adjetivo]", "cuál de estos", etc., se refiere a la lista anterior.
-Para preguntas generales sobre juegos de mesa, usa tu conocimiento amplio sin limitarte a la lista.
+IMPORTANTE: La pregunta del usuario se refiere específicamente a estos juegos recomendados. Cuando pregunta sobre "estos juegos", "el primero", "el más [adjetivo]", "cuál de estos", "diferencias entre estos juegos", "comparar estos juegos", etc., SIEMPRE se refiere a la lista anterior.
+Responde comparando o explicando sobre los juegos de esta lista específica.
 `
-    : 'El usuario ya recibió recomendaciones y ahora está haciendo preguntas adicionales.'
+    : 'El usuario está haciendo una pregunta general sobre juegos de mesa. Responde usando tu conocimiento amplio sin limitarte a juegos específicos.'
 }
 
 Responde de manera amigable, informativa y concisa (máximo 3-4 oraciones).
 
-Si el usuario pregunta sobre un juego específico, proporciona información útil.
-Si pregunta comparaciones, explica las diferencias de manera clara.
-Si pregunta sobre reglas o mecánicas, explica de forma simple.
+FORMATO DE RESPUESTA:
+- Usa listas con guiones (-) para organizar la información cuando compares o expliques varios juegos
+- Escribe los nombres de juegos normalmente, sin asteriscos ni formato especial
+- Si comparas varios juegos, usa una lista donde cada punto explique un juego o grupo de juegos
+- Mantén el texto claro y legible, sin saltos de línea excesivos entre párrafos
+- Evita dejar líneas vacías múltiples entre párrafos o antes/después de listas
+
+${refersToRecommendedGames && uniqueGames.length > 0
+  ? `Si el usuario pregunta comparaciones o diferencias entre los juegos recomendados, explica las diferencias de manera clara comparando los juegos de la lista usando el formato de lista con guiones.
+Si pregunta "cuál es mejor para principiantes", "cuál es más divertido", etc., compara y recomienda entre los juegos de la lista proporcionada usando el formato de lista.
+Si pregunta sobre reglas o mecánicas de juegos específicos de la lista, explica de forma simple.`
+  : 'Responde la pregunta del usuario usando tu conocimiento general sobre juegos de mesa.'}
 
 Preferencias del usuario (para contexto):
 - Destinatario: ${preferences.recipient || 'No especificado'}
@@ -1791,7 +1833,8 @@ Preferencias del usuario (para contexto):
       });
     }
 
-    // Si todas las preguntas requeridas están respondidas y la adicional está respondida, generar recomendaciones
+    // Si todas las preguntas requeridas están respondidas, generar recomendaciones
+    // (La pregunta adicional está comentada temporalmente)
     const allCollected =
       allRequiredCollected &&
       (collectedInfo.additional ||
@@ -2218,7 +2261,7 @@ El orden de preguntas es:
 4. Experiencia: "¿Ha jugado antes a juegos de mesa modernos?"
 5. Tipo de juegos: "¿Qué tipo de juegos crees que le podrían gustar más? (puedes seleccionar varias opciones)"
 6. Presupuesto: "¿Tienes un presupuesto en mente?"
-7. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional)
+// 7. Adicional: "¿Quieres añadir algo más?" (pregunta abierta, opcional) - Comentado temporalmente
 
 IMPORTANTE:
 - Haz SOLO la pregunta exacta que se te indique, sin modificaciones
@@ -2274,10 +2317,10 @@ IMPORTANTE:
         questionPrompt =
           'Haz SOLO esta pregunta directa, sin texto adicional: "¿Cuál es tu presupuesto?" (Puedes seleccionar varias opciones)';
         break;
-      case 'additional':
-        questionPrompt =
-          'Haz SOLO esta pregunta directa, sin texto adicional: "¿Quieres añadir algo más?"';
-        break;
+      // case 'additional':
+      //   questionPrompt =
+      //     'Haz SOLO esta pregunta directa, sin texto adicional: "¿Quieres añadir algo más?"';
+      //   break;
       case 'additional-info':
         questionPrompt =
           'Haz SOLO esta pregunta directa, sin texto adicional: "¿Qué te gustaría añadir?" o "¿Qué información adicional quieres proporcionar?"';
@@ -2352,9 +2395,9 @@ ${conversationContext}`;
         finalMessage =
           '¿Cuál es tu presupuesto? (Puedes seleccionar varias opciones)';
         break;
-      case 'additional':
-        finalMessage = '¿Quieres añadir algo más?';
-        break;
+      // case 'additional':
+      //   finalMessage = '¿Quieres añadir algo más?';
+      //   break;
       case 'additional-info':
         finalMessage = '¿Qué te gustaría añadir?';
         break;
