@@ -34,7 +34,7 @@ const ModernHeader: React.FC = () => {
             <Link href={WEBSITE_NAVIGATION.HOME}>
               <h2
                 className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 ${
-                  isScrolled ? 'text-xl' : 'text-2xl'
+                  isScrolled ? 'text-xl sm:text-2xl' : 'text-xl sm:text-2xl'
                 } text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
               >
                 QueJuegoRegalar

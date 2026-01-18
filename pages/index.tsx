@@ -117,7 +117,7 @@ export default function Home() {
         <ModernHeader />
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
-        <div className="relative min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 pt-20">
+        <div className="relative min-h-[100dvh] flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
           {/* Background con blur - solo en hero */}
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -128,12 +128,12 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
-          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-2xl shadow-2xl p-6 md:p-8 border border-white/50">
+          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 border border-white/50">
             {/* Título */}
-            <ModernHeroSection className="mb-6" />
+            <ModernHeroSection className="mb-4 sm:mb-6" />
 
             {/* Botón Empezar - Centrado */}
-            <div className="flex justify-center mb-6">
+            <div className="flex justify-center mb-4 sm:mb-6">
               <Link href={WEBSITE_NAVIGATION.CHAT}>
                 <button className="w-full md:w-auto px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg">
                   <span>Empezar</span>
@@ -143,45 +143,45 @@ export default function Home() {
             </div>
 
             {/* Audience Buttons - Justo debajo del botón */}
-            <div className="mb-6">
+            <div className="mb-4 sm:mb-6">
               <AudienceButtons />
             </div>
 
             {/* Línea de separación */}
-            <div className="border-t border-slate-300/60 my-5"></div>
+            <div className="border-t border-slate-300/60 my-4 sm:my-5"></div>
 
             {/* Features Section - 3 características */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
-                  <StarIcon className="h-7 w-7 text-yellow-600" />
+                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+                  <StarIcon className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600" />
                 </div>
-                <p className="text-slate-800 font-semibold text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Bien valorados
                 </p>
-                <p className="text-slate-600 text-xs mt-1">
+                <p className="text-slate-600 text-xs mt-1 px-2">
                   Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
-                  <UserGroupIcon className="h-7 w-7 text-blue-600" />
+                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+                  <UserGroupIcon className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600" />
                 </div>
-                <p className="text-slate-800 font-semibold text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Para todos
                 </p>
-                <p className="text-slate-600 text-xs mt-1">
+                <p className="text-slate-600 text-xs mt-1 px-2">
                   Funciona para cualquier tipo de jugador
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-3 group-hover:scale-110 transition-transform">
-                  <ClockIcon className="h-7 w-7 text-orange-600" />
+                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+                  <ClockIcon className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600" />
                 </div>
-                <p className="text-slate-800 font-semibold text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Para cualquier ocasión
                 </p>
-                <p className="text-slate-600 text-xs mt-1">
+                <p className="text-slate-600 text-xs mt-1 px-2">
                   Cumpleaños, Navidad o una sorpresa inesperada
                 </p>
               </div>
