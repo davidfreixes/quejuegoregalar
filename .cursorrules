@@ -78,3 +78,414 @@ if (isValid) {
 - Usar interfaces para tipos de props
 - Exportar tipos cuando sean reutilizables
 
+## Arquitectura: Clean Architecture + Screaming Architecture
+
+El proyecto sigue una arquitectura limpia con organización por características (Screaming Architecture). Cada feature debe estar organizada de la siguiente manera:
+
+### Estructura de Carpetas para Features del Servidor
+
+```
+server/
+  {feature-name}/
+    application/
+      {feature-name}-service.ts    # Lógica de negocio y casos de uso
+    domain/
+      {feature-name}-dto.ts        # DTOs, interfaces, tipos y validaciones del dominio
+    infrastructure/
+      {feature-name}-controller.ts # Controllers/handlers de API routes
+  _shared/
+    infrastructure/
+      supabase-client.ts           # Cliente de Supabase compartido
+    domain/
+      get-by-id.dto.ts             # DTOs compartidos
+```
+
+### Ejemplo de Estructura Completa
+
+```
+server/
+  board-games/
+    application/
+      board-games-service.ts
+    domain/
+      board-games-dto.ts
+    infrastructure/
+      board-games-controller.ts
+```
+
+### Capas de la Arquitectura
+
+1. **Infrastructure Layer** (`infrastructure/`):
+   - Controllers que manejan requests HTTP de Next.js API routes
+   - Acceso a servicios externos
+   - Transformación de datos entre capas
+
+2. **Application Layer** (`application/`):
+   - Servicios que contienen la lógica de negocio
+   - Orquestación de operaciones
+   - Validación de reglas de negocio
+   - Extienden `SupabaseService` cuando trabajan con base de datos
+
+3. **Domain Layer** (`domain/`):
+   - DTOs (Data Transfer Objects)
+   - Interfaces y tipos TypeScript
+   - Validaciones con schemas (yup, zod, etc.)
+   - Entidades de dominio
+
+## Supabase: Acceso a Base de Datos
+
+### Cliente de Supabase
+
+Siempre usar las funciones de cliente compartidas desde `@server/_shared/infrastructure/supabase-client`:
+
+```typescript
+import { getSupabaseClient, getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
+
+// Para operaciones con autenticación del usuario
+const supabase = getSupabaseClient({ req, res });
+
+// Para operaciones administrativas (bypass RLS)
+const supabaseAdmin = getSupabaseAdminClient();
+```
+
+**IMPORTANTE:**
+- `getSupabaseClient`: Usar en API routes para operaciones que respetan RLS (Row Level Security) y autenticación del usuario
+- `getSupabaseAdminClient`: Usar solo cuando necesites bypass de RLS (operaciones administrativas, seeders, migraciones)
+
+### SupabaseService: Clase Base para Servicios
+
+Todos los servicios que trabajan con Supabase deben extender `SupabaseService`:
+
+```typescript
+import { SupabaseClient } from '@supabase/supabase-js';
+import { Database } from '@lib/db/types';
+import { SupabaseService } from '@lib/db/supabase-service';
+
+export class BoardGamesService extends SupabaseService<'board_games'> {
+  constructor(supabaseClient: SupabaseClient<Database>, user?: any) {
+    super('board_games', supabaseClient, user);
+  }
+
+  // Métodos personalizados del servicio
+  async getAllBoardGames(queryParams: GetBoardGamesQueryDTO = {}) {
+    const filters: SupabaseOptions<'board_games'>['filters'] = [];
+    
+    // Construir filters según queryParams
+    
+    return this.getMany({
+      filters,
+      page: queryParams.page || 0,
+      limit: queryParams.limit || 100,
+    });
+  }
+}
+```
+
+### Métodos Disponibles en SupabaseService
+
+- `create(insertData, options?)`: Crear un registro
+- `createMany(insertData[], options?)`: Crear múltiples registros
+- `get(options?)`: Obtener un registro único
+- `getMany(options?)`: Obtener múltiples registros con paginación
+- `update(updateData, options?)`: Actualizar un registro
+- `updateMany(updateData, options?)`: Actualizar múltiples registros
+- `upsert(updateData, onConflictColumn, options?)`: Crear o actualizar
+- `delete(options?)`: Eliminar registros
+- `count(options?)`: Contar registros
+
+### Opciones de SupabaseService (SupabaseOptions)
+
+```typescript
+const options: SupabaseOptions<'table_name'> = {
+  selectColumns: ['id', 'name', 'created_at'], // Columnas a seleccionar
+  filters: [
+    {
+      column: 'name',
+      operator: 'ilike',
+      value: '%search%',
+    },
+    {
+      column: 'status',
+      operator: 'eq',
+      value: 'active',
+    },
+  ],
+  page: 0,        // Página para paginación
+  limit: 100,     // Límite de registros
+  orderBy: {
+    column: 'created_at',
+    ascending: false,
+  },
+};
+```
+
+### Operadores Disponibles (FilterOperator)
+
+- `eq`: Igual a
+- `neq`: No igual a
+- `gt`: Mayor que
+- `gte`: Mayor o igual que
+- `lt`: Menor que
+- `lte`: Menor o igual que
+- `like`: Búsqueda LIKE (case-sensitive)
+- `ilike`: Búsqueda ILIKE (case-insensitive)
+- `is`: Para valores NULL
+- `not.is`: Para valores NOT NULL
+- `in`: En un array de valores
+- `contains`: Contiene (para arrays)
+- `containedBy`: Contenido por (para arrays)
+
+### Tipos TypeScript de Supabase
+
+Los tipos se generan automáticamente desde Supabase y están en `@lib/db/types`:
+
+```typescript
+import { Database } from '@lib/db/types';
+
+// El tipo Database contiene todas las tablas, vistas y funciones
+type BoardGame = Database['public']['Tables']['board_games']['Row'];
+type BoardGameInsert = Database['public']['Tables']['board_games']['Insert'];
+type BoardGameUpdate = Database['public']['Tables']['board_games']['Update'];
+```
+
+**Generar tipos:** (cuando la base de datos cambie)
+```bash
+npx supabase gen types typescript --project-id "<project-id>" --schema public > ./lib/db/types.ts
+```
+
+### Ejemplo Completo de Controller + Service
+
+```typescript
+// server/board-games/infrastructure/board-games-controller.ts
+import { NextApiRequest, NextApiResponse } from 'next';
+import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
+import { BoardGamesService } from '@server/board-games/application/board-games-service';
+import { GetBoardGamesQueryDTO } from '@server/board-games/domain/board-games-dto';
+
+export default async function handler(
+  req: NextApiRequest,
+  res: NextApiResponse
+) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ message: 'Method not allowed' });
+  }
+
+  try {
+    const supabaseAdmin = getSupabaseAdminClient();
+    const boardGamesService = new BoardGamesService(supabaseAdmin);
+    
+    const queryParams: GetBoardGamesQueryDTO = {
+      page: Number(req.query.page) || 0,
+      limit: Number(req.query.limit) || 100,
+      search: req.query.search as string,
+    };
+
+    const response = await boardGamesService.getAllBoardGames(queryParams);
+
+    if (response.error) {
+      return res.status(500).json({ error: response.error });
+    }
+
+    return res.status(200).json({
+      data: response.data,
+      totalCount: response.totalCount,
+    });
+  } catch (error) {
+    console.error('Error in board-games-controller:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+```
+
+## Axios: Llamadas HTTP desde el Cliente
+
+Para realizar llamadas a API routes desde componentes del cliente, usar `axios`:
+
+```typescript
+import axios from 'axios';
+import { AxiosError } from 'axios';
+
+// GET request
+const fetchData = async () => {
+  try {
+    const response = await axios.get('/api/board-games', {
+      params: { page: 0, limit: 10 },
+    });
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      console.error('Axios error:', error.response?.data);
+    }
+    throw error;
+  }
+};
+
+// POST request
+const createData = async (data: CreateBoardGameDTO) => {
+  try {
+    const response = await axios.post('/api/board-games', data);
+    return response.data;
+  } catch (error) {
+    const axiosError = error as AxiosError;
+    if (axiosError.response) {
+      // Error con respuesta del servidor
+      console.error('Server error:', axiosError.response.data);
+    } else if (axiosError.request) {
+      // Error sin respuesta
+      console.error('Network error:', axiosError.message);
+    }
+    throw error;
+  }
+};
+```
+
+### Manejo de Errores con Axios
+
+```typescript
+import axios, { AxiosError } from 'axios';
+
+const handleAxiosError = (error: AxiosError) => {
+  if (error.response) {
+    // El servidor respondió con un código de error
+    const status = error.response.status;
+    const data = error.response.data;
+    
+    if (status === 401) {
+      // No autorizado
+    } else if (status === 403) {
+      // Prohibido
+    } else if (status === 404) {
+      // No encontrado
+    } else if (status >= 500) {
+      // Error del servidor
+    }
+  } else if (error.request) {
+    // La petición se hizo pero no hubo respuesta
+    console.error('No response received:', error.request);
+  } else {
+    // Algo más causó el error
+    console.error('Error:', error.message);
+  }
+};
+```
+
+## DTOs y Validación
+
+### Crear DTOs en la Capa Domain
+
+```typescript
+// server/board-games/domain/board-games-dto.ts
+import * as yup from 'yup';
+
+// Schema de validación
+export const createBoardGameSchema = yup.object({
+  name: yup.string().required('Name is required'),
+  rank: yup.number().positive().required('Rank is required'),
+  yearpublished: yup.number().min(1900).max(new Date().getFullYear()),
+});
+
+export const getBoardGamesQuerySchema = yup.object({
+  page: yup.number().min(0).default(0),
+  limit: yup.number().min(1).max(100).default(100),
+  search: yup.string(),
+});
+
+// Tipo TypeScript inferido del schema
+export type CreateBoardGameDTO = yup.InferType<typeof createBoardGameSchema>;
+export type GetBoardGamesQueryDTO = yup.InferType<typeof getBoardGamesQuerySchema>;
+```
+
+### Validar en Controllers
+
+```typescript
+import { createBoardGameSchema } from '../domain/board-games-dto';
+
+const validatedBody = await createBoardGameSchema.validate(req.body, {
+  abortEarly: false,
+});
+```
+
+## Estructura de Directorios del Proyecto
+
+```
+quejuegoregalar/
+  client/              # Componentes del cliente (React)
+    {feature}/
+      components/
+      hooks/
+      types/
+  server/              # Lógica del servidor (Clean Architecture)
+    {feature}/
+      application/     # Servicios y lógica de negocio
+      domain/          # DTOs, tipos, validaciones
+      infrastructure/  # Controllers, API handlers
+    _shared/           # Código compartido entre features
+  lib/                 # Librerías y utilidades
+    db/                # Servicios de base de datos
+      supabase-service.ts
+      types.ts         # Tipos generados de Supabase
+  pages/               # Next.js pages y API routes
+    api/
+      {feature}/       # API routes que usan controllers
+  utils/               # Utilidades generales
+  supabase/            # Configuración de Supabase
+    migrations/        # Migraciones SQL
+```
+
+## Variables de Entorno
+
+Asegúrate de tener estas variables en `.env.local`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+```
+
+**IMPORTANTE:** Nunca exponer `SUPABASE_SERVICE_ROLE_KEY` en el cliente. Solo se usa en el servidor.
+
+## Mejores Prácticas
+
+1. **Separación de Responsabilidades:**
+   - Controllers solo orquestan, no contienen lógica de negocio
+   - Services contienen toda la lógica de negocio
+   - DTOs definen contratos y validaciones
+
+2. **Manejo de Errores:**
+   - Siempre usar try-catch en controllers
+   - Retornar errores con códigos HTTP apropiados
+   - Loggear errores con `logError` o `console.error`
+
+3. **TypeScript:**
+   - Usar tipos de Supabase generados (`Database`)
+   - Evitar `any`, usar tipos específicos o `unknown`
+   - Usar DTOs para validar datos de entrada
+
+4. **Supabase:**
+   - Preferir `getSupabaseClient` sobre `getSupabaseAdminClient`
+   - Usar RLS (Row Level Security) cuando sea posible
+   - Extender `SupabaseService` para operaciones CRUD estándar
+
+5. **Testing:**
+   - Mockear `SupabaseService` en tests
+   - Probar lógica de negocio en Services
+   - Probar controllers de forma integrada
+
+## Futuras Mejoras para Base de Datos
+
+Cuando se cree la base de datos en Supabase:
+
+1. **Migrations:**
+   - Crear migraciones en `supabase/migrations/`
+   - Seguir naming: `YYYYMMDDHHMMSS_description.sql`
+
+2. **RLS (Row Level Security):**
+   - Habilitar RLS en todas las tablas
+   - Crear políticas según necesidades de acceso
+
+3. **Funciones de Base de Datos:**
+   - Crear funciones PostgreSQL cuando la lógica sea compleja
+   - Llamar desde Services usando `supabase.rpc()`
+
+4. **Tipos Generados:**
+   - Regenerar tipos después de cada migración: `npm run db:types` (si está configurado)

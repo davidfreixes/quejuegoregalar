@@ -200,6 +200,9 @@ export default function ChatPage() {
   const [showGoBackModal, setShowGoBackModal] = useState(false);
   const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
   const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
+  
+  // Session ID management
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   // Mapeo de contexto del hero a opciones de recipient
   const contextToRecipient: Record<string, string> = {
@@ -223,6 +226,32 @@ export default function ChatPage() {
   const isRestoringRef = useRef(false);
   // Ref para rastrear si ya se intentó restaurar
   const hasTriedRestoreRef = useRef(false);
+
+  // Generate or retrieve session ID on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const STORAGE_KEY = 'chat_session_id';
+    
+    // Try to get existing session ID from localStorage
+    const existingSessionId = localStorage.getItem(STORAGE_KEY);
+    
+    if (existingSessionId) {
+      setSessionId(existingSessionId);
+    } else {
+      // Generate new session ID using crypto.randomUUID()
+      try {
+        const newSessionId = crypto.randomUUID();
+        localStorage.setItem(STORAGE_KEY, newSessionId);
+        setSessionId(newSessionId);
+      } catch (error) {
+        // Fallback if crypto.randomUUID() is not available
+        const fallbackId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+        localStorage.setItem(STORAGE_KEY, fallbackId);
+        setSessionId(fallbackId);
+      }
+    }
+  }, []);
 
   // Guardar estado en localStorage cuando cambie - COMENTADO: No guardamos el chat cuando el usuario se va
   // useEffect(() => {
@@ -495,6 +524,8 @@ export default function ChatPage() {
               questionType: msg.questionType || undefined,
             })),
             lastQuestionType: 'recipient',
+            session_id: sessionId || undefined,
+            context: router.query.context as string | undefined,
           }),
         })
           .then((response) => response.json())
@@ -760,6 +791,8 @@ export default function ChatPage() {
             products: msg.products || undefined, // Incluir productos recomendados
           })),
           lastQuestionType: questionType,
+          session_id: sessionId || undefined,
+          context: router.query.context as string | undefined,
         }),
       });
 

@@ -15,6 +15,8 @@ import {
   type ProductData,
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
+import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
+import { ChatDataService } from '@server/chat-data/application/chat-data-service';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -36,6 +38,8 @@ export interface ChatMessage {
 export interface ChatRequest {
   messages: ChatMessage[];
   lastQuestionType?: string | null;
+  session_id?: string; // Optional session ID from frontend
+  context?: string; // Optional context from landing page
 }
 
 export interface ChatResponse {
@@ -862,13 +866,28 @@ export default async function handler(
   }
 
   try {
-    const { messages, lastQuestionType } = req.body as ChatRequest;
+    const { messages, lastQuestionType, session_id, context } = req.body as ChatRequest;
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
         success: false,
         error: 'Messages array is required',
       });
+    }
+
+    // Initialize chat data service if session_id is provided
+    let chatDataService: ChatDataService | null = null;
+    if (session_id) {
+      try {
+        const supabaseAdmin = getSupabaseAdminClient();
+        chatDataService = new ChatDataService(supabaseAdmin);
+        
+        // Create or update session
+        await chatDataService.sessions.createOrUpdateSession(session_id, context || null);
+      } catch (error) {
+        console.error('Error initializing chat data service:', error);
+        // Continue without saving data if there's an error
+      }
     }
 
     const aiService = getNvidiaAIService();
@@ -1700,6 +1719,65 @@ Sé breve (máximo 2 frases) y amigable.`;
 
         const games = enrichedSelectedProducts.map((p) => p.gameName);
 
+        // Save messages and recommendations (when recommendations are confirmed)
+        if (session_id && chatDataService) {
+          try {
+            const allMessages = messages.filter((m) => m.role !== 'system');
+            const lastUserMessage = userMessages[userMessages.length - 1];
+            
+            // Get current message count from session (more efficient than COUNT query)
+            const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+            
+            if (lastUserMessage) {
+              // Save user message with correct order
+              await chatDataService.messages.saveMessage({
+                session_id,
+                role: 'user',
+                content: lastUserMessage.content,
+                question_type: lastUserMessage.questionType || null,
+                message_order: nextOrder,
+              });
+              await chatDataService.sessions.incrementMessageCount(session_id);
+            }
+            
+            // Assistant message comes right after the user message
+            await chatDataService.messages.saveMessage({
+              session_id,
+              role: 'assistant',
+              content: confirmationMessage,
+              question_type: null,
+              message_order: nextOrder + 1,
+            });
+            await chatDataService.sessions.incrementMessageCount(session_id);
+            
+            // Save preferences
+            await chatDataService.preferences.savePreferences({
+              session_id,
+              recipient: preferences.recipient,
+              child_age: preferences.childAge,
+              age: preferences.age,
+              players: preferences.players,
+              duration: preferences.duration,
+              experience: preferences.experience,
+              feeling: preferences.feeling,
+              theme: preferences.theme,
+              budget: preferences.budget,
+              additional: preferences.additional,
+            });
+            
+            // Save recommendations
+            await chatDataService.recommendations.saveRecommendations({
+              session_id,
+              game_names: games,
+              products: productsForResponse,
+            });
+            
+            await chatDataService.sessions.markSessionCompleted(session_id);
+          } catch (error) {
+            console.error('Error saving final chat data:', error);
+          }
+        }
+
         return res.status(200).json({
           success: true,
           message: confirmationMessage,
@@ -1824,6 +1902,41 @@ Preferencias del usuario (para contexto):
         temperature: 0.7,
         maxTokens: 300,
       });
+
+      // Save messages to database (general question response)
+      if (session_id && chatDataService) {
+        try {
+          const allMessages = messages.filter((m) => m.role !== 'system');
+          const lastUserMessage = userMessages[userMessages.length - 1];
+          
+          // Get current message count from session (more efficient than COUNT query)
+          const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+          
+          if (lastUserMessage) {
+            // Save user message with correct order
+            await chatDataService.messages.saveMessage({
+              session_id,
+              role: 'user',
+              content: lastUserMessage.content,
+              question_type: lastUserMessage.questionType || null,
+              message_order: nextOrder,
+            });
+            await chatDataService.sessions.incrementMessageCount(session_id);
+          }
+          
+          // Assistant message comes right after the user message
+          await chatDataService.messages.saveMessage({
+            session_id,
+            role: 'assistant',
+            content: response.content,
+            question_type: null,
+            message_order: nextOrder + 1,
+          });
+          await chatDataService.sessions.incrementMessageCount(session_id);
+        } catch (error) {
+          console.error('Error saving messages to database:', error);
+        }
+      }
 
       return res.status(200).json({
         success: true,
@@ -2239,6 +2352,39 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
           ? '¡Perfecto! Tengo toda la información que necesito. Preparando tus recomendaciones personalizadas...'
           : '¡Perfecto! Preparando tus recomendaciones...';
 
+      // Save preferences and recommendations to database
+      if (session_id && chatDataService) {
+        try {
+          // Save preferences
+          await chatDataService.preferences.savePreferences({
+            session_id,
+            recipient: preferences.recipient,
+            child_age: preferences.childAge,
+            age: preferences.age,
+            players: preferences.players,
+            duration: preferences.duration,
+            experience: preferences.experience,
+            feeling: preferences.feeling,
+            theme: preferences.theme,
+            budget: preferences.budget,
+            additional: preferences.additional,
+          });
+
+          // Save recommendations
+          await chatDataService.recommendations.saveRecommendations({
+            session_id,
+            game_names: games,
+            products: productsForResponse,
+          });
+
+          // Mark session as completed
+          await chatDataService.sessions.markSessionCompleted(session_id);
+        } catch (error) {
+          console.error('Error saving final chat data:', error);
+          // Continue even if saving fails
+        }
+      }
+
       return res.status(200).json({
         success: true,
         message: friendlyMessage,
@@ -2412,6 +2558,41 @@ ${conversationContext}`;
           maxTokens: 200,
         });
         finalMessage = response.content;
+    }
+
+    // Save messages to database in real-time (before returning response)
+    if (session_id && chatDataService) {
+      try {
+        // Get current message count from session (more efficient than COUNT query)
+        const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+        const lastUserMessage = userMessages[userMessages.length - 1];
+        
+        // Save last user message if it exists (it's the new one just sent)
+        if (lastUserMessage) {
+          // Save user message with correct order
+          await chatDataService.messages.saveMessage({
+            session_id,
+            role: 'user',
+            content: lastUserMessage.content,
+            question_type: lastUserMessage.questionType || null,
+            message_order: nextOrder,
+          });
+          await chatDataService.sessions.incrementMessageCount(session_id);
+        }
+        
+        // Assistant message comes right after the user message
+        await chatDataService.messages.saveMessage({
+          session_id,
+          role: 'assistant',
+          content: finalMessage,
+          question_type: nextQuestionType || null,
+          message_order: nextOrder + 1,
+        });
+        await chatDataService.sessions.incrementMessageCount(session_id);
+      } catch (error) {
+        console.error('Error saving messages to database:', error);
+        // Continue even if saving fails
+      }
     }
 
     return res.status(200).json({
