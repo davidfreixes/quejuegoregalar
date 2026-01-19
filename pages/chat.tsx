@@ -674,7 +674,8 @@ export default function ChatPage() {
       // Para 'additional', solo mostrar si el usuario seleccionó "No, ya está todo"
       // Para 'additional-info', siempre mostrar porque es la última pregunta
       const shouldShowSearchingMessage =
-        questionType === 'additional-info' ||
+      questionType === 'budget' ||
+      questionType === 'additional-info' ||
         (questionType === 'additional' && option === 'No, ya está todo');
 
       if (shouldShowSearchingMessage) {
@@ -717,7 +718,7 @@ export default function ChatPage() {
     // Si es la última pregunta, agregar mensaje de búsqueda antes del loading
     // Para 'additional-info', siempre mostrar porque es la última pregunta
     // Nota: 'additional' no es una pregunta de selección múltiple, pero por consistencia lo incluimos
-    if (questionType === 'additional-info') {
+    if (questionType === 'budget' || questionType === 'additional-info') {
       const searchingMessage: Message = {
         id: (Date.now() + 0.5).toString(),
         role: 'assistant',
