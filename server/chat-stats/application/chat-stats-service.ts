@@ -203,7 +203,7 @@ export class ChatStatsService {
       if (pref.players) {
         const players = Array.isArray(pref.players) ? pref.players : [pref.players];
         players.forEach((player) => {
-          if (player) {
+          if (player && typeof player === 'string') {
             counts[player] = (counts[player] || 0) + 1;
           }
         });
@@ -233,7 +233,7 @@ export class ChatStatsService {
       if (pref.duration) {
         const durations = Array.isArray(pref.duration) ? pref.duration : [pref.duration];
         durations.forEach((duration) => {
-          if (duration) {
+          if (duration && typeof duration === 'string') {
             counts[duration] = (counts[duration] || 0) + 1;
           }
         });
@@ -293,8 +293,8 @@ export class ChatStatsService {
     const counts: Record<string, number> = {};
     data.forEach((rec) => {
       if (rec.game_names && Array.isArray(rec.game_names)) {
-        rec.game_names.forEach((gameName: string) => {
-          if (gameName) {
+        rec.game_names.forEach((gameName: any) => {
+          if (typeof gameName === 'string') {
             counts[gameName] = (counts[gameName] || 0) + 1;
           }
         });
