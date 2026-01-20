@@ -11,6 +11,7 @@ import TestimonialsSection from '@client/landing/components/testimonials-section
 import FinalCTASection from '@client/landing/components/final-cta-section';
 import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
+import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
@@ -105,6 +106,11 @@ export default function Home() {
 
   return (
     <>
+      <PageHead
+        title="QueJuegoRegalar - Encuentra el Juego de Mesa Perfecto con IA"
+        description="La IA que te ayuda a acertar con un juego de mesa en 1 minuto. Sin saber de juegos. Resultados muy seguros. Recomendaciones personalizadas basadas en edad, gustos y preferencias."
+        keywords="juegos de mesa, regalos, recomendaciones, IA, inteligencia artificial, board games, juegos familiares, juegos para niños, juegos para adultos, qué juego regalar"
+      />
       <PageLoader isLoading={isLoading} />
       <div
         className={`min-h-screen ${

@@ -471,6 +471,130 @@ SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
    - Probar lógica de negocio en Services
    - Probar controllers de forma integrada
 
+## SEO (Search Engine Optimization)
+
+El proyecto usa `next-seo` v7+ para gestionar el SEO. La configuración está optimizada para React 18+ y Next.js moderno.
+
+### Versión y API
+
+**IMPORTANTE:** El proyecto usa `next-seo` v7.0.1+, que utiliza funciones en lugar de componentes React:
+- `generateNextSeo` desde `next-seo/pages` (para páginas individuales)
+- `generateDefaultSeo` desde `next-seo/pages` (para configuración global, si se necesita)
+- Los tipos se importan desde `next-seo/pages` (ej: `DefaultSeoProps`, `NextSeoProps`)
+
+### Configuración por Defecto
+
+La configuración SEO por defecto está en `@lib/seo.ts`:
+- Título, descripción y keywords por defecto
+- Open Graph tags para redes sociales
+- Twitter Card tags
+- Structured Data (JSON-LD) para WebSite y WebPage
+- Meta tags adicionales (robots, viewport, theme-color, etc.)
+
+### Uso del Componente PageHead
+
+Para páginas que necesitan SEO personalizado, usar el componente `PageHead`:
+
+```tsx
+import PageHead from '@client/general/components/page-head';
+
+export default function MyPage() {
+  return (
+    <>
+      <PageHead
+        title="Título de la Página"
+        description="Descripción personalizada de la página"
+        keywords="palabra1, palabra2, palabra3"
+        openGraphImage={{
+          url: '/img/custom-og-image.jpg',
+          width: 1200,
+          height: 630,
+          alt: 'Descripción de la imagen',
+        }}
+      />
+      {/* Contenido de la página */}
+    </>
+  );
+}
+```
+
+### Props del Componente PageHead
+
+- `title` (requerido): Título de la página
+- `description` (opcional): Descripción meta. Si no se proporciona, usa la descripción por defecto
+- `fullUrl` (opcional): URL canónica completa. Si no se proporciona, se construye automáticamente
+- `openGraphImage` (opcional): Configuración de la imagen Open Graph
+  - `url`: Ruta de la imagen (relativa o absoluta)
+  - `width`: Ancho en píxeles (default: 1200)
+  - `height`: Alto en píxeles (default: 630)
+  - `alt`: Texto alternativo (default: título de la página)
+  - `type`: Tipo MIME (default: 'image/jpeg')
+- `domain` (opcional): Dominio del sitio. Si no se proporciona, usa el de la configuración
+- `noindex` (opcional): Si es `true`, agrega `noindex` a robots (default: false)
+- `nofollow` (opcional): Si es `true`, agrega `nofollow` a robots (default: false)
+- `keywords` (opcional): Keywords adicionales para la página
+
+### Configuración Global
+
+**IMPORTANTE:** Siguiendo el patrón de ExE Instant-Rate, NO se usa configuración global en `_app.tsx`. Cada página debe usar el componente `PageHead` cuando necesite SEO personalizado. Esto da más control y evita conflictos entre configuraciones globales y específicas.
+
+Si en el futuro necesitas configuración global, puedes usar `generateDefaultSeo` desde `next-seo/pages` dentro de `<Head>` en `_app.tsx`.
+
+### Variables de Entorno
+
+Asegúrate de tener esta variable en `.env.local`:
+
+```env
+NEXT_PUBLIC_SITE_URL=https://quejuegoregalar.com
+```
+
+Si no se define, se usa `https://quejuegoregalar.com` por defecto.
+
+### Imagen Open Graph
+
+La imagen Open Graph por defecto está en `/public/img/og-image.jpg`. Para páginas específicas, proporciona una imagen personalizada usando la prop `openGraphImage`.
+
+**Recomendaciones:**
+- Dimensiones recomendadas: 1200x630 píxeles
+- Formato: JPG o PNG
+- Tamaño máximo: 8MB
+- Incluir texto descriptivo en la imagen
+
+### Structured Data (JSON-LD)
+
+El componente `PageHead` incluye automáticamente:
+1. **WebSite Schema**: Información general del sitio
+2. **WebPage Schema**: Información específica de cada página
+
+Esto ayuda a los motores de búsqueda a entender mejor el contenido.
+
+### Mejores Prácticas SEO
+
+1. **Títulos:**
+   - Máximo 60 caracteres
+   - Incluir palabras clave relevantes
+   - Único para cada página
+
+2. **Descripciones:**
+   - Máximo 160 caracteres
+   - Descriptiva y atractiva
+   - Incluir call-to-action cuando sea apropiado
+
+3. **URLs:**
+   - Siempre usar URLs canónicas
+   - Evitar parámetros de query innecesarios
+   - Usar slugs descriptivos
+
+4. **Imágenes:**
+   - Optimizar imágenes antes de subirlas
+   - Usar nombres descriptivos para archivos
+   - Incluir alt text descriptivo
+
+5. **Contenido:**
+   - Usar headings (h1, h2, h3) de forma jerárquica
+   - Incluir palabras clave de forma natural
+   - Crear contenido único y valioso
+
 ## Futuras Mejoras para Base de Datos
 
 Cuando se cree la base de datos en Supabase:
