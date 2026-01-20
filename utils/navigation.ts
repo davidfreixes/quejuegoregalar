@@ -8,20 +8,21 @@ export const WEBSITE_NAVIGATION = {
   RESULTS: '/results',
   PRODUCTS: '/products',
   CONTACT: '/contact',
+  LOGIN: '/login',
   // Add more routes as needed
   // ABOUT: '/about',
   // PRIVACY: '/privacy',
   // TERMS: '/terms',
 };
 
-// Navigation links for app pages (if you add authenticated sections later)
+// Navigation links for app pages (authenticated sections)
 export const APP_NAVIGATION = {
   HOME: '/',
   CHAT: '/chat',
   RESULTS: '/results',
   PRODUCTS: '/products',
-  // Add authenticated routes here when needed
-  // DASHBOARD: '/app/dashboard',
+  DASHBOARD: '/app/dashboard',
+  // Add more authenticated routes here when needed
   // PROFILE: '/app/profile',
 };
 
