@@ -595,6 +595,41 @@ Esto ayuda a los motores de búsqueda a entender mejor el contenido.
    - Incluir palabras clave de forma natural
    - Crear contenido único y valioso
 
+### Robots.txt
+
+El archivo `robots.txt` se genera dinámicamente en `pages/robots.txt.tsx`:
+- **Producción**: Permite el acceso a todos los crawlers (`Allow: /`)
+- **Desarrollo/Staging**: Bloquea el acceso (`Disallow: /`)
+- Incluye referencia al sitemap automáticamente
+- Cacheado por 24 horas
+
+**Acceso:** `https://quejuegoregalar.com/robots.txt`
+
+### Sitemap.xml
+
+El sitemap se genera dinámicamente en `pages/sitemap.xml.tsx`:
+- Incluye todas las rutas públicas definidas en `WEBSITE_NAVIGATION`
+- Cada URL tiene:
+  - `lastmod`: Fecha de última modificación (actualizada automáticamente)
+  - `changefreq`: Frecuencia de cambio (daily, weekly, monthly)
+  - `priority`: Prioridad de indexación (0.0 a 1.0)
+- Cacheado por 24 horas
+
+**Prioridades por defecto:**
+- Home (`/`): priority 1.0, changefreq daily
+- Chat (`/chat`): priority 0.9, changefreq weekly
+- Results (`/results`): priority 0.8, changefreq weekly
+- Products (`/products`): priority 0.8, changefreq daily
+- Contact (`/contact`): priority 0.7, changefreq monthly
+
+**Agregar nuevas rutas al sitemap:**
+1. Agregar la ruta a `WEBSITE_NAVIGATION` en `utils/navigation.ts`
+2. Agregar la entrada correspondiente en `pages/sitemap.xml.tsx` con prioridad y frecuencia apropiadas
+
+**Acceso:** `https://quejuegoregalar.com/sitemap.xml`
+
+**Nota:** Ambos archivos se generan dinámicamente usando API routes de Next.js, lo que permite usar variables de entorno y mantener el código centralizado.
+
 ## Futuras Mejoras para Base de Datos
 
 Cuando se cree la base de datos en Supabase:
