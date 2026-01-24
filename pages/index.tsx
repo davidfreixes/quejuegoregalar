@@ -113,7 +113,7 @@ export default function Home() {
       />
       <PageLoader isLoading={isLoading} />
       <div
-        className={`min-h-[800px] md:min-h-screen ${
+        className={`md:min-h-screen ${
           isLoading
             ? 'opacity-0'
             : 'opacity-100 transition-opacity duration-300'
@@ -123,7 +123,7 @@ export default function Home() {
         <ModernHeader />
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
-        <div className="relative min-h-[100dvh] flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
+        <div className="relative max-h-[800px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
           {/* Background con blur - solo en hero */}
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
