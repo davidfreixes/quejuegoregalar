@@ -113,7 +113,7 @@ export default function Home() {
       />
       <PageLoader isLoading={isLoading} />
       <div
-        className={`h-[800px] md:min-h-screen ${
+        className={`min-h-[800px] md:min-h-screen ${
           isLoading
             ? 'opacity-0'
             : 'opacity-100 transition-opacity duration-300'
