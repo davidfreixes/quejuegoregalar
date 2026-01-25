@@ -17,29 +17,87 @@ export default function Dashboard() {
   const [stats, setStats] = useState<ChatStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  
+  // Get today's date in YYYY-MM-DD format for max date restriction
+  const today = new Date().toISOString().split('T')[0];
+
+  const fetchStats = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      // Only include params if they have values (not empty strings)
+      const params: Record<string, string> = {};
+      if (startDate && startDate.trim() !== '') {
+        params.startDate = startDate;
+      }
+      if (endDate && endDate.trim() !== '') {
+        params.endDate = endDate;
+      }
+
+      const response = await axios.get('/api/chat/stats', { params });
+      
+      if (response.data.success) {
+        setStats(response.data.data);
+      } else {
+        setError(response.data.message || 'Error al cargar estadísticas');
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Error al cargar estadísticas');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        setLoading(true);
-        const response = await axios.get('/api/chat/stats');
-        if (response.data.success) {
-          setStats(response.data.data);
-        } else {
-          setError(response.data.message || 'Error al cargar estadísticas');
-        }
-      } catch (err: any) {
-        console.error('Error fetching stats:', err);
-        setError(err.response?.data?.message || 'Error al cargar estadísticas');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     if (isAdmin()) {
       fetchStats();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdmin]);
+
+  // Auto-filter when dates change (with debounce to avoid too many requests)
+  useEffect(() => {
+    if (!isAdmin()) return;
+    
+    // Debounce: wait 500ms after user stops typing/selecting
+    const timeoutId = setTimeout(() => {
+      fetchStats();
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate, endDate]);
+
+  const handleResetDates = () => {
+    setStartDate('');
+    setEndDate('');
+    // Fetch stats with empty dates immediately
+    if (isAdmin()) {
+      // Use a function that doesn't depend on state
+      const fetchStatsWithEmptyDates = async () => {
+        try {
+          setLoading(true);
+          setError(null);
+          
+          const response = await axios.get('/api/chat/stats');
+          
+          if (response.data.success) {
+            setStats(response.data.data);
+          } else {
+            setError(response.data.message || 'Error al cargar estadísticas');
+          }
+        } catch (err: any) {
+          setError(err.response?.data?.message || 'Error al cargar estadísticas');
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchStatsWithEmptyDates();
+    }
+  };
 
   if (!isAdmin()) {
     return (
@@ -87,6 +145,73 @@ export default function Dashboard() {
 
         {/* Main Content */}
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Date Filter Section */}
+          <div className="bg-white rounded-lg shadow p-6 mb-6">
+            <div className="flex items-center gap-2 mb-4">
+              <CalendarDaysIcon className="h-6 w-6 text-orange-500" />
+              <h2 className="text-xl font-bold text-gray-900">
+                Filtrar por Fechas
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label
+                  htmlFor="startDate"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Fecha Inicio
+                </label>
+                <input
+                  type="date"
+                  id="startDate"
+                  value={startDate}
+                  onChange={(e) => {
+                    setStartDate(e.target.value);
+                  }}
+                  max={today}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="endDate"
+                  className="block text-sm font-medium text-gray-700 mb-2"
+                >
+                  Fecha Fin
+                </label>
+                <input
+                  type="date"
+                  id="endDate"
+                  value={endDate}
+                  onChange={(e) => {
+                    setEndDate(e.target.value);
+                  }}
+                  min={startDate || undefined}
+                  max={today}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  onClick={handleResetDates}
+                  className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
+                >
+                  Limpiar Filtros
+                </button>
+              </div>
+            </div>
+            {(startDate || endDate) && (
+              <p className="mt-4 text-sm text-gray-600">
+                Mostrando estadísticas{' '}
+                {startDate && endDate
+                  ? `del ${new Date(startDate).toLocaleDateString('es-ES')} al ${new Date(endDate).toLocaleDateString('es-ES')}`
+                  : startDate
+                  ? `desde el ${new Date(startDate).toLocaleDateString('es-ES')}`
+                  : `hasta el ${new Date(endDate).toLocaleDateString('es-ES')}`}
+              </p>
+            )}
+          </div>
+
           {loading && (
             <div className="text-center py-12">
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
@@ -217,7 +342,7 @@ export default function Dashboard() {
                   </h2>
                 </div>
                 {stats.topRecommendedGames.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {stats.topRecommendedGames.map((game, index) => (
                       <div
                         key={game.gameName}
@@ -248,7 +373,10 @@ export default function Dashboard() {
                   <div className="flex items-center gap-2 mb-4">
                     <CalendarDaysIcon className="h-6 w-6 text-blue-500" />
                     <h2 className="text-xl font-bold text-gray-900">
-                      Sesiones por Fecha (Últimos 30 días)
+                      Sesiones por Fecha
+                      {startDate || endDate
+                        ? ''
+                        : ' (Últimos 30 días)'}
                     </h2>
                   </div>
                   {stats.sessionsByDate.length > 0 ? (
@@ -279,7 +407,10 @@ export default function Dashboard() {
                   <div className="flex items-center gap-2 mb-4">
                     <UserGroupIcon className="h-6 w-6 text-green-500" />
                     <h2 className="text-xl font-bold text-gray-900">
-                      Mensajes por Fecha (Últimos 30 días)
+                      Mensajes por Fecha
+                      {startDate || endDate
+                        ? ''
+                        : ' (Últimos 30 días)'}
                     </h2>
                   </div>
                   {stats.messagesByDate.length > 0 ? (

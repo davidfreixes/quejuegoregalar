@@ -56,8 +56,60 @@ export default async function handler(
     const adminClient = getSupabaseAdminClient();
     const statsService = new ChatStatsService(adminClient);
 
-    // Get all statistics
-    const stats = await statsService.getAllStats();
+    // Get date range from query params (optional)
+    // Treat empty strings as undefined
+    let startDate = req.query.startDate as string | undefined;
+    let endDate = req.query.endDate as string | undefined;
+    
+    console.log('[API /api/chat/stats] 📥 Query params recibidos:', {
+      startDate: startDate,
+      endDate: endDate,
+      allQueryParams: req.query,
+    });
+    
+    if (startDate === '' || startDate === null) {
+      startDate = undefined;
+    }
+    if (endDate === '' || endDate === null) {
+      endDate = undefined;
+    }
+
+    console.log('[API /api/chat/stats] 🔄 Fechas normalizadas:', {
+      startDate,
+      endDate,
+      hasFilters: !!(startDate || endDate),
+    });
+
+    // Validate dates if provided
+    if (startDate && isNaN(Date.parse(startDate))) {
+      console.error('[API /api/chat/stats] ❌ Fecha inválida (startDate):', startDate);
+      return res.status(400).json({
+        success: false,
+        message: 'startDate debe ser una fecha válida en formato ISO',
+      });
+    }
+
+    if (endDate && isNaN(Date.parse(endDate))) {
+      console.error('[API /api/chat/stats] ❌ Fecha inválida (endDate):', endDate);
+      return res.status(400).json({
+        success: false,
+        message: 'endDate debe ser una fecha válida en formato ISO',
+      });
+    }
+
+    // Get all statistics with optional date filter
+    console.log('[API /api/chat/stats] 🔍 Llamando a getAllStats con:', { startDate, endDate });
+    const stats = await statsService.getAllStats(startDate, endDate);
+    
+    console.log('[API /api/chat/stats] ✅ Estadísticas obtenidas:', {
+      totalSessions: stats.totalSessions,
+      totalMessages: stats.totalMessages,
+      completedSessions: stats.completedSessions,
+      completionRate: stats.completionRate,
+      sessionsByDateCount: stats.sessionsByDate.length,
+      messagesByDateCount: stats.messagesByDate.length,
+      topRecommendedGamesCount: stats.topRecommendedGames.length,
+    });
 
     return res.status(200).json({
       success: true,
