@@ -2,10 +2,15 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 import ModernHeader from '@client/landing/components/modern-header';
 import ProductCarousel, {
   Product,
 } from '@client/chat/components/product-carousel';
+import {
+  generateProductsItemListJsonLd,
+  generateProductJsonLd,
+} from '@lib/utils/structured-data';
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -234,8 +239,44 @@ export default function ResultsPage() {
     );
   }
 
+  // Generar JSON-LD estructurado para SEO
+  const itemListJsonLd =
+    products.length > 0
+      ? generateProductsItemListJsonLd(
+          products,
+          'Tus recomendaciones de juegos de mesa'
+        )
+      : null;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      <Head>
+        {/* JSON-LD para ItemList (lista de recomendaciones) */}
+        {itemListJsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(itemListJsonLd),
+            }}
+          />
+        )}
+        {/* JSON-LD individual para cada producto */}
+        {products.length > 0 &&
+          products.map((product, index) => {
+            // Solo generar JSON-LD para los primeros 10 productos para evitar sobrecarga
+            if (index >= 10) return null;
+            const productJsonLd = generateProductJsonLd(product);
+            return (
+              <script
+                key={`product-${product.id || index}`}
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                  __html: JSON.stringify(productJsonLd),
+                }}
+              />
+            );
+          })}
+      </Head>
       <ModernHeader />
 
       <div className="max-w-5xl mx-auto px-4 py-12 pt-24">

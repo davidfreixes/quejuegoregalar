@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
+import Head from 'next/head';
 import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
 import AudienceButtons from '@client/landing/components/audience-buttons';
@@ -9,6 +10,7 @@ import HowItWorksSection from '@client/landing/components/how-it-works-section';
 import BenefitsSection from '@client/landing/components/benefits-section';
 import TestimonialsSection from '@client/landing/components/testimonials-section';
 import FinalCTASection from '@client/landing/components/final-cta-section';
+import FAQSection, { faqs } from '@client/landing/components/faq-section';
 import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
@@ -17,6 +19,11 @@ import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
+import {
+  generateSoftwareApplicationJsonLd,
+  generateFAQPageJsonLd,
+  generateHowToJsonLd,
+} from '@lib/utils/structured-data';
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
@@ -105,6 +112,11 @@ export default function Home() {
     };
   }, []);
 
+  // Generar JSON-LD para SEO
+  const softwareApplicationJsonLd = generateSoftwareApplicationJsonLd();
+  const faqPageJsonLd = generateFAQPageJsonLd(faqs);
+  const howToJsonLd = generateHowToJsonLd();
+
   return (
     <>
       <PageHead
@@ -112,6 +124,29 @@ export default function Home() {
         description="La IA que te ayuda a acertar con un juego de mesa en 1 minuto. Sin saber de juegos. Resultados muy seguros. Recomendaciones personalizadas basadas en edad, gustos y preferencias."
         keywords="juegos de mesa, regalos, recomendaciones, IA, inteligencia artificial, board games, juegos familiares, juegos para niños, juegos para adultos, qué juego regalar"
       />
+      <Head>
+        {/* JSON-LD para SoftwareApplication (herramienta de IA) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(softwareApplicationJsonLd),
+          }}
+        />
+        {/* JSON-LD para FAQPage (preguntas frecuentes) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqPageJsonLd),
+          }}
+        />
+        {/* JSON-LD para HowTo (proceso paso a paso) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(howToJsonLd),
+          }}
+        />
+      </Head>
       <PageLoader isLoading={isLoading} />
       <div
         className={`md:min-h-screen ${
@@ -203,6 +238,9 @@ export default function Home() {
 
           {/* Beneficios */}
           <BenefitsSection />
+
+          {/* Preguntas Frecuentes */}
+          <FAQSection />
 
           {/* Testimonios */}
           {/* <TestimonialsSection /> */}
