@@ -11,6 +11,7 @@ import {
   CalendarDaysIcon,
   TrophyIcon,
 } from '@heroicons/react/24/outline';
+import { Button } from '@tailwind/components/ui/button';
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
@@ -192,12 +193,9 @@ export default function Dashboard() {
                 />
               </div>
               <div className="flex items-end">
-                <button
-                  onClick={handleResetDates}
-                  className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors"
-                >
+                <Button variant="gray" onClick={handleResetDates} className="w-full">
                   Limpiar Filtros
-                </button>
+                </Button>
               </div>
             </div>
             {(startDate || endDate) && (

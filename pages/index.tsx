@@ -16,6 +16,7 @@ import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
+import { Button } from '@tailwind/components/ui/button';
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
@@ -123,7 +124,7 @@ export default function Home() {
         <ModernHeader />
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
-        <div className="relative max-h-[800px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
+        <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
           {/* Background con blur - solo en hero */}
           <div
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -140,11 +141,11 @@ export default function Home() {
 
             {/* Botón Empezar - Centrado */}
             <div className="flex justify-center mb-4 sm:mb-6">
-              <Link href={WEBSITE_NAVIGATION.CHAT}>
-                <button className="w-full md:w-auto px-6 py-3 md:px-8 md:py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 text-base md:text-lg">
+              <Link href={WEBSITE_NAVIGATION.CHAT} className="w-full md:w-auto">
+                <Button variant="orange" size="lg" className="w-full md:w-auto">
                   <span>Empezar</span>
                   <ArrowRightIcon className="w-5 h-5" />
-                </button>
+                </Button>
               </Link>
             </div>
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
+import { Button } from '@tailwind/components/ui/button';
 
 interface FinalCTASectionProps {
   className?: string;
@@ -26,10 +27,10 @@ const FinalCTASection: React.FC<FinalCTASectionProps> = ({
             de juegos, con resultados muy seguros.
           </p>
           <Link href={WEBSITE_NAVIGATION.CHAT}>
-            <button className="group inline-flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 text-base font-semibold text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer">
+            <Button variant="orange" size="lg" className="group">
               <span>Empezar ahora</span>
               <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+            </Button>
           </Link>
         </div>
       </div>

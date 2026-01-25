@@ -9,6 +9,7 @@ import {
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
+import { Button } from '@tailwind/components/ui/button';
 
 interface ChatHeaderProps {
   onNewChat?: () => void;
@@ -41,19 +42,16 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Botón Volver */}
           {onGoBack ? (
-            <button
-              onClick={handleGoBack}
-              className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all duration-200 hover:bg-slate-100"
-            >
+            <Button variant="ghost" onClick={handleGoBack} className="group">
               <ArrowLeftIcon className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-1" />
               <span className="hidden sm:inline">Volver</span>
-            </button>
+            </Button>
           ) : (
             <Link href={WEBSITE_NAVIGATION.HOME}>
-              <button className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all duration-200 hover:bg-slate-100">
+              <Button variant="ghost" className="group">
                 <ArrowLeftIcon className="h-5 w-5 transition-transform duration-200 group-hover:-translate-x-1" />
                 <span className="hidden sm:inline">Volver</span>
-              </button>
+              </Button>
             </Link>
           )}
 
@@ -61,31 +59,28 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
           <div className="flex items-center gap-3">
             {/* Botón Favoritos */}
             {onToggleFavorites && (
-              <button
+              <Button
+                variant="outline"
                 onClick={onToggleFavorites}
-                className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:text-slate-900 transition-all duration-200 hover:bg-slate-100 border border-slate-200"
                 aria-label="Ver favoritos"
               >
                 <HeartIcon className="h-5 w-5" />
                 <span className="hidden sm:inline">Favoritos</span>
-              </button>
+              </Button>
             )}
 
             {/* Botón Nueva Búsqueda */}
             {onNewChat ? (
-              <button
-                onClick={handleNewChat}
-                className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700"
-              >
+              <Button variant="orange" onClick={handleNewChat}>
                 <PlusIcon className="h-5 w-5" />
                 <span>Nueva Búsqueda</span>
-              </button>
+              </Button>
             ) : (
               <Link href={WEBSITE_NAVIGATION.CHAT}>
-                <button className="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700">
+                <Button variant="orange">
                   <PlusIcon className="h-5 w-5" />
                   <span>Nueva Búsqueda</span>
-                </button>
+                </Button>
               </Link>
             )}
           </div>

@@ -10,6 +10,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
+import { Button } from '@tailwind/components/ui/button';
 
 export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
 
@@ -65,11 +66,12 @@ const AudienceButtons: React.FC<AudienceButtonsProps> = ({
             <Link
               key={option.id}
               href={`${WEBSITE_NAVIGATION.CHAT}?context=${option.context}`}
+              className="w-full sm:w-auto"
             >
-              <button className="w-full sm:w-auto group flex justify-center items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg border-2 border-slate-200 bg-white text-slate-700 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/50 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-0.5">
+              <Button variant="outline" size="default" className="w-full sm:w-auto group">
                 <Icon className="h-4 w-4 text-orange-500 group-hover:scale-110 transition-transform" />
                 <span className="font-medium text-xs sm:text-sm">{option.label}</span>
-              </button>
+              </Button>
             </Link>
           );
         })}

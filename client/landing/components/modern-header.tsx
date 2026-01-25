@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
+import { Button } from '@tailwind/components/ui/button';
 
 const ModernHeader: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
@@ -44,10 +45,10 @@ const ModernHeader: React.FC = () => {
 
           {/* CTA Button */}
           <Link href={WEBSITE_NAVIGATION.CHAT}>
-            <button className="group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-2.5 text-sm font-semibold text-white transition-all duration-200 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 cursor-pointer">
+            <Button variant="orange" className="group">
               <span>Empezar</span>
               <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
+            </Button>
           </Link>
         </div>
       </div>
