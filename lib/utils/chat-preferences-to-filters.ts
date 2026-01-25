@@ -33,30 +33,36 @@ export function convertChatPreferencesToFilters(
   const filters: ProductFilters = {};
 
   // Players - Puede haber múltiples selecciones, calcular el rango más amplio
+  // "No lo sé" y otros rangos no pueden ir juntos (UI lo impide); si solo "No lo sé", no filtrar
   if (selectedOptions.players && selectedOptions.players.length > 0) {
-    let minPlayers = Infinity;
-    let maxPlayers: number | null = 0;
+    const hasNoLoSe = selectedOptions.players.includes('No lo sé');
+    const others = selectedOptions.players.filter((p) => p !== 'No lo sé');
+    if (hasNoLoSe && others.length === 0) {
+      // "No lo sé" → no filtro por jugadores; se priorizarán flexibles al recomendar
+    } else if (others.length > 0) {
+      let minPlayers = Infinity;
+      let maxPlayers: number | null = 0;
 
-    selectedOptions.players.forEach((players) => {
-      if (players === 'Solo') {
-        minPlayers = Math.min(minPlayers, 1);
-        maxPlayers = maxPlayers === null ? 1 : Math.max(maxPlayers, 1);
-      } else if (players === '2 personas') {
-        minPlayers = Math.min(minPlayers, 2);
-        maxPlayers = maxPlayers === null ? 2 : Math.max(maxPlayers, 2);
-      } else if (players === '3–4 personas') {
-        minPlayers = Math.min(minPlayers, 3);
-        maxPlayers = maxPlayers === null ? 4 : Math.max(maxPlayers, 4);
-      } else if (players === '5 o más') {
-        minPlayers = Math.min(minPlayers, 5);
-        maxPlayers = null; // Sin límite superior
+      others.forEach((players) => {
+        if (players === 'Solo') {
+          minPlayers = Math.min(minPlayers, 1);
+          maxPlayers = maxPlayers === null ? 1 : Math.max(maxPlayers, 1);
+        } else if (players === '2 personas') {
+          minPlayers = Math.min(minPlayers, 2);
+          maxPlayers = maxPlayers === null ? 2 : Math.max(maxPlayers, 2);
+        } else if (players === '3–4 personas') {
+          minPlayers = Math.min(minPlayers, 3);
+          maxPlayers = maxPlayers === null ? 4 : Math.max(maxPlayers, 4);
+        } else if (players === '5 o más') {
+          minPlayers = Math.min(minPlayers, 5);
+          maxPlayers = null; // Sin límite superior
+        }
+      });
+
+      if (minPlayers !== Infinity) {
+        filters.minPlayers = minPlayers;
+        filters.maxPlayers = maxPlayers;
       }
-      // 'No lo sé' no añade ningún filtro específico
-    });
-
-    if (minPlayers !== Infinity) {
-      filters.minPlayers = minPlayers;
-      filters.maxPlayers = maxPlayers;
     }
   }
 
@@ -132,31 +138,34 @@ export function convertChatPreferencesToFilters(
     }
   }
 
-  // Theme
+  // Theme - "No lo sé" y otros temas no pueden ir juntos; si solo "No lo sé", no filtrar
   if (selectedOptions.theme && selectedOptions.theme.length > 0) {
-    const themes: string[] = [];
-
-    selectedOptions.theme.forEach((theme) => {
-      if (theme === 'Magia y fantasía') {
-        themes.push('fantasy');
-      } else if (theme === 'Espacio y futuro') {
-        themes.push('sci-fi');
-      } else if (theme === 'Exploración y aventuras') {
-        themes.push('adventure');
-      } else if (theme === 'Detectives y misterios') {
-        themes.push('mystery');
-      } else if (theme === 'Animales y naturaleza') {
-        themes.push('nature');
-      } else if (theme === 'Época histórica') {
-        themes.push('historical');
-      } else if (theme === 'Deportes y competición') {
-        themes.push('sports');
+    const hasNoLoSe = selectedOptions.theme.includes('No lo sé');
+    const others = selectedOptions.theme.filter((t) => t !== 'No lo sé');
+    if (hasNoLoSe && others.length === 0) {
+      // "No lo sé" → no filtro por tema
+    } else if (others.length > 0) {
+      const themes: string[] = [];
+      others.forEach((theme) => {
+        if (theme === 'Magia y fantasía') {
+          themes.push('fantasy');
+        } else if (theme === 'Espacio y futuro') {
+          themes.push('sci-fi');
+        } else if (theme === 'Exploración y aventuras') {
+          themes.push('adventure');
+        } else if (theme === 'Detectives y misterios') {
+          themes.push('mystery');
+        } else if (theme === 'Animales y naturaleza') {
+          themes.push('nature');
+        } else if (theme === 'Época histórica') {
+          themes.push('historical');
+        } else if (theme === 'Deportes y competición') {
+          themes.push('sports');
+        }
+      });
+      if (themes.length > 0) {
+        filters.theme = themes;
       }
-      // "No lo sé" no añade ningún filtro específico
-    });
-
-    if (themes.length > 0) {
-      filters.theme = themes;
     }
   }
 
@@ -190,10 +199,9 @@ export function convertChatPreferencesToFilters(
       ageRanges.push('2-4', '5-7', '8-11');
     } else if (recipient === 'Para una familia') {
       ageRanges.push('familia', '8-11', '12+');
-    } else if (
-      recipient === 'Para un adolescente' ||
-      recipient === 'Para un adulto'
-    ) {
+    } else if (recipient === 'Para un adolescente') {
+      ageRanges.push('12+', 'familia'); // excluir infantiles; permitir familiares y adultos suaves
+    } else if (recipient === 'Para un adulto') {
       ageRanges.push('12+');
     }
 

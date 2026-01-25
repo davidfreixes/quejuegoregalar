@@ -11,6 +11,8 @@ import {
   getRandomProducts,
   interpretBudgetRange,
   enrichProductsWithRankings,
+  sortByPlayerFlexibility,
+  shouldPrioritizeFlexiblePlayers,
   PRODUCTS_DATABASE,
   type ProductData,
 } from '@lib/products-database';
@@ -1665,9 +1667,16 @@ Sé breve (máximo 2 frases) y amigable.`;
         // Filtrar productos con las preferencias actualizadas
         let filteredProducts = filterProductsByPreferences(updatedPreferences);
 
-        // Aleatorizar para obtener resultados diferentes
-        const shuffled = [...filteredProducts].sort(() => 0.5 - Math.random());
-        let selectedProducts = shuffled.slice(0, Math.min(10, shuffled.length));
+        let toShuffle: ProductData[];
+        if (shouldPrioritizeFlexiblePlayers(updatedPreferences)) {
+          const sorted = sortByPlayerFlexibility(filteredProducts);
+          toShuffle = [...sorted.slice(0, Math.min(30, sorted.length))].sort(
+            () => 0.5 - Math.random()
+          );
+        } else {
+          toShuffle = [...filteredProducts].sort(() => 0.5 - Math.random());
+        }
+        let selectedProducts = toShuffle.slice(0, Math.min(10, toShuffle.length));
 
         // Si no hay suficientes productos, relajar filtros
         if (selectedProducts.length < 5) {
@@ -1676,7 +1685,15 @@ Sé breve (máximo 2 frases) y amigable.`;
           delete relaxedPrefs.feeling;
           delete relaxedPrefs.theme;
           const relaxedFiltered = filterProductsByPreferences(relaxedPrefs);
-          const relaxedShuffled = [...relaxedFiltered].sort(
+          const relaxedToShuffle = shouldPrioritizeFlexiblePlayers(
+            updatedPreferences
+          )
+            ? sortByPlayerFlexibility(relaxedFiltered).slice(
+                0,
+                Math.min(30, relaxedFiltered.length)
+              )
+            : relaxedFiltered;
+          const relaxedShuffled = [...relaxedToShuffle].sort(
             () => 0.5 - Math.random()
           );
           selectedProducts = relaxedShuffled.slice(
@@ -2000,6 +2017,7 @@ Preferencias del usuario (para contexto):
         if (filteredProducts.length === 0) {
           const relaxedPrefs4 = {
             age: preferences.age,
+            recipient: preferences.recipient,
             players: preferences.players,
             budget: preferences.budget,
           };
@@ -2014,6 +2032,7 @@ Preferencias del usuario (para contexto):
         if (filteredProducts.length === 0) {
           const relaxedPrefs5 = {
             age: preferences.age,
+            recipient: preferences.recipient,
             budget: preferences.budget,
           };
           filteredProducts = filterProductsByPreferences(relaxedPrefs5);
@@ -2075,9 +2094,16 @@ Preferencias del usuario (para contexto):
       let selectedProducts: ProductData[] = [];
 
       if (filteredProducts.length > 0) {
-        // Seleccionar hasta 10 juegos aleatorios de los filtrados
-        const shuffled = [...filteredProducts].sort(() => 0.5 - Math.random());
-        selectedProducts = shuffled.slice(0, Math.min(10, shuffled.length));
+        // "No lo sé" en jugadores → priorizar juegos flexibles; si no, shuffle normal
+        let toShuffle: ProductData[];
+        if (shouldPrioritizeFlexiblePlayers(preferences)) {
+          const sorted = sortByPlayerFlexibility(filteredProducts);
+          const top = sorted.slice(0, Math.min(30, sorted.length));
+          toShuffle = [...top].sort(() => 0.5 - Math.random());
+        } else {
+          toShuffle = [...filteredProducts].sort(() => 0.5 - Math.random());
+        }
+        selectedProducts = toShuffle.slice(0, Math.min(10, toShuffle.length));
         games = selectedProducts.map((p) => p.gameName);
         console.log('Using filtered games:', games);
         console.log('Selected products count:', selectedProducts.length);

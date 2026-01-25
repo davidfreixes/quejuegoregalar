@@ -1920,10 +1920,42 @@ export function interpretBudgetRange(
 }
 
 /**
+ * Ordena productos por flexibilidad de jugadores (rango más amplio primero).
+ * Útil cuando el usuario eligió "No lo sé" en jugadores: priorizar juegos flexibles.
+ */
+export function sortByPlayerFlexibility(
+  products: ProductData[]
+): ProductData[] {
+  return [...products].sort((a, b) => {
+    const flexA = a.maxPlayers - a.minPlayers;
+    const flexB = b.maxPlayers - b.minPlayers;
+    return flexB - flexA;
+  });
+}
+
+/**
+ * Indica si debemos priorizar juegos flexibles (p. ej. "No lo sé" en jugadores).
+ */
+export function shouldPrioritizeFlexiblePlayers(preferences: {
+  players?: string | string[];
+}): boolean {
+  if (!preferences.players) return true;
+  const p = Array.isArray(preferences.players)
+    ? preferences.players
+    : [preferences.players];
+  if (p.length === 0) return true;
+  return p.every(
+    (s) =>
+      typeof s === 'string' && s.toLowerCase().includes('no lo sé')
+  );
+}
+
+/**
  * Filtra productos según las preferencias del usuario
  */
 export function filterProductsByPreferences(preferences: {
   age?: string;
+  recipient?: string;
   players?: string | string[];
   duration?: string | string[];
   experience?: string;
@@ -1934,19 +1966,22 @@ export function filterProductsByPreferences(preferences: {
   let filtered = [...PRODUCTS_DATABASE];
 
   // Filtrar por edad
+  // Niño/a → excluir juegos con edad mínima superior. Adolescente → excluir infantiles, permitir familia+adultos. Adulto → excluir infantiles. Familia → familiares + adultos accesibles.
   if (preferences.age) {
     const ageMapping: Record<string, string[]> = {
-      // Soportar tanto guiones cortos (-) como largos (–) por compatibilidad
       '2-4 años': ['2-4'],
       '2–4 años': ['2-4'],
-      '5-7 años': ['5-7'],
-      '5–7 años': ['5-7'],
-      '8-11 años': ['8-11'],
-      '8–11 años': ['8-11'],
+      '5-7 años': ['2-4', '5-7'], // excluir mínima superior: solo 2-4 y 5-7
+      '5–7 años': ['2-4', '5-7'],
+      '8-11 años': ['2-4', '5-7', '8-11'],
+      '8–11 años': ['2-4', '5-7', '8-11'],
       '12+ años': ['12+'],
-      Familia: ['2-4', '5-7', '8-11', '12+', 'familia'], // Incluir todas las edades para juegos familiares
+      Familia: ['2-4', '5-7', '8-11', '12+', 'familia'],
     };
-    const targetAges = ageMapping[preferences.age] || [];
+    let targetAges: string[] =
+      preferences.recipient === 'Para un adolescente'
+        ? ['12+', 'familia'] // excluir infantiles; permitir familiares y adultos suaves
+        : ageMapping[preferences.age] || [];
     if (targetAges.length > 0) {
       filtered = filtered.filter((product) =>
         targetAges.some((age) => product.ageRange.includes(age))
@@ -1955,27 +1990,33 @@ export function filterProductsByPreferences(preferences: {
   }
 
   // Filtrar por número de jugadores (soporta selecciones múltiples)
+  // "No lo sé" y otros rangos no van juntos; si solo "No lo sé", no filtrar (priorizar flexibles después)
   if (preferences.players) {
-    // Manejar selecciones múltiples (array) o selección única (string)
     const players = Array.isArray(preferences.players)
       ? preferences.players
       : [preferences.players];
+    const hasNoLoSe = players.some(
+      (p) => typeof p === 'string' && p.toLowerCase().includes('no lo sé')
+    );
+    const others = players.filter(
+      (p) => typeof p !== 'string' || !p.toLowerCase().includes('no lo sé')
+    );
 
-    // Mapear cada selección a un rango de jugadores
     const playerRanges: Array<{ min: number; max: number | null }> = [];
-
-    players.forEach((playerOption) => {
-      if (playerOption === 'Solo') {
-        playerRanges.push({ min: 1, max: 1 });
-      } else if (playerOption === '2 personas') {
-        playerRanges.push({ min: 2, max: 2 });
-      } else if (playerOption === '3–4 personas') {
-        playerRanges.push({ min: 3, max: 4 });
-      } else if (playerOption === '5 o más') {
-        playerRanges.push({ min: 5, max: null }); // Sin límite superior
-      }
-      // 'No lo sé' no añade ningún filtro específico (no se filtra por jugadores)
-    });
+    if (!hasNoLoSe || others.length > 0) {
+      others.forEach((playerOption) => {
+        const s = String(playerOption);
+        if (s === 'Solo') {
+          playerRanges.push({ min: 1, max: 1 }); // excluir juegos sin modo solitario
+        } else if (s === '2 personas') {
+          playerRanges.push({ min: 2, max: 2 }); // excluir los que no funcionen bien a 2 (solo min/max por ahora)
+        } else if (s === '3–4 personas' || s === '3-4 personas') {
+          playerRanges.push({ min: 3, max: 4 });
+        } else if (s === '5 o más') {
+          playerRanges.push({ min: 5, max: null });
+        }
+      });
+    }
 
     if (playerRanges.length > 0) {
       filtered = filtered.filter((product) => {
@@ -2092,6 +2133,7 @@ export function filterProductsByPreferences(preferences: {
   }
 
   // Filtrar por theme/tema (soporta selecciones múltiples)
+  // "No lo sé" y otros temas no van juntos; si solo "No lo sé", no filtrar
   if (preferences.theme) {
     const themeMapping: Record<string, string[]> = {
       'Magia y fantasía': ['fantasy'],
@@ -2101,39 +2143,31 @@ export function filterProductsByPreferences(preferences: {
       'Animales y naturaleza': ['nature'],
       'Época histórica': ['historical'],
       'Deportes y competición': ['sports'],
-      'No lo sé': [
-        'fantasy',
-        'sci-fi',
-        'adventure',
-        'mystery',
-        'nature',
-        'historical',
-        'sports',
-      ],
     };
 
-    // Manejar selecciones múltiples (array) o selección única (string)
     const themes = Array.isArray(preferences.theme)
       ? preferences.theme
       : [preferences.theme];
+    const hasNoLoSe = themes.some(
+      (t) => typeof t === 'string' && t.toLowerCase().includes('no lo sé')
+    );
+    const others = themes.filter(
+      (t) => typeof t !== 'string' || !t.toLowerCase().includes('no lo sé')
+    );
 
-    // Recopilar todos los themes objetivo de todas las selecciones
-    const allTargetThemes = new Set<string>();
-    themes.forEach((theme) => {
-      const mappedThemes = themeMapping[theme] || [];
-      mappedThemes.forEach((t) => allTargetThemes.add(t));
-    });
-
-    // Si hay "No lo sé", no filtrar (aceptar todos)
-    if (themes.includes('No lo sé')) {
-      // No filtrar por theme
-    } else if (allTargetThemes.size > 0) {
-      // Un producto coincide si tiene al menos uno de los themes objetivo
-      filtered = filtered.filter((product) =>
-        Array.from(allTargetThemes).some((theme) =>
-          product.theme.includes(theme)
-        )
-      );
+    if (!hasNoLoSe && others.length > 0) {
+      const allTargetThemes = new Set<string>();
+      others.forEach((theme) => {
+        const mapped = themeMapping[String(theme)] || [];
+        mapped.forEach((t) => allTargetThemes.add(t));
+      });
+      if (allTargetThemes.size > 0) {
+        filtered = filtered.filter((product) =>
+          Array.from(allTargetThemes).some((theme) =>
+            product.theme.includes(theme)
+          )
+        );
+      }
     }
   }
 

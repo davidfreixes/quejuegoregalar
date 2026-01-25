@@ -142,7 +142,7 @@ const formatMessageContent = (content: string): string => {
   
   const flushParagraph = () => {
     if (pendingParagraph.length > 0) {
-      result.push(`<p class="mb-2">${pendingParagraph.join(' ')}</p>`);
+      result.push(`<p">${pendingParagraph.join(' ')}</p>`);
       pendingParagraph = [];
     }
   };
@@ -632,6 +632,9 @@ export default function ChatPage() {
     }
   }, [favoriteProducts]);
 
+  const PLAYERS_NO_LO_SE = 'No lo sé';
+  const THEME_NO_LO_SE = 'No lo sé';
+
   const handleOptionClick = (option: string, questionType: string) => {
     const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
       questionType as 'duration' | 'feeling' | 'players' | 'theme' | 'budget'
@@ -642,9 +645,35 @@ export default function ChatPage() {
       setSelectedOptions((prev) => {
         const currentSelections = prev[questionType] || [];
         const isSelected = currentSelections.includes(option);
-        const newSelections = isSelected
-          ? currentSelections.filter((o) => o !== option)
-          : [...currentSelections, option];
+        let newSelections: string[];
+
+        if (questionType === 'players') {
+          // "No lo sé" y otros rangos no pueden marcarse juntos
+          if (isSelected) {
+            newSelections = currentSelections.filter((o) => o !== option);
+          } else if (option === PLAYERS_NO_LO_SE) {
+            newSelections = [PLAYERS_NO_LO_SE];
+          } else if (currentSelections.includes(PLAYERS_NO_LO_SE)) {
+            newSelections = [option];
+          } else {
+            newSelections = [...currentSelections, option];
+          }
+        } else if (questionType === 'theme') {
+          // "No lo sé" y otros temas no pueden marcarse juntos
+          if (isSelected) {
+            newSelections = currentSelections.filter((o) => o !== option);
+          } else if (option === THEME_NO_LO_SE) {
+            newSelections = [THEME_NO_LO_SE];
+          } else if (currentSelections.includes(THEME_NO_LO_SE)) {
+            newSelections = [option];
+          } else {
+            newSelections = [...currentSelections, option];
+          }
+        } else {
+          newSelections = isSelected
+            ? currentSelections.filter((o) => o !== option)
+            : [...currentSelections, option];
+        }
 
         return {
           ...prev,
