@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { authMiddleware } from './middlewares/auth';
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   return authMiddleware(req);
 }
 
