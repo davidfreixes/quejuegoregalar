@@ -12,30 +12,42 @@ import {
   TrophyIcon,
 } from '@heroicons/react/24/outline';
 import { Button } from '@tailwind/components/ui/button';
+import { Calendar } from '@tailwind/components/ui/calendar';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@tailwind/components/ui/popover';
+import { format } from 'date-fns';
+import { CalendarIcon } from 'lucide-react';
+import { cn } from '@tailwind/lib/utils';
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
   const [stats, setStats] = useState<ChatStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState<string>('');
-  const [endDate, setEndDate] = useState<string>('');
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   
-  // Get today's date in YYYY-MM-DD format for max date restriction
-  const today = new Date().toISOString().split('T')[0];
+  // Get today's date for max date restriction (set to start of today for comparison)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   const fetchStats = async () => {
     try {
       setLoading(true);
       setError(null);
       
-      // Only include params if they have values (not empty strings)
+      // Only include params if they have values
       const params: Record<string, string> = {};
-      if (startDate && startDate.trim() !== '') {
-        params.startDate = startDate;
+      if (startDate) {
+        // Convert Date to YYYY-MM-DD format
+        params.startDate = format(startDate, 'yyyy-MM-dd');
       }
-      if (endDate && endDate.trim() !== '') {
-        params.endDate = endDate;
+      if (endDate) {
+        // Convert Date to YYYY-MM-DD format
+        params.endDate = format(endDate, 'yyyy-MM-dd');
       }
 
       const response = await axios.get('/api/chat/stats', { params });
@@ -73,8 +85,8 @@ export default function Dashboard() {
   }, [startDate, endDate]);
 
   const handleResetDates = () => {
-    setStartDate('');
-    setEndDate('');
+    setStartDate(undefined);
+    setEndDate(undefined);
     // Fetch stats with empty dates immediately
     if (isAdmin()) {
       // Use a function that doesn't depend on state
@@ -162,16 +174,41 @@ export default function Dashboard() {
                 >
                   Fecha Inicio
                 </label>
-                <input
-                  type="date"
-                  id="startDate"
-                  value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
-                  }}
-                  max={today}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="startDate"
+                      variant="outline"
+                      data-empty={!startDate}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !startDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {startDate ? format(startDate, "PPP") : <span>Seleccionar fecha</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={startDate}
+                      onSelect={(date) => {
+                        setStartDate(date);
+                        // If endDate is before the new startDate, clear it
+                        if (date && endDate && endDate < date) {
+                          setEndDate(undefined);
+                        }
+                      }}
+                      disabled={(date) => {
+                        const dateToCompare = new Date(date);
+                        dateToCompare.setHours(0, 0, 0, 0);
+                        return dateToCompare > today;
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
               <div>
                 <label
@@ -180,17 +217,42 @@ export default function Dashboard() {
                 >
                   Fecha Fin
                 </label>
-                <input
-                  type="date"
-                  id="endDate"
-                  value={endDate}
-                  onChange={(e) => {
-                    setEndDate(e.target.value);
-                  }}
-                  min={startDate || undefined}
-                  max={today}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-                />
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="endDate"
+                      variant="outline"
+                      data-empty={!endDate}
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {endDate ? format(endDate, "PPP") : <span>Seleccionar fecha</span>}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={endDate}
+                      onSelect={setEndDate}
+                      disabled={(date) => {
+                        const dateToCompare = new Date(date);
+                        dateToCompare.setHours(0, 0, 0, 0);
+                        // Disable dates after today or before startDate
+                        if (dateToCompare > today) return true;
+                        if (startDate) {
+                          const startDateToCompare = new Date(startDate);
+                          startDateToCompare.setHours(0, 0, 0, 0);
+                          if (dateToCompare < startDateToCompare) return true;
+                        }
+                        return false;
+                      }}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
               <div className="flex items-end">
                 <Button variant="gray" onClick={handleResetDates} className="w-full">
@@ -202,10 +264,10 @@ export default function Dashboard() {
               <p className="mt-4 text-sm text-gray-600">
                 Mostrando estadísticas{' '}
                 {startDate && endDate
-                  ? `del ${new Date(startDate).toLocaleDateString('es-ES')} al ${new Date(endDate).toLocaleDateString('es-ES')}`
+                  ? `del ${format(startDate, 'PPP')} al ${format(endDate, 'PPP')}`
                   : startDate
-                  ? `desde el ${new Date(startDate).toLocaleDateString('es-ES')}`
-                  : `hasta el ${new Date(endDate).toLocaleDateString('es-ES')}`}
+                  ? `desde el ${format(startDate, 'PPP')}`
+                  : `hasta el ${format(endDate, 'PPP')}`}
               </p>
             )}
           </div>
