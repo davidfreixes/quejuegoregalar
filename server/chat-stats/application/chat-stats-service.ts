@@ -14,6 +14,11 @@ export interface ChatStats {
   mostCommonDuration: string | null;
   mostCommonBudget: string | null;
   topRecommendedGames: Array<{ gameName: string; count: number }>;
+  recipientDistribution: Array<{ name: string; value: number }>;
+  ageDistribution: Array<{ name: string; value: number }>;
+  playersDistribution: Array<{ name: string; value: number }>;
+  durationDistribution: Array<{ name: string; value: number }>;
+  budgetDistribution: Array<{ name: string; value: number }>;
 }
 
 export class ChatStatsService {
@@ -700,6 +705,224 @@ export class ChatStatsService {
   }
 
   /**
+   * Get recipient distribution (all values with counts)
+   */
+  async getRecipientDistribution(startDate?: string, endDate?: string): Promise<Array<{ name: string; value: number }>> {
+    console.log('[ChatStatsService] 📊 getRecipientDistribution - Filtros:', { startDate, endDate });
+    
+    let query = this.supabaseClient
+      .from('chat_preferences')
+      .select('recipient')
+      .not('recipient', 'is', null);
+
+    if (startDate || endDate) {
+      const sessionIds = await this.getSessionIdsInRange(startDate, endDate);
+      if (sessionIds === null) {
+        // No filters
+      } else if (sessionIds.length === 0) {
+        return [];
+      } else {
+        query = query.in('session_id', sessionIds);
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      return [];
+    }
+
+    const counts = data.reduce((acc, pref) => {
+      const recipient = pref.recipient;
+      if (recipient) {
+        acc[recipient] = (acc[recipient] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
+
+    const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, value: count }))
+      .sort((a, b) => b.value - a.value);
+  }
+
+  /**
+   * Get age distribution (all values with counts)
+   */
+  async getAgeDistribution(startDate?: string, endDate?: string): Promise<Array<{ name: string; value: number }>> {
+    console.log('[ChatStatsService] 📊 getAgeDistribution - Filtros:', { startDate, endDate });
+    
+    let query = this.supabaseClient
+      .from('chat_preferences')
+      .select('age, child_age')
+      .or('age.not.is.null,child_age.not.is.null');
+
+    if (startDate || endDate) {
+      const sessionIds = await this.getSessionIdsInRange(startDate, endDate);
+      if (sessionIds === null) {
+        // No filters
+      } else if (sessionIds.length === 0) {
+        return [];
+      } else {
+        query = query.in('session_id', sessionIds);
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      return [];
+    }
+
+    const counts = data.reduce((acc, pref) => {
+      const age = pref.age || pref.child_age;
+      if (age) {
+        acc[age] = (acc[age] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
+
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }
+
+  /**
+   * Get players distribution (all values with counts)
+   */
+  async getPlayersDistribution(startDate?: string, endDate?: string): Promise<Array<{ name: string; value: number }>> {
+    console.log('[ChatStatsService] 📊 getPlayersDistribution - Filtros:', { startDate, endDate });
+    
+    let query = this.supabaseClient
+      .from('chat_preferences')
+      .select('players')
+      .not('players', 'is', null);
+
+    if (startDate || endDate) {
+      const sessionIds = await this.getSessionIdsInRange(startDate, endDate);
+      if (sessionIds === null) {
+        // No filters
+      } else if (sessionIds.length === 0) {
+        return [];
+      } else {
+        query = query.in('session_id', sessionIds);
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      return [];
+    }
+
+    const counts: Record<string, number> = {};
+    data.forEach((pref) => {
+      if (pref.players) {
+        const players = Array.isArray(pref.players) ? pref.players : [pref.players];
+        players.forEach((player) => {
+          if (player && typeof player === 'string') {
+            counts[player] = (counts[player] || 0) + 1;
+          }
+        });
+      }
+    });
+
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }
+
+  /**
+   * Get duration distribution (all values with counts)
+   */
+  async getDurationDistribution(startDate?: string, endDate?: string): Promise<Array<{ name: string; value: number }>> {
+    console.log('[ChatStatsService] 📊 getDurationDistribution - Filtros:', { startDate, endDate });
+    
+    let query = this.supabaseClient
+      .from('chat_preferences')
+      .select('duration')
+      .not('duration', 'is', null);
+
+    if (startDate || endDate) {
+      const sessionIds = await this.getSessionIdsInRange(startDate, endDate);
+      if (sessionIds === null) {
+        // No filters
+      } else if (sessionIds.length === 0) {
+        return [];
+      } else {
+        query = query.in('session_id', sessionIds);
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      return [];
+    }
+
+    const counts: Record<string, number> = {};
+    data.forEach((pref) => {
+      if (pref.duration) {
+        const durations = Array.isArray(pref.duration) ? pref.duration : [pref.duration];
+        durations.forEach((duration) => {
+          if (duration && typeof duration === 'string') {
+            counts[duration] = (counts[duration] || 0) + 1;
+          }
+        });
+      }
+    });
+
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }
+
+  /**
+   * Get budget distribution (all values with counts)
+   */
+  async getBudgetDistribution(startDate?: string, endDate?: string): Promise<Array<{ name: string; value: number }>> {
+    console.log('[ChatStatsService] 📊 getBudgetDistribution - Filtros:', { startDate, endDate });
+    
+    let query = this.supabaseClient
+      .from('chat_preferences')
+      .select('budget')
+      .not('budget', 'is', null);
+
+    if (startDate || endDate) {
+      const sessionIds = await this.getSessionIdsInRange(startDate, endDate);
+      if (sessionIds === null) {
+        // No filters
+      } else if (sessionIds.length === 0) {
+        return [];
+      } else {
+        query = query.in('session_id', sessionIds);
+      }
+    }
+
+    const { data, error } = await query;
+
+    if (error || !data || data.length === 0) {
+      return [];
+    }
+
+    const counts: Record<string, number> = {};
+    data.forEach((pref) => {
+      if (pref.budget) {
+        const budgets = Array.isArray(pref.budget) ? pref.budget : [pref.budget];
+        budgets.forEach((budget) => {
+          if (budget && typeof budget === 'string') {
+            counts[budget] = (counts[budget] || 0) + 1;
+          }
+        });
+      }
+    });
+
+    return Object.entries(counts)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }
+
+  /**
    * Get top recommended games
    * Filters by session activity date (created_at or completed_at) instead of recommendations.created_at
    * This ensures recommendations are included when filtering by session creation date
@@ -793,6 +1016,11 @@ export class ChatStatsService {
       mostCommonDuration,
       mostCommonBudget,
       topRecommendedGames,
+      recipientDistribution,
+      ageDistribution,
+      playersDistribution,
+      durationDistribution,
+      budgetDistribution,
     ] = await Promise.all([
       this.getTotalSessions(startDate, endDate),
       this.getTotalMessages(startDate, endDate),
@@ -805,6 +1033,11 @@ export class ChatStatsService {
       this.getMostCommonDuration(startDate, endDate),
       this.getMostCommonBudget(startDate, endDate),
       this.getTopRecommendedGames(10, startDate, endDate),
+      this.getRecipientDistribution(startDate, endDate),
+      this.getAgeDistribution(startDate, endDate),
+      this.getPlayersDistribution(startDate, endDate),
+      this.getDurationDistribution(startDate, endDate),
+      this.getBudgetDistribution(startDate, endDate),
     ]);
 
     const completionRate =
@@ -823,6 +1056,11 @@ export class ChatStatsService {
       mostCommonDuration,
       mostCommonBudget,
       topRecommendedGames,
+      recipientDistribution,
+      ageDistribution,
+      playersDistribution,
+      durationDistribution,
+      budgetDistribution,
     };
 
     console.log('[ChatStatsService] ✅ getAllStats - Estadísticas completas:', {

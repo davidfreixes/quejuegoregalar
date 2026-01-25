@@ -243,9 +243,9 @@ export default function ResultsPage() {
   const itemListJsonLd =
     products.length > 0
       ? generateProductsItemListJsonLd(
-          products,
-          'Tus recomendaciones de juegos de mesa'
-        )
+        products,
+        'Tus recomendaciones de juegos de mesa'
+      )
       : null;
 
   return (

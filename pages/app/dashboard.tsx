@@ -35,12 +35,14 @@ import { cn } from '@tailwind/lib/utils';
 import {
   LineChart,
   Line,
-  BarChart,
-  Bar,
+  PieChart,
+  Pie,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   ResponsiveContainer,
+  Legend,
 } from 'recharts';
 
 export default function Dashboard() {
@@ -545,12 +547,337 @@ export default function Dashboard() {
                 </Card>
               </div>
 
+              
+
+              {/* Preferences Section */}
+              <Card className="border-gray-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle>Preferencias Más Comunes</CardTitle>
+                  <CardDescription>
+                    Distribución de las preferencias de los usuarios
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {/* Recipient Chart */}
+                    <div className="flex flex-col items-center">
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                        Destinatario
+                      </h3>
+                      {stats.recipientDistribution && stats.recipientDistribution.length > 0 ? (
+                        <ChartContainer
+                          config={{}}
+                          className="h-[300px] w-full"
+                        >
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={stats.recipientDistribution}
+                                cx="50%"
+                                cy="50%"
+                                outerRadius={90}
+                                fill="#8884d8"
+                                dataKey="value"
+                              >
+                                {stats.recipientDistribution.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={['#f97316', '#fb923c', '#fdba74', '#fed7aa'][index % 4]} />
+                                ))}
+                              </Pie>
+                              <ChartTooltip
+                                content={({ active, payload }) => {
+                                  if (active && payload && payload.length) {
+                                    const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
+                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                    return (
+                                      <div className="rounded-lg border bg-white p-2 shadow-md">
+                                        <div className="font-medium text-gray-900">
+                                          {payload[0].payload.name}
+                                        </div>
+                                        <div className="text-sm text-orange-600">
+                                          {payload[0].value} ({percent}%)
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  return null;
+                                }}
+                              />
+                              <Legend
+                                verticalAlign="bottom"
+                                height={36}
+                                formatter={(value, entry: any) => {
+                                  const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
+                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                }}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </ChartContainer>
+                      ) : (
+                        <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+                          Sin datos
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Age Chart */}
+                    <div className="flex flex-col items-center">
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                        Edad
+                      </h3>
+                      {stats.ageDistribution && stats.ageDistribution.length > 0 ? (
+                        <ChartContainer
+                          config={{}}
+                          className="h-[300px] w-full"
+                        >
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={stats.ageDistribution}
+                                cx="50%"
+                                cy="50%"
+                                outerRadius={90}
+                                fill="#8884d8"
+                                dataKey="value"
+                              >
+                                {stats.ageDistribution.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={['#3b82f6', '#60a5fa', '#93c5fd', '#dbeafe'][index % 4]} />
+                                ))}
+                              </Pie>
+                              <ChartTooltip
+                                content={({ active, payload }) => {
+                                  if (active && payload && payload.length) {
+                                    const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
+                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                    return (
+                                      <div className="rounded-lg border bg-white p-2 shadow-md">
+                                        <div className="font-medium text-gray-900">
+                                          {payload[0].payload.name}
+                                        </div>
+                                        <div className="text-sm text-blue-600">
+                                          {payload[0].value} ({percent}%)
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  return null;
+                                }}
+                              />
+                              <Legend
+                                verticalAlign="bottom"
+                                height={36}
+                                formatter={(value, entry: any) => {
+                                  const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
+                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                }}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </ChartContainer>
+                      ) : (
+                        <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+                          Sin datos
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Players Chart */}
+                    <div className="flex flex-col items-center">
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                        Jugadores
+                      </h3>
+                      {stats.playersDistribution && stats.playersDistribution.length > 0 ? (
+                        <ChartContainer
+                          config={{}}
+                          className="h-[300px] w-full"
+                        >
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={stats.playersDistribution}
+                                cx="50%"
+                                cy="50%"
+                                outerRadius={90}
+                                fill="#8884d8"
+                                dataKey="value"
+                              >
+                                {stats.playersDistribution.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={['#22c55e', '#4ade80', '#86efac', '#bbf7d0'][index % 4]} />
+                                ))}
+                              </Pie>
+                              <ChartTooltip
+                                content={({ active, payload }) => {
+                                  if (active && payload && payload.length) {
+                                    const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
+                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                    return (
+                                      <div className="rounded-lg border bg-white p-2 shadow-md">
+                                        <div className="font-medium text-gray-900">
+                                          {payload[0].payload.name}
+                                        </div>
+                                        <div className="text-sm text-green-600">
+                                          {payload[0].value} ({percent}%)
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  return null;
+                                }}
+                              />
+                              <Legend
+                                verticalAlign="bottom"
+                                height={36}
+                                formatter={(value, entry: any) => {
+                                  const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
+                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                }}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </ChartContainer>
+                      ) : (
+                        <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+                          Sin datos
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Duration Chart */}
+                    <div className="flex flex-col items-center">
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                        Duración
+                      </h3>
+                      {stats.durationDistribution && stats.durationDistribution.length > 0 ? (
+                        <ChartContainer
+                          config={{}}
+                          className="h-[300px] w-full"
+                        >
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={stats.durationDistribution}
+                                cx="50%"
+                                cy="50%"
+                                outerRadius={90}
+                                fill="#8884d8"
+                                dataKey="value"
+                              >
+                                {stats.durationDistribution.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={['#a855f7', '#c084fc', '#d8b4fe', '#e9d5ff'][index % 4]} />
+                                ))}
+                              </Pie>
+                              <ChartTooltip
+                                content={({ active, payload }) => {
+                                  if (active && payload && payload.length) {
+                                    const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
+                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                    return (
+                                      <div className="rounded-lg border bg-white p-2 shadow-md">
+                                        <div className="font-medium text-gray-900">
+                                          {payload[0].payload.name}
+                                        </div>
+                                        <div className="text-sm text-purple-600">
+                                          {payload[0].value} ({percent}%)
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  return null;
+                                }}
+                              />
+                              <Legend
+                                verticalAlign="bottom"
+                                height={36}
+                                formatter={(value, entry: any) => {
+                                  const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
+                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                }}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </ChartContainer>
+                      ) : (
+                        <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+                          Sin datos
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Budget Chart */}
+                    <div className="flex flex-col items-center">
+                      <h3 className="text-sm font-semibold text-gray-700 mb-3">
+                        Presupuesto
+                      </h3>
+                      {stats.budgetDistribution && stats.budgetDistribution.length > 0 ? (
+                        <ChartContainer
+                          config={{}}
+                          className="h-[300px] w-full"
+                        >
+                          <ResponsiveContainer width="100%" height="100%">
+                            <PieChart>
+                              <Pie
+                                data={stats.budgetDistribution}
+                                cx="50%"
+                                cy="50%"
+                                outerRadius={90}
+                                fill="#8884d8"
+                                dataKey="value"
+                              >
+                                {stats.budgetDistribution.map((entry, index) => (
+                                  <Cell key={`cell-${index}`} fill={['#ec4899', '#f472b6', '#f9a8d4', '#fce7f3'][index % 4]} />
+                                ))}
+                              </Pie>
+                              <ChartTooltip
+                                content={({ active, payload }) => {
+                                  if (active && payload && payload.length) {
+                                    const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
+                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                    return (
+                                      <div className="rounded-lg border bg-white p-2 shadow-md">
+                                        <div className="font-medium text-gray-900">
+                                          {payload[0].payload.name}
+                                        </div>
+                                        <div className="text-sm text-pink-600">
+                                          {payload[0].value} ({percent}%)
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                  return null;
+                                }}
+                              />
+                              <Legend
+                                verticalAlign="bottom"
+                                height={36}
+                                formatter={(value, entry: any) => {
+                                  const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
+                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                }}
+                              />
+                            </PieChart>
+                          </ResponsiveContainer>
+                        </ChartContainer>
+                      ) : (
+                        <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
+                          Sin datos
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
               {/* Top Games Chart */}
               <Card className="border-gray-200 shadow-lg">
                 <CardHeader>
                   <div className="flex items-center gap-2">
                     <TrophyIcon className="h-5 w-5 text-orange-500" />
-                    <CardTitle>Top Juegos Recomendados</CardTitle>
+                    <CardTitle>Top 10 Juegos Recomendados</CardTitle>
                   </div>
                   <CardDescription>
                     Los juegos más recomendados por la IA
@@ -558,119 +885,96 @@ export default function Dashboard() {
                 </CardHeader>
                 <CardContent>
                   {stats.topRecommendedGames.length > 0 ? (
-                    <ChartContainer
-                      config={{
-                        count: {
-                          label: 'Recomendaciones',
-                          color: 'hsl(var(--chart-3))',
-                        },
-                      }}
-                      className="h-[400px]"
-                    >
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                          data={stats.topRecommendedGames
-                            .slice(0, 10)
-                            .map((game) => ({
-                              name: game.gameName.length > 20
-                                ? game.gameName.substring(0, 20) + '...'
-                                : game.gameName,
-                              fullName: game.gameName,
-                              count: game.count,
-                            }))}
-                          layout="vertical"
-                        >
-                          <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
-                          <XAxis type="number" className="text-xs" stroke="#6b7280" />
-                          <YAxis
-                            type="category"
-                            dataKey="name"
-                            width={150}
-                            className="text-xs"
-                            stroke="#6b7280"
-                          />
-                          <ChartTooltip
-                            content={({ active, payload }) => {
-                              if (active && payload && payload.length) {
-                                return (
-                                  <div className="rounded-lg border bg-white p-2 shadow-md">
-                                    <div className="font-medium text-gray-900">
-                                      {payload[0].payload.fullName}
-                                    </div>
-                                    <div className="text-sm text-orange-600">
-                                      Recomendado: {payload[0].value} {payload[0].value === 1 ? 'vez' : 'veces'}
-                                    </div>
-                                  </div>
-                                );
-                              }
-                              return null;
-                            }}
-                          />
-                          <Bar
-                            dataKey="count"
-                            fill="rgb(249, 115, 22)"
-                            radius={[0, 8, 8, 0]}
-                          />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </ChartContainer>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {stats.topRecommendedGames.slice(0, 10).map((game, index) => {
+                        const position = index + 1;
+                        const isTopThree = position <= 3;
+                        const maxCount = stats.topRecommendedGames[0]?.count || 1;
+                        const percentage = (game.count / maxCount) * 100;
+
+                        return (
+                          <div
+                            key={game.gameName}
+                            className={cn(
+                              "flex items-center gap-4 p-4 rounded-lg border transition-all hover:shadow-md",
+                              isTopThree
+                                ? "bg-gradient-to-r from-orange-50 to-white border-orange-200"
+                                : "bg-white border-gray-200"
+                            )}
+                          >
+                            {/* Position Badge */}
+                            <div className="flex-shrink-0">
+                              {position === 1 ? (
+                                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-600 text-white font-bold text-lg shadow-lg">
+                                  🥇
+                                </div>
+                              ) : position === 2 ? (
+                                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-gray-300 to-gray-500 text-white font-bold text-lg shadow-lg">
+                                  🥈
+                                </div>
+                              ) : position === 3 ? (
+                                <div className="flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-orange-300 to-orange-500 text-white font-bold text-lg shadow-lg">
+                                  🥉
+                                </div>
+                              ) : (
+                                <div className={cn(
+                                  "flex items-center justify-center w-12 h-12 rounded-full font-bold text-lg",
+                                  isTopThree
+                                    ? "bg-orange-100 text-orange-700"
+                                    : "bg-gray-100 text-gray-700"
+                                )}>
+                                  {position}
+                                </div>
+                              )}
+                            </div>
+
+                            {/* Game Name and Bar */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-2">
+                                <h4 className={cn(
+                                  "font-semibold truncate",
+                                  isTopThree ? "text-gray-900 text-lg" : "text-gray-800"
+                                )}>
+                                  {game.gameName}
+                                </h4>
+                                <div className="flex items-center gap-2 ml-4 flex-shrink-0">
+                                  <span className={cn(
+                                    "font-bold",
+                                    isTopThree ? "text-orange-600 text-lg" : "text-gray-600"
+                                  )}>
+                                    {game.count}
+                                  </span>
+                                  <span className="text-sm text-gray-500">
+                                    {game.count === 1 ? 'vez' : 'veces'}
+                                  </span>
+                                </div>
+                              </div>
+                              {/* Progress Bar */}
+                              <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                                <div
+                                  className={cn(
+                                    "h-full rounded-full transition-all duration-500",
+                                    position === 1
+                                      ? "bg-gradient-to-r from-yellow-400 to-yellow-600"
+                                      : position === 2
+                                      ? "bg-gradient-to-r from-gray-300 to-gray-500"
+                                      : position === 3
+                                      ? "bg-gradient-to-r from-orange-300 to-orange-500"
+                                      : "bg-gradient-to-r from-orange-400 to-orange-600"
+                                  )}
+                                  style={{ width: `${percentage}%` }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   ) : (
                     <div className="h-[400px] flex items-center justify-center text-gray-500">
                       No hay recomendaciones aún
                     </div>
                   )}
-                </CardContent>
-              </Card>
-
-              {/* Preferences Section */}
-              <Card className="border-gray-200 shadow-lg">
-                <CardHeader>
-                  <CardTitle>Preferencias Más Comunes</CardTitle>
-                  <CardDescription>
-                    Análisis de las preferencias de los usuarios
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div className="bg-gradient-to-br from-orange-50 to-white border border-orange-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <p className="text-xs font-medium text-gray-600 mb-2">
-                        Destinatario
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {stats.mostCommonRecipient || 'N/A'}
-                      </p>
-                    </div>
-                    <div className="bg-gradient-to-br from-blue-50 to-white border border-blue-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <p className="text-xs font-medium text-gray-600 mb-2">Edad</p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {stats.mostCommonAge || 'N/A'}
-                      </p>
-                    </div>
-                    <div className="bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <p className="text-xs font-medium text-gray-600 mb-2">
-                        Jugadores
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {stats.mostCommonPlayers || 'N/A'}
-                      </p>
-                    </div>
-                    <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <p className="text-xs font-medium text-gray-600 mb-2">
-                        Duración
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {stats.mostCommonDuration || 'N/A'}
-                      </p>
-                    </div>
-                    <div className="bg-gradient-to-br from-pink-50 to-white border border-pink-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                      <p className="text-xs font-medium text-gray-600 mb-2">
-                        Presupuesto
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {stats.mostCommonBudget || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
 
