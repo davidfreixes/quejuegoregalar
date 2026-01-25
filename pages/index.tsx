@@ -11,6 +11,7 @@ import BenefitsSection from '@client/landing/components/benefits-section';
 import TestimonialsSection from '@client/landing/components/testimonials-section';
 import FinalCTASection from '@client/landing/components/final-cta-section';
 import FAQSection, { faqs } from '@client/landing/components/faq-section';
+import BGGTopsSection from '@client/landing/components/bgg-tops-section';
 import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
@@ -238,6 +239,9 @@ export default function Home() {
 
           {/* Beneficios */}
           <BenefitsSection />
+
+          {/* Tops de BoardGameGeek */}
+          <BGGTopsSection />
 
           {/* Preguntas Frecuentes */}
           <FAQSection />

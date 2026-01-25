@@ -12,54 +12,54 @@ interface FAQSectionProps {
 
 const faqs: FAQItem[] = [
   {
-    question: '¿Cómo funciona QueJuegoRegalar?',
+    question: '¿Qué juego de mesa regalar?',
     answer:
-      'QueJuegoRegalar es una herramienta de inteligencia artificial que te ayuda a encontrar el juego de mesa perfecto para regalar. Solo necesitas responder 5 preguntas rápidas sobre la persona, edad, número de jugadores y preferencias. Nuestra IA analiza miles de juegos de BoardGameGeek y te proporciona recomendaciones personalizadas en menos de 60 segundos.',
+      'QueJuegoRegalar te ayuda a encontrar el juego perfecto para regalar. Solo responde 5 preguntas rápidas sobre la persona, edad, número de jugadores y preferencias. Nuestra IA analiza miles de juegos de BoardGameGeek y te da recomendaciones personalizadas en menos de 60 segundos, sin necesidad de saber nada sobre juegos de mesa.',
   },
   {
-    question: '¿Es gratis usar la herramienta?',
+    question: '¿Cuál es el mejor juego de mesa para regalar?',
     answer:
-      'Sí, QueJuegoRegalar es completamente gratuito. No hay costos ocultos ni suscripciones. Puedes usar la herramienta todas las veces que quieras para encontrar el juego perfecto para diferentes personas u ocasiones.',
+      'No hay un "mejor juego" universal, ya que depende de la persona, edad y preferencias. QueJuegoRegalar te ayuda a encontrar el mejor juego específico para cada situación. Solo recomendamos juegos con ratings altos verificados por BoardGameGeek, garantizando calidad probada por miles de jugadores.',
   },
   {
-    question: '¿Qué información necesito para obtener recomendaciones?',
+    question: '¿Qué juego de mesa regalar a un niño?',
     answer:
-      'Solo necesitas responder 5 preguntas sencillas: para quién es el regalo (tú, un amigo, un niño, pareja o familia), número de jugadores, duración preferida del juego, nivel de experiencia y tipo de juego que buscas (estrategia, cooperativo, party, etc.). No necesitas saber nada sobre juegos de mesa para usar la herramienta.',
+      'Para niños, recomendamos juegos adaptados a su edad y nivel. Nuestra herramienta pregunta la edad del niño y genera recomendaciones apropiadas. Todos los juegos recomendados tienen ratings verificados de BoardGameGeek y están disponibles en Amazon España.',
   },
   {
-    question: '¿Cómo se generan las recomendaciones?',
+    question: '¿Qué juego de mesa regalar a una pareja?',
     answer:
-      'Nuestra inteligencia artificial utiliza una base de datos de miles de juegos de BoardGameGeek, la comunidad más grande de jugadores de mesa del mundo. La IA analiza tus respuestas y encuentra juegos que coinciden con tus preferencias, filtrando solo aquellos con ratings altos verificados por la comunidad.',
+      'Para parejas, hay excelentes opciones de juegos para dos jugadores. Nuestra IA considera el número de jugadores, duración preferida y tipo de juego (estrategia, cooperativo, etc.) para recomendar los mejores títulos. El proceso toma menos de 60 segundos y es completamente gratuito.',
   },
   {
-    question: '¿Los juegos están disponibles en Amazon?',
+    question: '¿Dónde comprar juegos de mesa baratos?',
     answer:
-      'Sí, cada recomendación incluye enlaces directos a Amazon España donde puedes comprar el juego al mejor precio. Los enlaces son de afiliados y nos ayudan a mantener el servicio gratuito. Todos los juegos recomendados están disponibles para compra inmediata.',
+      'Cada recomendación incluye enlaces directos a Amazon España donde puedes comprar los juegos al mejor precio. Los enlaces son de afiliados y nos ayudan a mantener el servicio gratuito. Todos los juegos recomendados están disponibles para compra inmediata con entrega rápida.',
   },
   {
-    question: '¿Puedo usar esto para cualquier ocasión?',
+    question: '¿Qué juego de mesa regalar en Navidad?',
     answer:
-      'Absolutamente. QueJuegoRegalar funciona para cualquier ocasión: cumpleaños, Navidad, aniversarios, regalos sorpresa o simplemente cuando quieras encontrar un nuevo juego. La herramienta se adapta a diferentes edades, grupos y niveles de experiencia.',
+      'QueJuegoRegalar funciona perfectamente para Navidad, cumpleaños, aniversarios o cualquier ocasión. La herramienta se adapta a diferentes edades, grupos y niveles de experiencia. Solo necesitas responder 5 preguntas y obtendrás recomendaciones personalizadas en menos de un minuto.',
   },
   {
-    question: '¿Qué es BoardGameGeek y por qué es importante?',
+    question: '¿Cómo elegir un juego de mesa?',
     answer:
-      'BoardGameGeek (BGG) es la base de datos más grande y completa de juegos de mesa del mundo, con millones de usuarios que califican y reseñan juegos. Solo recomendamos juegos con ratings altos verificados por esta comunidad, garantizando que cada recomendación sea de calidad probada por miles de jugadores.',
+      'Elegir un juego de mesa puede ser abrumador con miles de opciones. QueJuegoRegalar simplifica esto: responde preguntas sobre edad, número de jugadores, duración y preferencias. Nuestra IA analiza la base de datos más grande de juegos (BoardGameGeek) y te da las mejores opciones personalizadas.',
   },
   {
-    question: '¿Cuánto tiempo toma el proceso?',
+    question: '¿Qué juegos de mesa son los más populares?',
     answer:
-      'El proceso completo toma menos de 60 segundos. Responder las 5 preguntas lleva aproximadamente 30-45 segundos, y la IA genera tus recomendaciones personalizadas en tiempo real. En menos de un minuto tendrás una lista de juegos perfectos para regalar.',
+      'Los juegos más populares varían según categorías y preferencias. Nuestra herramienta accede a los rankings oficiales de BoardGameGeek, la comunidad más grande de jugadores. Puedes ver los tops por categoría (familia, estrategia, party, etc.) directamente en nuestra plataforma.',
   },
   {
-    question: '¿Necesito saber de juegos de mesa para usar la herramienta?',
+    question: '¿Es gratis usar QueJuegoRegalar?',
     answer:
-      'No, no necesitas ningún conocimiento previo sobre juegos de mesa. La herramienta está diseñada para personas que quieren acertar con un regalo sin tener que investigar durante horas. Solo responde las preguntas con lo que sabes sobre la persona y la IA se encarga del resto.',
+      'Sí, QueJuegoRegalar es completamente gratuito. No hay costos ocultos ni suscripciones. Puedes usar la herramienta todas las veces que quieras para encontrar el juego perfecto para diferentes personas u ocasiones. El servicio se mantiene gracias a enlaces de afiliado a Amazon.',
   },
   {
-    question: '¿Las recomendaciones son realmente personalizadas?',
+    question: '¿Cuánto tiempo tarda en dar recomendaciones?',
     answer:
-      'Sí, cada recomendación es completamente personalizada basada en tus respuestas específicas. La IA analiza edad, número de jugadores, duración, nivel de experiencia y preferencias de tipo de juego para encontrar opciones que realmente funcionan para tu situación particular.',
+      'El proceso completo toma menos de 60 segundos. Responder las 5 preguntas lleva aproximadamente 30-45 segundos, y la IA genera tus recomendaciones personalizadas en tiempo real. En menos de un minuto tendrás una lista de juegos perfectos para regalar con toda la información que necesitas.',
   },
 ];
 
@@ -72,7 +72,7 @@ const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
 
   return (
     <section
-      className={`py-16 md:py-24 bg-gradient-to-br from-slate-50 to-white ${className}`}
+      className={`py-16 md:py-24 ${className}`}
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 md:mb-16">
@@ -95,7 +95,7 @@ const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
               >
                 <button
                   onClick={() => toggleFAQ(index)}
-                  className="w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none rounded-xl"
+                  className="cursor-pointer w-full px-6 py-5 text-left flex items-center justify-between focus:outline-none rounded-xl"
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${index}`}
                 >
