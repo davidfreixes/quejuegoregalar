@@ -605,10 +605,11 @@ export default function Dashboard() {
                               <Legend
                                 verticalAlign="bottom"
                                 height={36}
+                                wrapperStyle={{ color: '#374151' }}
                                 formatter={(value, entry: any) => {
                                   const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
                                   const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
                                 }}
                               />
                             </PieChart>
@@ -667,10 +668,11 @@ export default function Dashboard() {
                               <Legend
                                 verticalAlign="bottom"
                                 height={36}
+                                wrapperStyle={{ color: '#374151' }}
                                 formatter={(value, entry: any) => {
                                   const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
                                   const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
                                 }}
                               />
                             </PieChart>
@@ -729,10 +731,11 @@ export default function Dashboard() {
                               <Legend
                                 verticalAlign="bottom"
                                 height={36}
+                                wrapperStyle={{ color: '#374151' }}
                                 formatter={(value, entry: any) => {
                                   const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
                                   const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
                                 }}
                               />
                             </PieChart>
@@ -791,10 +794,11 @@ export default function Dashboard() {
                               <Legend
                                 verticalAlign="bottom"
                                 height={36}
+                                wrapperStyle={{ color: '#374151' }}
                                 formatter={(value, entry: any) => {
                                   const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
                                   const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
                                 }}
                               />
                             </PieChart>
@@ -853,10 +857,11 @@ export default function Dashboard() {
                               <Legend
                                 verticalAlign="bottom"
                                 height={36}
+                                wrapperStyle={{ color: '#374151' }}
                                 formatter={(value, entry: any) => {
                                   const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
                                   const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return `${value}: ${entry.payload.value} (${percent}%)`;
+                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
                                 }}
                               />
                             </PieChart>
