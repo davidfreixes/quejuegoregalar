@@ -28,15 +28,13 @@ const ModernHeader: React.FC = () => {
           : 'bg-transparent'
       } z-50 transition-all duration-300`}
     >
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="flex items-center justify-between h-16 md:h-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
           {/* Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link href={WEBSITE_NAVIGATION.HOME}>
               <h2
-                className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 ${
-                  isScrolled ? 'text-xl sm:text-2xl' : 'text-xl sm:text-2xl'
-                } text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
+                className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 text-lg sm:text-xl md:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
               >
                 QueJuegoRegalar
               </h2>
@@ -45,9 +43,9 @@ const ModernHeader: React.FC = () => {
 
           {/* CTA Button */}
           <Link href={WEBSITE_NAVIGATION.CHAT}>
-            <Button variant="orange" className="group">
+            <Button variant="orange" size="default" className="group text-xs sm:text-sm">
               <span>Empezar</span>
-              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRightIcon className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
           </Link>
         </div>

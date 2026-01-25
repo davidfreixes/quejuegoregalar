@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@tailwind/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-3 sm:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 cursor-pointer",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 cursor-pointer",
   {
     variants: {
       variant: {
@@ -23,14 +23,14 @@ const buttonVariants = cva(
         gray: "bg-gray-200 text-gray-700 hover:bg-gray-300 shadow-sm",
       },
       size: {
-        default: "h-9 sm:h-10 px-3 sm:px-5 py-2 sm:py-2.5 has-[>svg]:px-4 sm:has-[>svg]:px-6",
-        xs: "h-6 sm:h-7 gap-1 rounded-lg px-2 sm:px-3 text-xs has-[>svg]:px-1.5 sm:has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-8 sm:h-9 rounded-lg gap-1 sm:gap-1.5 px-3 sm:px-4 has-[>svg]:px-2.5 sm:has-[>svg]:px-3",
-        lg: "h-12 sm:h-14 rounded-lg px-6 sm:px-8 md:px-10 py-3 sm:py-4 md:py-5 text-sm sm:text-base md:text-lg has-[>svg]:px-6 sm:has-[>svg]:px-8",
-        icon: "size-9 sm:size-10",
-        "icon-xs": "size-6 sm:size-7 rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm": "size-8 sm:size-9",
-        "icon-lg": "size-10 sm:size-12",
+        default: "h-9 sm:h-10 px-3 sm:px-5 py-2 sm:py-2.5 gap-1.5 sm:gap-2 text-xs sm:text-sm [&_svg]:size-3 sm:[&_svg]:size-4",
+        xs: "h-6 sm:h-7 px-2 sm:px-3 py-1 sm:py-1.5 gap-1 rounded-lg text-xs [&_svg]:size-3",
+        sm: "h-8 sm:h-9 px-3 sm:px-4 py-1.5 sm:py-2 gap-1 sm:gap-1.5 rounded-lg text-xs sm:text-sm [&_svg]:size-3 sm:[&_svg]:size-4",
+        lg: "h-12 sm:h-14 px-6 sm:px-8 md:px-10 py-3 sm:py-4 md:py-5 gap-2 sm:gap-3 rounded-lg text-sm sm:text-base md:text-lg [&_svg]:size-4 sm:[&_svg]:size-5 md:[&_svg]:size-6",
+        icon: "size-9 sm:size-10 [&_svg]:size-4 sm:[&_svg]:size-5",
+        "icon-xs": "size-6 sm:size-7 rounded-lg [&_svg]:size-3",
+        "icon-sm": "size-8 sm:size-9 [&_svg]:size-3 sm:[&_svg]:size-4",
+        "icon-lg": "size-10 sm:size-12 [&_svg]:size-5 sm:[&_svg]:size-6",
       },
     },
     defaultVariants: {
