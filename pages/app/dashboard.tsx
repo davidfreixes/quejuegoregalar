@@ -18,9 +18,30 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@tailwind/components/ui/popover';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@tailwind/components/ui/card';
+import {
+  ChartContainer,
+  ChartTooltip,
+} from '@tailwind/components/ui/chart';
 import { format } from 'date-fns';
-import { CalendarIcon } from 'lucide-react';
+import { CalendarIcon, TrendingUp, Activity, Users, Target } from 'lucide-react';
 import { cn } from '@tailwind/lib/utils';
+import {
+  LineChart,
+  Line,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ResponsiveContainer,
+} from 'recharts';
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
@@ -133,25 +154,26 @@ export default function Dashboard() {
         title="Dashboard - QueJuegoRegalar"
         description="Panel de administración con estadísticas del chat"
       />
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
         {/* Header */}
-        <header className="bg-white shadow">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent">
                   Dashboard de Estadísticas
                 </h1>
                 <p className="text-sm text-gray-600 mt-1">
                   Bienvenido, {user?.email}
                 </p>
               </div>
-              <button
+              <Button
                 onClick={logout}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                variant="destructive"
+                className="shadow-md"
               >
                 Cerrar Sesión
-              </button>
+              </Button>
             </div>
           </div>
         </header>
@@ -159,14 +181,15 @@ export default function Dashboard() {
         {/* Main Content */}
         <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Date Filter Section */}
-          <div className="bg-white rounded-lg shadow p-6 mb-6">
-            <div className="flex items-center gap-2 mb-4">
-              <CalendarDaysIcon className="h-6 w-6 text-orange-500" />
-              <h2 className="text-xl font-bold text-gray-900">
-                Filtrar por Fechas
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <Card className="mb-8 border-gray-200 shadow-lg">
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <CalendarDaysIcon className="h-6 w-6 text-orange-500" />
+                <CardTitle>Filtrar por Fechas</CardTitle>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label
                   htmlFor="startDate"
@@ -260,17 +283,18 @@ export default function Dashboard() {
                 </Button>
               </div>
             </div>
-            {(startDate || endDate) && (
-              <p className="mt-4 text-sm text-gray-600">
-                Mostrando estadísticas{' '}
-                {startDate && endDate
-                  ? `del ${format(startDate, 'PPP')} al ${format(endDate, 'PPP')}`
-                  : startDate
-                  ? `desde el ${format(startDate, 'PPP')}`
-                  : `hasta el ${format(endDate, 'PPP')}`}
-              </p>
-            )}
-          </div>
+              {(startDate || endDate) && (
+                <p className="mt-4 text-sm text-gray-600">
+                  Mostrando estadísticas{' '}
+                  {startDate && endDate
+                    ? `del ${format(startDate, 'PPP')} al ${format(endDate, 'PPP')}`
+                    : startDate
+                    ? `desde el ${format(startDate, 'PPP')}`
+                    : `hasta el ${format(endDate, 'PPP')}`}
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
           {loading && (
             <div className="text-center py-12">
@@ -286,217 +310,370 @@ export default function Dashboard() {
           )}
 
           {stats && !loading && (
-            <div className="space-y-6">
+            <div className="space-y-8">
               {/* Summary Cards */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
-                        Total Sesiones
-                      </p>
-                      <p className="text-3xl font-bold text-gray-900 mt-2">
-                        {stats.totalSessions}
-                      </p>
+                <Card className="border-orange-200 bg-gradient-to-br from-orange-50 to-white shadow-lg hover:shadow-xl transition-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-600">
+                      Total Sesiones
+                    </CardTitle>
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+                      <Activity className="h-5 w-5 text-white" />
                     </div>
-                    <ChatBubbleLeftRightIcon className="h-12 w-12 text-orange-500" />
-                  </div>
-                </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900">
+                      {stats.totalSessions.toLocaleString()}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Sesiones de chat iniciadas
+                    </p>
+                  </CardContent>
+                </Card>
 
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
-                        Total Mensajes
-                      </p>
-                      <p className="text-3xl font-bold text-gray-900 mt-2">
-                        {stats.totalMessages}
-                      </p>
+                <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-white shadow-lg hover:shadow-xl transition-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-600">
+                      Total Mensajes
+                    </CardTitle>
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
+                      <ChatBubbleLeftRightIcon className="h-5 w-5 text-white" />
                     </div>
-                    <ChatBubbleLeftRightIcon className="h-12 w-12 text-blue-500" />
-                  </div>
-                </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900">
+                      {stats.totalMessages.toLocaleString()}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Mensajes intercambiados
+                    </p>
+                  </CardContent>
+                </Card>
 
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
-                        Sesiones Completadas
-                      </p>
-                      <p className="text-3xl font-bold text-gray-900 mt-2">
-                        {stats.completedSessions}
-                      </p>
+                <Card className="border-green-200 bg-gradient-to-br from-green-50 to-white shadow-lg hover:shadow-xl transition-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-600">
+                      Sesiones Completadas
+                    </CardTitle>
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
+                      <CheckCircleIcon className="h-5 w-5 text-white" />
                     </div>
-                    <CheckCircleIcon className="h-12 w-12 text-green-500" />
-                  </div>
-                </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900">
+                      {stats.completedSessions.toLocaleString()}
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Sesiones finalizadas exitosamente
+                    </p>
+                  </CardContent>
+                </Card>
 
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
-                        Tasa de Completación
-                      </p>
-                      <p className="text-3xl font-bold text-gray-900 mt-2">
-                        {stats.completionRate}%
-                      </p>
+                <Card className="border-purple-200 bg-gradient-to-br from-purple-50 to-white shadow-lg hover:shadow-xl transition-shadow">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium text-gray-600">
+                      Tasa de Completación
+                    </CardTitle>
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center">
+                      <Target className="h-5 w-5 text-white" />
                     </div>
-                    <ClockIcon className="h-12 w-12 text-purple-500" />
-                  </div>
-                </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-gray-900">
+                      {stats.completionRate}%
+                    </div>
+                    <p className="text-xs text-gray-500 mt-1">
+                      Porcentaje de éxito
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
+
+              {/* Charts Section */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Sessions Chart */}
+                <Card className="border-gray-200 shadow-lg">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <CalendarDaysIcon className="h-5 w-5 text-blue-500" />
+                      <CardTitle>Evolución de Sesiones</CardTitle>
+                    </div>
+                    <CardDescription>
+                      {startDate || endDate
+                        ? 'Sesiones en el período seleccionado'
+                        : 'Últimos 30 días'}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {stats.sessionsByDate.length > 0 ? (
+                      <ChartContainer
+                        config={{
+                          sessions: {
+                            label: 'Sesiones',
+                            color: 'hsl(var(--chart-1))',
+                          },
+                        }}
+                        className="h-[300px]"
+                      >
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={stats.sessionsByDate.map((item) => ({
+                            date: format(new Date(item.date), 'dd/MM'),
+                            fullDate: format(new Date(item.date), 'PPP'),
+                            sessions: item.count,
+                          }))}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
+                            <XAxis
+                              dataKey="date"
+                              className="text-xs"
+                              stroke="#6b7280"
+                            />
+                            <YAxis
+                              className="text-xs"
+                              stroke="#6b7280"
+                            />
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.fullDate}
+                                      </div>
+                                      <div className="text-sm text-blue-600">
+                                        Sesiones: {payload[0].value}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Line
+                              type="monotone"
+                              dataKey="sessions"
+                              stroke="rgb(37, 99, 235)"
+                              strokeWidth={2}
+                              dot={{ fill: 'rgb(37, 99, 235)', r: 4 }}
+                              activeDot={{ r: 6 }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </ChartContainer>
+                    ) : (
+                      <div className="h-[300px] flex items-center justify-center text-gray-500">
+                        No hay datos disponibles
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Messages Chart */}
+                <Card className="border-gray-200 shadow-lg">
+                  <CardHeader>
+                    <div className="flex items-center gap-2">
+                      <UserGroupIcon className="h-5 w-5 text-green-500" />
+                      <CardTitle>Evolución de Mensajes</CardTitle>
+                    </div>
+                    <CardDescription>
+                      {startDate || endDate
+                        ? 'Mensajes en el período seleccionado'
+                        : 'Últimos 30 días'}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {stats.messagesByDate.length > 0 ? (
+                      <ChartContainer
+                        config={{
+                          messages: {
+                            label: 'Mensajes',
+                            color: 'hsl(var(--chart-2))',
+                          },
+                        }}
+                        className="h-[300px]"
+                      >
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={stats.messagesByDate.map((item) => ({
+                            date: format(new Date(item.date), 'dd/MM'),
+                            fullDate: format(new Date(item.date), 'PPP'),
+                            messages: item.count,
+                          }))}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
+                            <XAxis
+                              dataKey="date"
+                              className="text-xs"
+                              stroke="#6b7280"
+                            />
+                            <YAxis
+                              className="text-xs"
+                              stroke="#6b7280"
+                            />
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.fullDate}
+                                      </div>
+                                      <div className="text-sm text-green-600">
+                                        Mensajes: {payload[0].value}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Line
+                              type="monotone"
+                              dataKey="messages"
+                              stroke="rgb(34, 197, 94)"
+                              strokeWidth={2}
+                              dot={{ fill: 'rgb(34, 197, 94)', r: 4 }}
+                              activeDot={{ r: 6 }}
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
+                      </ChartContainer>
+                    ) : (
+                      <div className="h-[300px] flex items-center justify-center text-gray-500">
+                        No hay datos disponibles
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Top Games Chart */}
+              <Card className="border-gray-200 shadow-lg">
+                <CardHeader>
+                  <div className="flex items-center gap-2">
+                    <TrophyIcon className="h-5 w-5 text-orange-500" />
+                    <CardTitle>Top Juegos Recomendados</CardTitle>
+                  </div>
+                  <CardDescription>
+                    Los juegos más recomendados por la IA
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {stats.topRecommendedGames.length > 0 ? (
+                    <ChartContainer
+                      config={{
+                        count: {
+                          label: 'Recomendaciones',
+                          color: 'hsl(var(--chart-3))',
+                        },
+                      }}
+                      className="h-[400px]"
+                    >
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={stats.topRecommendedGames
+                            .slice(0, 10)
+                            .map((game) => ({
+                              name: game.gameName.length > 20
+                                ? game.gameName.substring(0, 20) + '...'
+                                : game.gameName,
+                              fullName: game.gameName,
+                              count: game.count,
+                            }))}
+                          layout="vertical"
+                        >
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
+                          <XAxis type="number" className="text-xs" stroke="#6b7280" />
+                          <YAxis
+                            type="category"
+                            dataKey="name"
+                            width={150}
+                            className="text-xs"
+                            stroke="#6b7280"
+                          />
+                          <ChartTooltip
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="rounded-lg border bg-white p-2 shadow-md">
+                                    <div className="font-medium text-gray-900">
+                                      {payload[0].payload.fullName}
+                                    </div>
+                                    <div className="text-sm text-orange-600">
+                                      Recomendado: {payload[0].value} {payload[0].value === 1 ? 'vez' : 'veces'}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Bar
+                            dataKey="count"
+                            fill="rgb(249, 115, 22)"
+                            radius={[0, 8, 8, 0]}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </ChartContainer>
+                  ) : (
+                    <div className="h-[400px] flex items-center justify-center text-gray-500">
+                      No hay recomendaciones aún
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
               {/* Preferences Section */}
-              <div className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">
-                  Preferencias Más Comunes
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm font-medium text-gray-600">
-                      Destinatario
-                    </p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                      {stats.mostCommonRecipient || 'N/A'}
-                    </p>
-                  </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm font-medium text-gray-600">Edad</p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                      {stats.mostCommonAge || 'N/A'}
-                    </p>
-                  </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm font-medium text-gray-600">
-                      Jugadores
-                    </p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                      {stats.mostCommonPlayers || 'N/A'}
-                    </p>
-                  </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm font-medium text-gray-600">
-                      Duración
-                    </p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                      {stats.mostCommonDuration || 'N/A'}
-                    </p>
-                  </div>
-                  <div className="border rounded-lg p-4">
-                    <p className="text-sm font-medium text-gray-600">
-                      Presupuesto
-                    </p>
-                    <p className="text-lg font-semibold text-gray-900 mt-1">
-                      {stats.mostCommonBudget || 'N/A'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Top Recommended Games */}
-              <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex items-center gap-2 mb-4">
-                  <TrophyIcon className="h-6 w-6 text-orange-500" />
-                  <h2 className="text-xl font-bold text-gray-900">
-                    Top Juegos Recomendados
-                  </h2>
-                </div>
-                {stats.topRecommendedGames.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {stats.topRecommendedGames.map((game, index) => (
-                      <div
-                        key={game.gameName}
-                        className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-600 font-bold">
-                            {index + 1}
-                          </span>
-                          <span className="font-medium text-gray-900">
-                            {game.gameName}
-                          </span>
-                        </div>
-                        <span className="text-sm text-gray-600">
-                          {game.count} {game.count === 1 ? 'vez' : 'veces'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-600">No hay recomendaciones aún</p>
-                )}
-              </div>
-
-              {/* Usage by Date */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <CalendarDaysIcon className="h-6 w-6 text-blue-500" />
-                    <h2 className="text-xl font-bold text-gray-900">
-                      Sesiones por Fecha
-                      {startDate || endDate
-                        ? ''
-                        : ' (Últimos 30 días)'}
-                    </h2>
-                  </div>
-                  {stats.sessionsByDate.length > 0 ? (
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {stats.sessionsByDate.map((item) => (
-                        <div
-                          key={item.date}
-                          className="flex items-center justify-between p-2 border rounded"
-                        >
-                          <span className="text-sm text-gray-600">
-                            {new Date(item.date).toLocaleDateString('es-ES', {
-                              day: '2-digit',
-                              month: 'short',
-                            })}
-                          </span>
-                          <span className="font-semibold text-gray-900">
-                            {item.count}
-                          </span>
-                        </div>
-                      ))}
+              <Card className="border-gray-200 shadow-lg">
+                <CardHeader>
+                  <CardTitle>Preferencias Más Comunes</CardTitle>
+                  <CardDescription>
+                    Análisis de las preferencias de los usuarios
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div className="bg-gradient-to-br from-orange-50 to-white border border-orange-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <p className="text-xs font-medium text-gray-600 mb-2">
+                        Destinatario
+                      </p>
+                      <p className="text-lg font-bold text-gray-900">
+                        {stats.mostCommonRecipient || 'N/A'}
+                      </p>
                     </div>
-                  ) : (
-                    <p className="text-gray-600">No hay datos disponibles</p>
-                  )}
-                </div>
-
-                <div className="bg-white rounded-lg shadow p-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <UserGroupIcon className="h-6 w-6 text-green-500" />
-                    <h2 className="text-xl font-bold text-gray-900">
-                      Mensajes por Fecha
-                      {startDate || endDate
-                        ? ''
-                        : ' (Últimos 30 días)'}
-                    </h2>
-                  </div>
-                  {stats.messagesByDate.length > 0 ? (
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
-                      {stats.messagesByDate.map((item) => (
-                        <div
-                          key={item.date}
-                          className="flex items-center justify-between p-2 border rounded"
-                        >
-                          <span className="text-sm text-gray-600">
-                            {new Date(item.date).toLocaleDateString('es-ES', {
-                              day: '2-digit',
-                              month: 'short',
-                            })}
-                          </span>
-                          <span className="font-semibold text-gray-900">
-                            {item.count}
-                          </span>
-                        </div>
-                      ))}
+                    <div className="bg-gradient-to-br from-blue-50 to-white border border-blue-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <p className="text-xs font-medium text-gray-600 mb-2">Edad</p>
+                      <p className="text-lg font-bold text-gray-900">
+                        {stats.mostCommonAge || 'N/A'}
+                      </p>
                     </div>
-                  ) : (
-                    <p className="text-gray-600">No hay datos disponibles</p>
-                  )}
-                </div>
-              </div>
+                    <div className="bg-gradient-to-br from-green-50 to-white border border-green-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <p className="text-xs font-medium text-gray-600 mb-2">
+                        Jugadores
+                      </p>
+                      <p className="text-lg font-bold text-gray-900">
+                        {stats.mostCommonPlayers || 'N/A'}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-purple-50 to-white border border-purple-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <p className="text-xs font-medium text-gray-600 mb-2">
+                        Duración
+                      </p>
+                      <p className="text-lg font-bold text-gray-900">
+                        {stats.mostCommonDuration || 'N/A'}
+                      </p>
+                    </div>
+                    <div className="bg-gradient-to-br from-pink-50 to-white border border-pink-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                      <p className="text-xs font-medium text-gray-600 mb-2">
+                        Presupuesto
+                      </p>
+                      <p className="text-lg font-bold text-gray-900">
+                        {stats.mostCommonBudget || 'N/A'}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
             </div>
           )}
         </main>
