@@ -8,6 +8,7 @@ import ModernHeroSection from '@client/landing/components/modern-hero-section';
 import AudienceButtons from '@client/landing/components/audience-buttons';
 import HowItWorksSection from '@client/landing/components/how-it-works-section';
 import BenefitsSection from '@client/landing/components/benefits-section';
+import ParaQuienEsSection from '@client/landing/components/para-quien-es-section';
 import TestimonialsSection from '@client/landing/components/testimonials-section';
 import FinalCTASection from '@client/landing/components/final-cta-section';
 import FAQSection, { faqs } from '@client/landing/components/faq-section';
@@ -121,9 +122,9 @@ export default function Home() {
   return (
     <>
       <PageHead
-        title="QueJuegoRegalar - Encuentra el Juego de Mesa Perfecto con IA"
-        description="La IA que te ayuda a acertar con un juego de mesa en 1 minuto. Sin saber de juegos. Resultados muy seguros. Recomendaciones personalizadas basadas en edad, gustos y preferencias."
-        keywords="juegos de mesa, regalos, recomendaciones, IA, inteligencia artificial, board games, juegos familiares, juegos para niños, juegos para adultos, qué juego regalar"
+        title="Qué Juego de Mesa Regalar 2026 | Recomendaciones con IA en 1 Minuto"
+        description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
+        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
       />
       <Head>
         {/* JSON-LD para SoftwareApplication (herramienta de IA) */}
@@ -239,6 +240,9 @@ export default function Home() {
 
           {/* Beneficios */}
           <BenefitsSection />
+
+          {/* Para quién es */}
+          <ParaQuienEsSection />
 
           {/* Tops de BoardGameGeek */}
           <BGGTopsSection />

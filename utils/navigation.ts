@@ -9,11 +9,34 @@ export const WEBSITE_NAVIGATION = {
   PRODUCTS: '/products',
   CONTACT: '/contact',
   LOGIN: '/login',
-  // Add more routes as needed
-  // ABOUT: '/about',
-  // PRIVACY: '/privacy',
-  // TERMS: '/terms',
+  FAQ: '/faq',
 };
+
+/**
+ * Rutas de contenido SEO (guías, tops). Incluir en sitemap cuando las páginas existan.
+ * Ver docs/SEO_ESTRATEGIA_CONTENIDOS.md §5.
+ */
+export interface ContentRoute {
+  path: string;
+  changefreq: 'weekly' | 'monthly';
+  priority: number;
+}
+
+export const CONTENT_ROUTES: ContentRoute[] = [
+  { path: '/guia/regalos-juegos-mesa', changefreq: 'weekly', priority: 0.9 },
+  { path: '/guia/como-elegir-juego-mesa', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-navidad', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-ninos', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-adultos', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-parejas', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-familia', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/donde-comprar-juegos-mesa', changefreq: 'monthly', priority: 0.8 },
+  { path: '/top-10-juegos-mesa-2026', changefreq: 'weekly', priority: 0.9 },
+  { path: '/tops/familia', changefreq: 'weekly', priority: 0.85 },
+  { path: '/tops/estrategia', changefreq: 'weekly', priority: 0.85 },
+  { path: '/tops/party', changefreq: 'weekly', priority: 0.85 },
+  { path: '/tops/2-jugadores', changefreq: 'weekly', priority: 0.85 },
+];
 
 // Navigation links for app pages (authenticated sections)
 export const APP_NAVIGATION = {
@@ -42,6 +65,13 @@ export function getPublicRoutes(): string[] {
   return Object.values(WEBSITE_NAVIGATION).filter(
     (route) => typeof route === 'string'
   ) as string[];
+}
+
+/**
+ * Get content routes (guías, tops) for sitemap. Activar en sitemap cuando las páginas existan.
+ */
+export function getContentRoutes(): ContentRoute[] {
+  return CONTENT_ROUTES;
 }
 
 /**

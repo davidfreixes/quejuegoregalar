@@ -148,10 +148,61 @@ const Footer: React.FC = () => {
               </li>
               <li>
                 <Link
+                  href={WEBSITE_NAVIGATION.FAQ}
+                  className="hover:text-white transition-colors"
+                >
+                  Preguntas frecuentes
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={WEBSITE_NAVIGATION.CONTACT}
                   className="hover:text-white transition-colors"
                 >
                   Contacto
+                </Link>
+              </li>
+            </ul>
+            <h4 className="font-semibold mb-4 text-white mt-6">Guías y tops</h4>
+            <ul className="space-y-2 text-slate-400 text-sm">
+              <li>
+                <Link
+                  href="/guia/regalos-juegos-mesa"
+                  className="hover:text-white transition-colors"
+                >
+                  Qué juego de mesa regalar
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/como-elegir-juego-mesa"
+                  className="hover:text-white transition-colors"
+                >
+                  Cómo elegir un juego
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-navidad"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos de mesa para Navidad
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/top-10-juegos-mesa-2026"
+                  className="hover:text-white transition-colors"
+                >
+                  Top 10 juegos 2026
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tops/familia"
+                  className="hover:text-white transition-colors"
+                >
+                  Top juegos familia
                 </Link>
               </li>
             </ul>
