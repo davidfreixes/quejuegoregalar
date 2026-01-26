@@ -73,17 +73,17 @@ interface Message {
   content: string;
   timestamp: Date;
   questionType?:
-    | 'recipient'
-    | 'child-age'
-    | 'players'
-    | 'duration'
-    | 'experience'
-    | 'feeling'
-    | 'theme'
-    | 'budget'
-    | 'additional'
-    | 'additional-info'
-    | null;
+  | 'recipient'
+  | 'child-age'
+  | 'players'
+  | 'duration'
+  | 'experience'
+  | 'feeling'
+  | 'theme'
+  | 'budget'
+  | 'additional'
+  | 'additional-info'
+  | null;
   games?: string[]; // Juegos recomendados en este mensaje
   products?: Product[]; // Productos recomendados en este mensaje
 }
@@ -130,31 +130,31 @@ const MULTIPLE_SELECTION_QUESTIONS: Array<
 const formatMessageContent = (content: string): string => {
   // Normalizar múltiples saltos de línea consecutivos (máximo 2 saltos = 1 párrafo)
   let formatted = content.replace(/\n{3,}/g, '\n\n');
-  
+
   // Convertir **texto** a <strong>texto</strong> (negrita)
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
-  
+
   // Dividir en líneas y procesar
   const lines = formatted.split('\n');
   const result: string[] = [];
   let inList = false;
   let pendingParagraph: string[] = [];
-  
+
   const flushParagraph = () => {
     if (pendingParagraph.length > 0) {
       result.push(`<p">${pendingParagraph.join(' ')}</p>`);
       pendingParagraph = [];
     }
   };
-  
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
     const listMatch = lines[i].match(/^[\s]*[-*]\s+(.+)$/);
-    
+
     if (listMatch) {
       // Es un elemento de lista
       flushParagraph(); // Cerrar cualquier párrafo pendiente
-      
+
       if (!inList) {
         result.push('<ul class="list-disc list-inside my-2 space-y-1">');
         inList = true;
@@ -172,13 +172,13 @@ const formatMessageContent = (content: string): string => {
       flushParagraph();
     }
   }
-  
+
   // Finalizar elementos pendientes
   flushParagraph();
   if (inList) {
     result.push('</ul>');
   }
-  
+
   return result.join('');
 };
 
@@ -200,7 +200,7 @@ export default function ChatPage() {
   const [showGoBackModal, setShowGoBackModal] = useState(false);
   const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
   const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
-  
+
   // Session ID management
   const [sessionId, setSessionId] = useState<string | null>(null);
 
@@ -232,10 +232,10 @@ export default function ChatPage() {
     if (typeof window === 'undefined') return;
 
     const STORAGE_KEY = 'chat_session_id';
-    
+
     // Try to get existing session ID from localStorage
     const existingSessionId = localStorage.getItem(STORAGE_KEY);
-    
+
     if (existingSessionId) {
       setSessionId(existingSessionId);
     } else {
@@ -703,8 +703,8 @@ export default function ChatPage() {
       // Para 'additional', solo mostrar si el usuario seleccionó "No, ya está todo"
       // Para 'additional-info', siempre mostrar porque es la última pregunta
       const shouldShowSearchingMessage =
-      questionType === 'budget' ||
-      questionType === 'additional-info' ||
+        questionType === 'budget' ||
+        questionType === 'additional-info' ||
         (questionType === 'additional' && option === 'No, ya está todo');
 
       if (shouldShowSearchingMessage) {
@@ -856,7 +856,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'child-age') {
             const feedbackOptions = [
@@ -867,7 +867,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'players') {
             const feedbackOptions = [
@@ -878,7 +878,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'duration') {
             const feedbackOptions = [
@@ -889,7 +889,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'experience') {
             const feedbackOptions = [
@@ -900,7 +900,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'feeling') {
             const feedbackOptions = [
@@ -911,7 +911,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           } else if (questionType === 'theme') {
             const feedbackOptions = [
@@ -922,7 +922,7 @@ export default function ChatPage() {
             ];
             feedbackMessage =
               feedbackOptions[
-                Math.floor(Math.random() * feedbackOptions.length)
+              Math.floor(Math.random() * feedbackOptions.length)
               ];
           }
 
@@ -1017,7 +1017,7 @@ export default function ChatPage() {
                 };
               });
               setRecommendedProducts(validatedProducts);
-              
+
               // Actualizar el mensaje con los productos
               setMessages((prev) => {
                 const updated = [...prev];
@@ -1184,7 +1184,7 @@ export default function ChatPage() {
     // SIEMPRE enviar todas las opciones al backend cuando se pasa una pregunta
     // Esto indica "sin preferencia" y no filtra resultados
     const allOptions = options.join(', ');
-    
+
     // Mensaje visual para el usuario
     const displayMessage: Message = {
       id: Date.now().toString(),
@@ -1192,7 +1192,7 @@ export default function ChatPage() {
       content: 'Sin preferencia',
       timestamp: new Date(),
     };
-    
+
     // Mensaje para el backend (con todas las opciones)
     const backendMessage: Message = {
       id: Date.now().toString(),
@@ -1200,18 +1200,21 @@ export default function ChatPage() {
       content: allOptions, // Todas las opciones para que no se filtre
       timestamp: new Date(),
     };
-    
+
     // Mostrar al usuario el mensaje simple
     const displayMessages = [...messages, displayMessage];
     setMessages(displayMessages);
-    
+
     // Limpiar selecciones
     setSelectedOptions((prev) => {
       const newState = { ...prev };
       delete newState[questionType];
       return newState;
     });
-    
+
+    // Activar loading antes de enviar
+    setIsLoading(true);
+
     // Enviar al servidor con todas las opciones
     const backendMessages = [...messages, backendMessage];
     sendMessage(backendMessages, questionType);
@@ -1312,7 +1315,7 @@ export default function ChatPage() {
           };
         });
         setRecommendedProducts(validatedProducts);
-        
+
         // Actualizar el mensaje con los productos
         setMessages((prev) => {
           const updated = [...prev];
@@ -1333,26 +1336,26 @@ export default function ChatPage() {
         // Crear productos básicos con los nombres de los juegos
         const affiliateTag = process.env.NEXT_PUBLIC_AMAZON_PARTNER_TAG || '';
         const fallbackProducts = gameNames.map((name, index) => {
-            const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
-              name + ' juego de mesa'
-            )}`;
-            const amazonUrl = affiliateTag
-              ? baseUrl.includes('?')
-                ? `${baseUrl}&tag=${affiliateTag}`
-                : `${baseUrl}?tag=${affiliateTag}`
-              : baseUrl;
+          const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+            name + ' juego de mesa'
+          )}`;
+          const amazonUrl = affiliateTag
+            ? baseUrl.includes('?')
+              ? `${baseUrl}&tag=${affiliateTag}`
+              : `${baseUrl}?tag=${affiliateTag}`
+            : baseUrl;
 
-            return {
-              id: `game-${index}`,
-              title: name,
-              price: undefined,
-              imageUrl: undefined,
-              amazonUrl: amazonUrl,
-              delivery: 'Entrega rápida',
-            };
-          });
+          return {
+            id: `game-${index}`,
+            title: name,
+            price: undefined,
+            imageUrl: undefined,
+            amazonUrl: amazonUrl,
+            delivery: 'Entrega rápida',
+          };
+        });
         setRecommendedProducts(fallbackProducts);
-        
+
         // Actualizar el mensaje con los productos
         setMessages((prev) => {
           const updated = [...prev];
@@ -1393,7 +1396,7 @@ export default function ChatPage() {
         };
       });
       setRecommendedProducts(errorFallbackProducts);
-      
+
       // Actualizar el mensaje con los productos
       setMessages((prev) => {
         const updated = [...prev];
@@ -1570,21 +1573,19 @@ export default function ChatPage() {
             return (
               <div key={message.id}>
                 <div
-                  className={`flex ${
-                    message.role === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
+                  className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'
+                    }`}
                 >
                   <div
-                    className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-6 py-4 ${
-                      message.role === 'user'
+                    className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-6 py-4 ${message.role === 'user'
                         ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg'
                         : 'bg-white/95 backdrop-blur-sm text-slate-900 border border-slate-200/80 shadow-md'
-                    }`}
+                      }`}
                   >
-                    <div 
+                    <div
                       className="leading-relaxed text-base prose prose-slate max-w-none"
-                      dangerouslySetInnerHTML={{ 
-                        __html: formatMessageContent(message.content) 
+                      dangerouslySetInnerHTML={{
+                        __html: formatMessageContent(message.content)
                       }}
                     />
 
@@ -1657,11 +1658,10 @@ export default function ChatPage() {
                                     handleOptionClick(option, questionType)
                                   }
                                   disabled={isLoading}
-                                  className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${
-                                    isSelected && allowsMultiple
+                                  className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${isSelected && allowsMultiple
                                       ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
                                       : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
-                                  }`}
+                                    }`}
                                 >
                                   {option}
                                 </button>
