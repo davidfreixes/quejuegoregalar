@@ -1172,64 +1172,49 @@ export default function ChatPage() {
     }, 100);
   };
 
-  // Función para saltar/pasar una pregunta (selecciona todas las opciones o usa opción de skip)
+  // Función para saltar/pasar una pregunta (selecciona todas las opciones)
+  // Cuando el usuario hace clic en "Pasar pregunta", significa que no tiene preferencia,
+  // por lo que se seleccionan todas las opciones disponibles para no filtrar resultados
   const handleSkipQuestion = (questionType: string) => {
     if (isLoading || isInitializing) return;
 
     const options = getOptionsForQuestion(questionType);
     if (!options || options.length === 0) return;
 
-    // Para preguntas que ya tienen opción "No lo sé" o similar, usar esa opción
-    const skipOption = options.find(
-      (opt) =>
-        opt.toLowerCase().includes('no lo sé') ||
-        opt.toLowerCase().includes('me da igual') ||
-        opt.toLowerCase().includes('ya está todo')
-    );
-
-    const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
-      questionType as 'duration' | 'feeling' | 'players' | 'theme' | 'budget'
-    );
-
-    if (skipOption && !allowsMultiple) {
-      // Para selección única con opción de skip, usar esa opción
-      handleOptionClick(skipOption, questionType);
-    } else {
-      // Para selección múltiple o preguntas sin opción de skip:
-      // Mostrar "Sin preferencia" al usuario pero enviar todas las opciones al backend
-      const allOptions = options.join(', ');
-      
-      // Mensaje visual para el usuario
-      const displayMessage: Message = {
-        id: Date.now().toString(),
-        role: 'user',
-        content: 'Sin preferencia',
-        timestamp: new Date(),
-      };
-      
-      // Mensaje para el backend (con todas las opciones)
-      const backendMessage: Message = {
-        id: Date.now().toString(),
-        role: 'user',
-        content: allOptions, // Todas las opciones para que no se filtre
-        timestamp: new Date(),
-      };
-      
-      // Mostrar al usuario el mensaje simple
-      const displayMessages = [...messages, displayMessage];
-      setMessages(displayMessages);
-      
-      // Limpiar selecciones
-      setSelectedOptions((prev) => {
-        const newState = { ...prev };
-        delete newState[questionType];
-        return newState;
-      });
-      
-      // Enviar al servidor con todas las opciones
-      const backendMessages = [...messages, backendMessage];
-      sendMessage(backendMessages, questionType);
-    }
+    // SIEMPRE enviar todas las opciones al backend cuando se pasa una pregunta
+    // Esto indica "sin preferencia" y no filtra resultados
+    const allOptions = options.join(', ');
+    
+    // Mensaje visual para el usuario
+    const displayMessage: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: 'Sin preferencia',
+      timestamp: new Date(),
+    };
+    
+    // Mensaje para el backend (con todas las opciones)
+    const backendMessage: Message = {
+      id: Date.now().toString(),
+      role: 'user',
+      content: allOptions, // Todas las opciones para que no se filtre
+      timestamp: new Date(),
+    };
+    
+    // Mostrar al usuario el mensaje simple
+    const displayMessages = [...messages, displayMessage];
+    setMessages(displayMessages);
+    
+    // Limpiar selecciones
+    setSelectedOptions((prev) => {
+      const newState = { ...prev };
+      delete newState[questionType];
+      return newState;
+    });
+    
+    // Enviar al servidor con todas las opciones
+    const backendMessages = [...messages, backendMessage];
+    sendMessage(backendMessages, questionType);
   };
 
   // Verificar si se puede saltar una pregunta

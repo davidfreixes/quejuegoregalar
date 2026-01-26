@@ -51,7 +51,7 @@ export interface ChatPreferences {
   age?: string | null;
   players?: string | string[] | null;
   duration?: string | string[] | null;
-  experience?: string | null;
+  experience?: string | string[] | null; // Puede ser string o array cuando se pasan todas las opciones
   feeling?: string | string[] | null;
   theme?: string | string[] | null;
   budget?: string | ('<20' | '20-30' | '30-45' | '45+')[] | null;
@@ -65,7 +65,7 @@ export const savePreferencesSchema = yup.object({
   age: yup.string().nullable().optional(),
   players: yup.mixed<string | string[]>().nullable().optional(),
   duration: yup.mixed<string | string[]>().nullable().optional(),
-  experience: yup.string().nullable().optional(),
+  experience: yup.mixed<string | string[]>().nullable().optional(), // Puede ser string o array cuando se pasan todas las opciones
   feeling: yup.mixed<string | string[]>().nullable().optional(),
   theme: yup.mixed<string | string[]>().nullable().optional(),
   budget: yup.mixed<string | string[]>().nullable().optional(),

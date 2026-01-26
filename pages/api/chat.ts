@@ -24,17 +24,17 @@ export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
   content: string;
   questionType?:
-    | 'recipient'
-    | 'child-age'
-    | 'players'
-    | 'duration'
-    | 'experience'
-    | 'feeling'
-    | 'theme'
-    | 'budget'
-    | 'additional'
-    | 'additional-info'
-    | null;
+  | 'recipient'
+  | 'child-age'
+  | 'players'
+  | 'duration'
+  | 'experience'
+  | 'feeling'
+  | 'theme'
+  | 'budget'
+  | 'additional'
+  | 'additional-info'
+  | null;
 }
 
 export interface ChatRequest {
@@ -48,17 +48,17 @@ export interface ChatResponse {
   success: boolean;
   message?: string;
   nextQuestionType?:
-    | 'recipient'
-    | 'child-age'
-    | 'players'
-    | 'duration'
-    | 'experience'
-    | 'feeling'
-    | 'theme'
-    | 'budget'
-    | 'additional'
-    | 'additional-info'
-    | null;
+  | 'recipient'
+  | 'child-age'
+  | 'players'
+  | 'duration'
+  | 'experience'
+  | 'feeling'
+  | 'theme'
+  | 'budget'
+  | 'additional'
+  | 'additional-info'
+  | null;
   recommendationsReady?: boolean;
   games?: string[];
   products?: Array<{
@@ -86,15 +86,15 @@ const QUESTION_SEQUENCE: Array<
   | 'budget'
   | 'additional'
 > = [
-  'recipient',
-  'players',
-  'duration',
-  'experience',
-  'feeling',
-  'theme',
-  'budget',
-  // 'additional', // Comentado temporalmente - no se implementará por ahora
-];
+    'recipient',
+    'players',
+    'duration',
+    'experience',
+    'feeling',
+    'theme',
+    'budget',
+    // 'additional', // Comentado temporalmente - no se implementará por ahora
+  ];
 
 const QUESTION_KEYWORDS = {
   players: ['jugadores', 'personas', 'cuántos', 'cuántas', 'número'],
@@ -883,7 +883,7 @@ export default async function handler(
       try {
         const supabaseAdmin = getSupabaseAdminClient();
         chatDataService = new ChatDataService(supabaseAdmin);
-        
+
         // Create or update session
         await chatDataService.sessions.createOrUpdateSession(session_id, context || null);
       } catch (error) {
@@ -917,7 +917,7 @@ export default async function handler(
       age?: string; // Se asigna automáticamente según el destinatario o childAge
       players?: string | string[];
       duration?: string | string[];
-      experience?: string;
+      experience?: string | string[]; // Puede ser string o array cuando se pasan todas las opciones
       feeling?: string | string[];
       theme?: string | string[];
       budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Puede ser string o array de rangos interpretados
@@ -958,12 +958,14 @@ export default async function handler(
           collectedInfo[lastQuestionType] = true;
 
           // Para preguntas de selección múltiple, verificar si son opciones predefinidas
+          // También incluimos 'experience' para permitir pasar todas las opciones
           const isMultipleSelectionQuestion =
             lastQuestionType === 'duration' ||
             lastQuestionType === 'feeling' ||
             lastQuestionType === 'players' ||
             lastQuestionType === 'theme' ||
-            lastQuestionType === 'budget';
+            lastQuestionType === 'budget' ||
+            lastQuestionType === 'experience';
 
           let interpretedResponse: string | string[];
 
@@ -973,20 +975,98 @@ export default async function handler(
             isMultipleSelectionQuestion &&
             lastUserMessage.content.includes(',')
           ) {
-            interpretedResponse = lastUserMessage.content;
-            console.log(
-              `Using direct response for ${lastQuestionType} (multiple selection):`,
-              {
-                original: lastUserMessage.content,
+            // Verificar si se están enviando TODAS las opciones disponibles (sin preferencia)
+            const options = QUESTION_OPTIONS[lastQuestionType as keyof typeof QUESTION_OPTIONS];
+            const sentOptions = lastUserMessage.content
+              .split(',')
+              .map((s) => s.trim())
+              .filter((s) => s.length > 0);
+
+            // Si el número de opciones enviadas coincide con todas las opciones disponibles,
+            // significa que el usuario no tiene preferencia (pasó la pregunta)
+            if (options && sentOptions.length === options.length) {
+              // Verificar que todas las opciones enviadas sean válidas (case-insensitive)
+              const allValid = sentOptions.every(sentOpt =>
+                options.some(opt => opt.toLowerCase().trim() === sentOpt.toLowerCase().trim())
+              );
+
+              if (allValid) {
+                // Guardar todas las opciones como array (usar las opciones originales para mantener formato consistente)
+                interpretedResponse = options;
+                console.log(
+                  `All options selected for ${lastQuestionType} (no preference):`,
+                  {
+                    original: lastUserMessage.content,
+                    allOptions: interpretedResponse,
+                  }
+                );
+              } else {
+                // Si no todas son válidas, usar el contenido directo
+                interpretedResponse = lastUserMessage.content;
+                console.log(
+                  `Using direct response for ${lastQuestionType} (multiple selection, some invalid):`,
+                  {
+                    original: lastUserMessage.content,
+                  }
+                );
               }
-            );
+            } else {
+              // No son todas las opciones, usar el contenido directo
+              interpretedResponse = lastUserMessage.content;
+              console.log(
+                `Using direct response for ${lastQuestionType} (multiple selection):`,
+                {
+                  original: lastUserMessage.content,
+                }
+              );
+            }
           } else {
-            // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
-            interpretedResponse = await interpretUserResponseWithAI(
-              lastUserMessage.content,
-              lastQuestionType,
-              aiService
-            );
+            // ANTES de interpretar, detectar si es "No lo sé" o "Me da igual" (sin preferencia)
+            const normalizedContent = lastUserMessage.content.toLowerCase().trim();
+            const isNoPreference =
+              normalizedContent.includes('no lo sé') ||
+              normalizedContent.includes('no lo se') ||
+              normalizedContent.includes('me da igual') ||
+              normalizedContent === 'sin preferencia';
+
+            if (isNoPreference && isMultipleSelectionQuestion) {
+              // Si es "sin preferencia", usar todas las opciones disponibles
+              const options = QUESTION_OPTIONS[lastQuestionType as keyof typeof QUESTION_OPTIONS];
+              if (options && options.length > 0) {
+                // Excepción: para 'players', "No lo sé" tiene significado especial (priorizar flexibles)
+                // No convertir a todas las opciones, mantener como está
+                if (lastQuestionType === 'players' && normalizedContent.includes('no lo sé')) {
+                  interpretedResponse = await interpretUserResponseWithAI(
+                    lastUserMessage.content,
+                    lastQuestionType,
+                    aiService
+                  );
+                } else {
+                  interpretedResponse = options;
+                  console.log(
+                    `No preference detected for ${lastQuestionType}, using all options:`,
+                    {
+                      original: lastUserMessage.content,
+                      allOptions: interpretedResponse,
+                    }
+                  );
+                }
+              } else {
+                interpretedResponse = await interpretUserResponseWithAI(
+                  lastUserMessage.content,
+                  lastQuestionType,
+                  aiService
+                );
+              }
+            } else {
+              // Interpretar normalmente
+              interpretedResponse = await interpretUserResponseWithAI(
+                lastUserMessage.content,
+                lastQuestionType,
+                aiService
+              );
+            }
+
             console.log(`Interpreted response for ${lastQuestionType}:`, {
               original: lastUserMessage.content,
               interpreted: interpretedResponse,
@@ -1019,6 +1099,10 @@ export default async function handler(
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (lastQuestionType === 'theme') {
               preferences.theme =
+                selections.length > 1 ? selections : selections[0] || '';
+            } else if (lastQuestionType === 'experience') {
+              // Si hay múltiples selecciones (todas las opciones), guardar como array
+              preferences.experience =
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (lastQuestionType === 'budget') {
               // Para budget, convertir las opciones a rangos
@@ -1107,9 +1191,22 @@ export default async function handler(
               preferences.age
             );
           } else if (lastQuestionType === 'experience') {
-            preferences.experience = Array.isArray(interpretedResponse)
-              ? interpretedResponse[0]
-              : interpretedResponse;
+            // Si es un array (todas las opciones seleccionadas), guardar como array
+            // Si es string (una sola opción), guardar como string
+            if (Array.isArray(interpretedResponse)) {
+              preferences.experience = interpretedResponse.length > 1
+                ? interpretedResponse
+                : interpretedResponse[0];
+            } else {
+              // Si es string, verificar si contiene comas (múltiples opciones)
+              const selections = interpretedResponse
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0);
+              preferences.experience = selections.length > 1
+                ? selections
+                : interpretedResponse;
+            }
           } else if (lastQuestionType === 'theme') {
             // Para theme, procesar como selección múltiple
             let selections: string[];
@@ -1181,12 +1278,151 @@ export default async function handler(
             // Para otras preguntas, marcar como completado normalmente
             collectedInfo[questionType] = true;
 
-            // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
-            const interpretedResponse = await interpretUserResponseWithAI(
-              msg.content,
-              questionType,
-              aiService
-            );
+            // Para preguntas de selección múltiple, verificar si se están enviando todas las opciones
+            // También incluimos 'experience' para permitir pasar todas las opciones
+            const isMultipleSelectionQuestion =
+              questionType === 'duration' ||
+              questionType === 'feeling' ||
+              questionType === 'players' ||
+              questionType === 'theme' ||
+              questionType === 'budget' ||
+              questionType === 'experience';
+
+            let interpretedResponse: string | string[];
+
+            // Si el mensaje contiene comas y es una pregunta de selección múltiple,
+            // verificar si se están enviando TODAS las opciones disponibles (sin preferencia)
+            if (
+              isMultipleSelectionQuestion &&
+              msg.content.includes(',')
+            ) {
+              const options = QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+              const sentOptions = msg.content
+                .split(',')
+                .map((s) => s.trim())
+                .filter((s) => s.length > 0);
+
+              // Si el número de opciones enviadas coincide con todas las opciones disponibles,
+              // significa que el usuario no tiene preferencia (pasó la pregunta)
+              if (options && sentOptions.length === options.length) {
+                // Verificar que todas las opciones enviadas sean válidas (case-insensitive)
+                const allValid = sentOptions.every(sentOpt =>
+                  options.some(opt => opt.toLowerCase().trim() === sentOpt.toLowerCase().trim())
+                );
+
+                if (allValid) {
+                  // Guardar todas las opciones como array (usar las opciones originales para mantener formato consistente)
+                  interpretedResponse = options;
+                  console.log(
+                    `All options selected for ${questionType} (no preference, from previous message):`,
+                    {
+                      original: msg.content,
+                      allOptions: interpretedResponse,
+                    }
+                  );
+                } else {
+                  // Si no todas son válidas, interpretar normalmente
+                  interpretedResponse = await interpretUserResponseWithAI(
+                    msg.content,
+                    questionType,
+                    aiService
+                  );
+                }
+              } else {
+                // No son todas las opciones, verificar si es "No lo sé" o "Me da igual"
+                const normalizedContent = msg.content.toLowerCase().trim();
+                const isNoPreference =
+                  normalizedContent.includes('no lo sé') ||
+                  normalizedContent.includes('no lo se') ||
+                  normalizedContent.includes('me da igual') ||
+                  normalizedContent === 'sin preferencia';
+
+                if (isNoPreference && isMultipleSelectionQuestion) {
+                  // Si es "sin preferencia", usar todas las opciones disponibles
+                  const options = QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+                  if (options && options.length > 0) {
+                    // Excepción: para 'players', "No lo sé" tiene significado especial (priorizar flexibles)
+                    // No convertir a todas las opciones, mantener como está
+                    if (questionType === 'players' && normalizedContent.includes('no lo sé')) {
+                      interpretedResponse = await interpretUserResponseWithAI(
+                        msg.content,
+                        questionType,
+                        aiService
+                      );
+                    } else {
+                      interpretedResponse = options;
+                      console.log(
+                        `No preference detected for ${questionType} (from previous message), using all options:`,
+                        {
+                          original: msg.content,
+                          allOptions: interpretedResponse,
+                        }
+                      );
+                    }
+                  } else {
+                    interpretedResponse = await interpretUserResponseWithAI(
+                      msg.content,
+                      questionType,
+                      aiService
+                    );
+                  }
+                } else {
+                  // Interpretar normalmente
+                  interpretedResponse = await interpretUserResponseWithAI(
+                    msg.content,
+                    questionType,
+                    aiService
+                  );
+                }
+              }
+            } else {
+              // Interpretar la respuesta del usuario usando enfoque híbrido (reglas + IA)
+              // Pero primero verificar si es "No lo sé" o "Me da igual"
+              const normalizedContent = msg.content.toLowerCase().trim();
+              const isNoPreference =
+                normalizedContent.includes('no lo sé') ||
+                normalizedContent.includes('no lo se') ||
+                normalizedContent.includes('me da igual') ||
+                normalizedContent === 'sin preferencia';
+
+              if (isNoPreference && isMultipleSelectionQuestion) {
+                // Si es "sin preferencia", usar todas las opciones disponibles
+                const options = QUESTION_OPTIONS[questionType as keyof typeof QUESTION_OPTIONS];
+                if (options && options.length > 0) {
+                  // Excepción: para 'players', "No lo sé" tiene significado especial (priorizar flexibles)
+                  // No convertir a todas las opciones, mantener como está
+                  if (questionType === 'players' && normalizedContent.includes('no lo sé')) {
+                    interpretedResponse = await interpretUserResponseWithAI(
+                      msg.content,
+                      questionType,
+                      aiService
+                    );
+                  } else {
+                    interpretedResponse = options;
+                    console.log(
+                      `No preference detected for ${questionType} (from previous message), using all options:`,
+                      {
+                        original: msg.content,
+                        allOptions: interpretedResponse,
+                      }
+                    );
+                  }
+                } else {
+                  interpretedResponse = await interpretUserResponseWithAI(
+                    msg.content,
+                    questionType,
+                    aiService
+                  );
+                }
+              } else {
+                interpretedResponse = await interpretUserResponseWithAI(
+                  msg.content,
+                  questionType,
+                  aiService
+                );
+              }
+            }
+
             console.log(
               `Interpreted response for ${questionType} (from previous message):`,
               {
@@ -1196,13 +1432,7 @@ export default async function handler(
             );
 
             // Para preguntas de selección múltiple, procesar las opciones separadas por comas
-            if (
-              questionType === 'duration' ||
-              questionType === 'feeling' ||
-              questionType === 'players' ||
-              questionType === 'theme' ||
-              questionType === 'budget'
-            ) {
+            if (isMultipleSelectionQuestion) {
               let selections: string[];
 
               // Si la respuesta interpretada es un array, usarlo directamente
@@ -1245,11 +1475,11 @@ export default async function handler(
                 preferences.budget =
                   budgetSelections.length > 1
                     ? (budgetSelections as (
-                        | '<20'
-                        | '20-30'
-                        | '30-45'
-                        | '45+'
-                      )[])
+                      | '<20'
+                      | '20-30'
+                      | '30-45'
+                      | '45+'
+                    )[])
                     : budgetSelections[0] || '';
               }
             } else if (questionType === 'recipient') {
@@ -1335,9 +1565,22 @@ export default async function handler(
               preferences.players =
                 selections.length > 1 ? selections : selections[0] || '';
             } else if (questionType === 'experience') {
-              preferences.experience = Array.isArray(interpretedResponse)
-                ? interpretedResponse[0]
-                : interpretedResponse;
+              // Si es un array (todas las opciones seleccionadas), guardar como array
+              // Si es string (una sola opción), guardar como string
+              if (Array.isArray(interpretedResponse)) {
+                preferences.experience = interpretedResponse.length > 1
+                  ? interpretedResponse
+                  : interpretedResponse[0];
+              } else {
+                // Si es string, verificar si contiene comas (múltiples opciones)
+                const selections = interpretedResponse
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter((s) => s.length > 0);
+                preferences.experience = selections.length > 1
+                  ? selections
+                  : interpretedResponse;
+              }
             } else if (questionType === 'theme') {
               // Para theme, procesar como selección múltiple
               let selections: string[];
@@ -1613,38 +1856,32 @@ export default async function handler(
 Preferencias ANTERIORES:
 - Destinatario: ${preferences.recipient || 'No especificado'}
 - Edad: ${preferences.age || 'No especificado'}
-- Jugadores: ${
-          Array.isArray(preferences.players)
+- Jugadores: ${Array.isArray(preferences.players)
             ? preferences.players.join(', ')
             : preferences.players || 'No especificado'
-        }
-- Duración: ${
-          Array.isArray(preferences.duration)
+          }
+- Duración: ${Array.isArray(preferences.duration)
             ? preferences.duration.join(', ')
             : preferences.duration || 'No especificado'
-        }
+          }
 - Experiencia: ${preferences.experience || 'No especificado'}
-- Tipo de juegos: ${
-          Array.isArray(preferences.feeling)
+- Tipo de juegos: ${Array.isArray(preferences.feeling)
             ? preferences.feeling.join(', ')
             : preferences.feeling || 'No especificado'
-        }
-- Tema: ${
-          Array.isArray(preferences.theme)
+          }
+- Tema: ${Array.isArray(preferences.theme)
             ? preferences.theme.join(', ')
             : preferences.theme || 'No especificado'
-        }
-- Presupuesto: ${
-          Array.isArray(preferences.budget)
+          }
+- Presupuesto: ${Array.isArray(preferences.budget)
             ? preferences.budget.join(', ')
             : preferences.budget || 'No especificado'
-        }
+          }
 
-${
-  specificChanges.length > 0
-    ? `Cambios detectados: ${specificChanges.join(', ')}`
-    : 'El usuario simplemente quiere ver otras opciones'
-}
+${specificChanges.length > 0
+            ? `Cambios detectados: ${specificChanges.join(', ')}`
+            : 'El usuario simplemente quiere ver otras opciones'
+          }
 
 Responde con un mensaje amigable confirmando el cambio y mencionando que vas a buscar nuevas opciones.
 Si el usuario quiere simplemente ver otras opciones, menciona que vas a buscar alternativas diferentes.
@@ -1689,9 +1926,9 @@ Sé breve (máximo 2 frases) y amigable.`;
             updatedPreferences
           )
             ? sortByPlayerFlexibility(relaxedFiltered).slice(
-                0,
-                Math.min(30, relaxedFiltered.length)
-              )
+              0,
+              Math.min(30, relaxedFiltered.length)
+            )
             : relaxedFiltered;
           const relaxedShuffled = [...relaxedToShuffle].sort(
             () => 0.5 - Math.random()
@@ -1741,10 +1978,10 @@ Sé breve (máximo 2 frases) y amigable.`;
           try {
             const allMessages = messages.filter((m) => m.role !== 'system');
             const lastUserMessage = userMessages[userMessages.length - 1];
-            
+
             // Get current message count from session (more efficient than COUNT query)
             const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
-            
+
             if (lastUserMessage) {
               // Save user message with correct order
               await chatDataService.messages.saveMessage({
@@ -1756,7 +1993,7 @@ Sé breve (máximo 2 frases) y amigable.`;
               });
               await chatDataService.sessions.incrementMessageCount(session_id);
             }
-            
+
             // Assistant message comes right after the user message
             await chatDataService.messages.saveMessage({
               session_id,
@@ -1766,7 +2003,7 @@ Sé breve (máximo 2 frases) y amigable.`;
               message_order: nextOrder + 1,
             });
             await chatDataService.sessions.incrementMessageCount(session_id);
-            
+
             // Save preferences
             await chatDataService.preferences.savePreferences({
               session_id,
@@ -1781,14 +2018,14 @@ Sé breve (máximo 2 frases) y amigable.`;
               budget: preferences.budget,
               additional: preferences.additional,
             });
-            
+
             // Save recommendations
             await chatDataService.recommendations.saveRecommendations({
               session_id,
               game_names: games,
               products: productsForResponse,
             });
-            
+
             await chatDataService.sessions.markSessionCompleted(session_id);
           } catch (error) {
             console.error('Error saving final chat data:', error);
@@ -1833,7 +2070,7 @@ Sé breve (máximo 2 frases) y amigable.`;
 
       // Detectar si la pregunta se refiere a los juegos recomendados
       const userQueryLower = lastUserMessage.content.toLowerCase();
-      const refersToRecommendedGames = 
+      const refersToRecommendedGames =
         uniqueGames.length > 0 && (
           userQueryLower.includes('estos juegos') ||
           userQueryLower.includes('estos juegos recomendados') ||
@@ -1849,7 +2086,7 @@ Sé breve (máximo 2 frases) y amigable.`;
           userQueryLower.includes('comparación') ||
           userQueryLower.includes('comparacion') ||
           // Verificar si menciona algún nombre de juego específico de la lista
-          uniqueGames.some(game => 
+          uniqueGames.some(game =>
             userQueryLower.includes(game.toLowerCase())
           )
         );
@@ -1863,16 +2100,15 @@ Sé breve (máximo 2 frases) y amigable.`;
 - Estrategias y consejos para jugar
 - Información sobre editoriales, diseñadores, etc.
 
-${
-  refersToRecommendedGames && uniqueGames.length > 0
-    ? `El usuario recibió estas recomendaciones específicas:
+${refersToRecommendedGames && uniqueGames.length > 0
+          ? `El usuario recibió estas recomendaciones específicas:
 ${uniqueGames.map((game, i) => `${i + 1}. ${game}`).join('\n')}
 
 IMPORTANTE: La pregunta del usuario se refiere específicamente a estos juegos recomendados. Cuando pregunta sobre "estos juegos", "el primero", "el más [adjetivo]", "cuál de estos", "diferencias entre estos juegos", "comparar estos juegos", etc., SIEMPRE se refiere a la lista anterior.
 Responde comparando o explicando sobre los juegos de esta lista específica.
 `
-    : 'El usuario está haciendo una pregunta general sobre juegos de mesa. Responde usando tu conocimiento amplio sin limitarte a juegos específicos.'
-}
+          : 'El usuario está haciendo una pregunta general sobre juegos de mesa. Responde usando tu conocimiento amplio sin limitarte a juegos específicos.'
+        }
 
 Responde de manera amigable, informativa y concisa (máximo 3-4 oraciones).
 
@@ -1884,19 +2120,18 @@ FORMATO DE RESPUESTA:
 - Evita dejar líneas vacías múltiples entre párrafos o antes/después de listas
 
 ${refersToRecommendedGames && uniqueGames.length > 0
-  ? `Si el usuario pregunta comparaciones o diferencias entre los juegos recomendados, explica las diferencias de manera clara comparando los juegos de la lista usando el formato de lista con guiones.
+          ? `Si el usuario pregunta comparaciones o diferencias entre los juegos recomendados, explica las diferencias de manera clara comparando los juegos de la lista usando el formato de lista con guiones.
 Si pregunta "cuál es mejor para principiantes", "cuál es más divertido", etc., compara y recomienda entre los juegos de la lista proporcionada usando el formato de lista.
 Si pregunta sobre reglas o mecánicas de juegos específicos de la lista, explica de forma simple.`
-  : 'Responde la pregunta del usuario usando tu conocimiento general sobre juegos de mesa.'}
+          : 'Responde la pregunta del usuario usando tu conocimiento general sobre juegos de mesa.'}
 
 Preferencias del usuario (para contexto):
 - Destinatario: ${preferences.recipient || 'No especificado'}
 - Edad: ${preferences.age || 'No especificado'}
-- Jugadores: ${
-        Array.isArray(preferences.players)
+- Jugadores: ${Array.isArray(preferences.players)
           ? preferences.players.join(', ')
           : preferences.players || 'No especificado'
-      }
+        }
 - Experiencia: ${preferences.experience || 'No especificado'}`;
 
       const conversationContext = messages
@@ -1925,10 +2160,10 @@ Preferencias del usuario (para contexto):
         try {
           const allMessages = messages.filter((m) => m.role !== 'system');
           const lastUserMessage = userMessages[userMessages.length - 1];
-          
+
           // Get current message count from session (more efficient than COUNT query)
           const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
-          
+
           if (lastUserMessage) {
             // Save user message with correct order
             await chatDataService.messages.saveMessage({
@@ -1940,7 +2175,7 @@ Preferencias del usuario (para contexto):
             });
             await chatDataService.sessions.incrementMessageCount(session_id);
           }
-          
+
           // Assistant message comes right after the user message
           await chatDataService.messages.saveMessage({
             session_id,
@@ -2516,16 +2751,16 @@ IMPORTANTE:
 
     const questionNumber =
       nextQuestionType &&
-      nextQuestionType !== 'additional-info' &&
-      nextQuestionType !== 'child-age'
+        nextQuestionType !== 'additional-info' &&
+        nextQuestionType !== 'child-age'
         ? QUESTION_SEQUENCE.indexOf(
-            nextQuestionType as (typeof QUESTION_SEQUENCE)[number]
-          ) + 1
+          nextQuestionType as (typeof QUESTION_SEQUENCE)[number]
+        ) + 1
         : nextQuestionType === 'child-age'
-        ? 1.5 // child-age es entre recipient (1) y players (2)
-        : nextQuestionType === 'additional-info'
-        ? QUESTION_SEQUENCE.length + 1
-        : 0;
+          ? 1.5 // child-age es entre recipient (1) y players (2)
+          : nextQuestionType === 'additional-info'
+            ? QUESTION_SEQUENCE.length + 1
+            : 0;
     const userPrompt = `${questionPrompt}
 
 IMPORTANTE: Haz EXACTAMENTE esta pregunta, sin modificaciones ni texto adicional. Esta es la pregunta ${questionNumber} de ${QUESTION_SEQUENCE.length} en el orden establecido.
@@ -2592,7 +2827,7 @@ ${conversationContext}`;
         // Get current message count from session (more efficient than COUNT query)
         const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
         const lastUserMessage = userMessages[userMessages.length - 1];
-        
+
         // Save last user message if it exists (it's the new one just sent)
         if (lastUserMessage) {
           // Save user message with correct order
@@ -2605,7 +2840,7 @@ ${conversationContext}`;
           });
           await chatDataService.sessions.incrementMessageCount(session_id);
         }
-        
+
         // Assistant message comes right after the user message
         await chatDataService.messages.saveMessage({
           session_id,

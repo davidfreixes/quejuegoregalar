@@ -1958,7 +1958,7 @@ export function filterProductsByPreferences(preferences: {
   recipient?: string;
   players?: string | string[];
   duration?: string | string[];
-  experience?: string;
+  experience?: string | string[]; // Puede ser string o array cuando se pasan todas las opciones
   feeling?: string | string[];
   theme?: string | string[];
   budget?: string | ('<20' | '20-30' | '30-45' | '45+')[]; // Aceptar también array de rangos
@@ -2067,26 +2067,44 @@ export function filterProductsByPreferences(preferences: {
     }
   }
 
-  // Filtrar por experiencia
+  // Filtrar por experiencia (soporta selecciones múltiples)
+  // Si es un array con todas las opciones, no filtrar (sin preferencia)
   if (preferences.experience) {
-    const experienceMapping: Record<
-      string,
-      'beginner' | 'intermediate' | 'advanced' | 'expert'
-    > = {
-      'No / casi nada': 'beginner',
-      'Un poco': 'intermediate', // "Un poco" incluye juegos intermedios accesibles como Catan
-      'Sí, pero no expertos': 'intermediate',
-      Expertos: 'advanced',
-    };
-    const targetLevel = experienceMapping[preferences.experience];
-    if (targetLevel) {
-      const levelOrder = ['beginner', 'intermediate', 'advanced', 'expert'];
-      const targetIndex = levelOrder.indexOf(targetLevel);
-      filtered = filtered.filter((product) => {
-        const productIndex = levelOrder.indexOf(product.experienceLevel);
-        // Permitir el nivel objetivo y niveles inferiores
-        return productIndex <= targetIndex;
-      });
+    const experiences = Array.isArray(preferences.experience)
+      ? preferences.experience
+      : [preferences.experience];
+    
+    // Si se pasaron todas las opciones (4 opciones), no filtrar
+    const allOptions = ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'];
+    const hasAllOptions = experiences.length === allOptions.length &&
+      allOptions.every(opt => experiences.includes(opt));
+    
+    if (!hasAllOptions) {
+      const experienceMapping: Record<
+        string,
+        'beginner' | 'intermediate' | 'advanced' | 'expert'
+      > = {
+        'No / casi nada': 'beginner',
+        'Un poco': 'intermediate', // "Un poco" incluye juegos intermedios accesibles como Catan
+        'Sí, pero no expertos': 'intermediate',
+        Expertos: 'advanced',
+      };
+      
+      // Si hay múltiples experiencias, usar la más permisiva (la que permite más niveles)
+      const targetLevels = experiences
+        .map((exp) => experienceMapping[exp])
+        .filter((level): level is 'beginner' | 'intermediate' | 'advanced' | 'expert' => level !== undefined);
+      
+      if (targetLevels.length > 0) {
+        const levelOrder = ['beginner', 'intermediate', 'advanced', 'expert'];
+        // Usar el nivel más alto (más permisivo) de los seleccionados
+        const targetIndex = Math.max(...targetLevels.map(level => levelOrder.indexOf(level)));
+        filtered = filtered.filter((product) => {
+          const productIndex = levelOrder.indexOf(product.experienceLevel);
+          // Permitir el nivel objetivo y niveles inferiores
+          return productIndex <= targetIndex;
+        });
+      }
     }
   }
 

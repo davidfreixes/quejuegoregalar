@@ -214,7 +214,6 @@ export class ChatPreferencesService {
         recipient: dto.recipient ?? null,
         child_age: dto.child_age ?? null,
         age: dto.age ?? null,
-        experience: dto.experience ?? null,
         additional: dto.additional ?? null,
       };
 
@@ -232,6 +231,14 @@ export class ChatPreferencesService {
           ? dto.duration
           : dto.duration
           ? [dto.duration]
+          : null;
+      }
+
+      if (dto.experience !== undefined) {
+        preferencesData.experience = Array.isArray(dto.experience)
+          ? dto.experience
+          : dto.experience
+          ? dto.experience
           : null;
       }
 
