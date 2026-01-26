@@ -634,6 +634,8 @@ export default function ChatPage() {
 
   const PLAYERS_NO_LO_SE = 'No lo sé';
   const THEME_NO_LO_SE = 'No lo sé';
+  const FEELING_NO_LO_SE = 'No lo sé / algo sencillo';
+  const BUDGET_ME_DA_IGUAL = 'Me da igual';
 
   const handleOptionClick = (option: string, questionType: string) => {
     const allowsMultiple = MULTIPLE_SELECTION_QUESTIONS.includes(
@@ -665,6 +667,28 @@ export default function ChatPage() {
           } else if (option === THEME_NO_LO_SE) {
             newSelections = [THEME_NO_LO_SE];
           } else if (currentSelections.includes(THEME_NO_LO_SE)) {
+            newSelections = [option];
+          } else {
+            newSelections = [...currentSelections, option];
+          }
+        } else if (questionType === 'feeling') {
+          // "No lo sé / algo sencillo" y otros sentimientos no pueden marcarse juntos
+          if (isSelected) {
+            newSelections = currentSelections.filter((o) => o !== option);
+          } else if (option === FEELING_NO_LO_SE) {
+            newSelections = [FEELING_NO_LO_SE];
+          } else if (currentSelections.includes(FEELING_NO_LO_SE)) {
+            newSelections = [option];
+          } else {
+            newSelections = [...currentSelections, option];
+          }
+        } else if (questionType === 'budget') {
+          // "Me da igual" y otros presupuestos no pueden marcarse juntos
+          if (isSelected) {
+            newSelections = currentSelections.filter((o) => o !== option);
+          } else if (option === BUDGET_ME_DA_IGUAL) {
+            newSelections = [BUDGET_ME_DA_IGUAL];
+          } else if (currentSelections.includes(BUDGET_ME_DA_IGUAL)) {
             newSelections = [option];
           } else {
             newSelections = [...currentSelections, option];
@@ -1578,8 +1602,8 @@ export default function ChatPage() {
                 >
                   <div
                     className={`max-w-[80%] md:max-w-[70%] rounded-2xl px-6 py-4 ${message.role === 'user'
-                        ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg'
-                        : 'bg-white/95 backdrop-blur-sm text-slate-900 border border-slate-200/80 shadow-md'
+                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg'
+                      : 'bg-white/95 backdrop-blur-sm text-slate-900 border border-slate-200/80 shadow-md'
                       }`}
                   >
                     <div
@@ -1659,8 +1683,8 @@ export default function ChatPage() {
                                   }
                                   disabled={isLoading}
                                   className={`cursor-pointer px-4 py-2.5 text-sm backdrop-blur-sm border-2 rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-lg hover:-translate-y-0.5 active:scale-95 ${isSelected && allowsMultiple
-                                      ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
-                                      : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
+                                    ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white border-orange-600'
+                                    : 'bg-white/95 border-slate-200 hover:border-orange-500 hover:bg-gradient-to-r hover:from-orange-50 hover:to-orange-50/80 text-slate-700'
                                     }`}
                                 >
                                   {option}
