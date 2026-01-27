@@ -10,7 +10,11 @@ import {
 } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import Image from 'next/image';
-import { BoardGameRankingInfo } from '@lib/utils/enrich-products';
+import {
+  BoardGameRankingInfo,
+  hasMeaningfulBGGData,
+  isMeaningfulBGGNumber,
+} from '@lib/utils/enrich-products';
 import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
@@ -212,75 +216,82 @@ export default function ProductCarousel({
                 {/* Información de Rankings */}
                 {product.rankingInfo && (
                   <div className="mb-2 space-y-1">
-                    {/* Ranking general */}
-                    {product.rankingInfo.rank && (
-                      <div className="flex items-center gap-1 text-xs">
-                        <span className="font-semibold text-slate-700">
-                          # {product.rankingInfo.rank}
-                        </span>
-                        <span className="text-slate-500">en BoardGameGeek</span>
-                      </div>
-                    )}
-
-                    {/* Rating BGG (escala 1-10) */}
-                    {product.rankingInfo.bayesaverage && (
-                      <div className="flex items-center gap-1 text-xs">
-                        <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        <span className="font-semibold text-slate-700">
-                          {product.rankingInfo.bayesaverage.toFixed(1)}/10
-                        </span>
-                        {product.rankingInfo.usersrated && (
-                          <span className="text-slate-500">
-                            ({product.rankingInfo.usersrated.toLocaleString()}{' '}
-                            votos)
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Año de publicación */}
-                    {product.rankingInfo.yearpublished && (
-                      <div className="text-xs text-slate-500">
-                        Año: {product.rankingInfo.yearpublished}
-                      </div>
-                    )}
-
-                    {/* Rankings de categorías */}
-                    {(() => {
-                      const activeRankings = getActiveCategoryRankings(
-                        product.rankingInfo.categoryRankings
-                      );
-                      if (activeRankings.length > 0) {
-                        return (
-                          <div className="mt-1.5 pt-1.5 border-t border-slate-200">
-                            <div className="text-xs text-slate-600 font-medium mb-0.5">
-                              Categorías:
-                            </div>
-                            <div className="flex flex-wrap gap-1">
-                              {activeRankings.slice(0, 3).map((catRank) => (
-                                <span
-                                  key={catRank.category}
-                                  className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs"
-                                  title={`#${catRank.rank
-                                    } en ${getCategoryDisplayName(
-                                      catRank.category
-                                    )}`}
-                                >
-                                  {getCategoryDisplayName(catRank.category)} #
-                                  {catRank.rank}
-                                </span>
-                              ))}
-                              {activeRankings.length > 3 && (
-                                <span className="inline-block px-1.5 py-0.5 bg-slate-50 text-slate-600 rounded text-xs">
-                                  +{activeRankings.length - 3} más
-                                </span>
-                              )}
-                            </div>
+                    {!hasMeaningfulBGGData(product.rankingInfo) ? (
+                      <p className="text-xs text-slate-500 italic">
+                        No hay información de este juego en BoardGameGeek
+                      </p>
+                    ) : (
+                      <>
+                        {/* Ranking general */}
+                        {isMeaningfulBGGNumber(product.rankingInfo.rank) && (
+                          <div className="flex items-center gap-1 text-xs">
+                            <span className="font-semibold text-slate-700">
+                              # {product.rankingInfo.rank}
+                            </span>
+                            <span className="text-slate-500">en BoardGameGeek</span>
                           </div>
-                        );
-                      }
-                      return null;
-                    })()}
+                        )}
+
+                        {/* Rating BGG (escala 1-10) */}
+                        {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
+                          <div className="flex items-center gap-1 text-xs">
+                            <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                            <span className="font-semibold text-slate-700">
+                              {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
+                            </span>
+                            {product.rankingInfo.usersrated && (
+                              <span className="text-slate-500">
+                                ({product.rankingInfo.usersrated.toLocaleString()}{' '}
+                                votos)
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Año de publicación */}
+                        {isMeaningfulBGGNumber(product.rankingInfo.yearpublished) && (
+                          <div className="text-xs text-slate-500">
+                            Año: {product.rankingInfo.yearpublished}
+                          </div>
+                        )}
+
+                        {/* Rankings de categorías */}
+                        {(() => {
+                          const activeRankings = getActiveCategoryRankings(
+                            product.rankingInfo.categoryRankings
+                          ).filter((r) => isMeaningfulBGGNumber(r.rank));
+                          if (activeRankings.length > 0) {
+                            return (
+                              <div className="mt-1.5 pt-1.5 border-t border-slate-200">
+                                <div className="text-xs text-slate-600 font-medium mb-0.5">
+                                  Categorías:
+                                </div>
+                                <div className="flex flex-wrap gap-1">
+                                  {activeRankings.slice(0, 3).map((catRank) => (
+                                    <span
+                                      key={catRank.category}
+                                      className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs"
+                                      title={`#${catRank.rank} en ${getCategoryDisplayName(
+                                        catRank.category
+                                      )}`}
+                                    >
+                                      {getCategoryDisplayName(catRank.category)} #
+                                      {catRank.rank}
+                                    </span>
+                                  ))}
+                                  {activeRankings.length > 3 && (
+                                    <span className="inline-block px-1.5 py-0.5 bg-slate-50 text-slate-600 rounded text-xs">
+                                      +{activeRankings.length - 3} más
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          }
+                          return null;
+                        })()}
+                      </>
+                    )}
                   </div>
                 )}
 

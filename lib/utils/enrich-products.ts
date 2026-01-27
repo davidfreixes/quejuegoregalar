@@ -4,7 +4,10 @@
 
 import { ProductData } from '../products-database';
 import { Tables } from '../db/types';
-import { BoardGameCategoryRankings } from '../types/board-game-rankings';
+import {
+  BoardGameCategoryRankings,
+  getActiveCategoryRankings,
+} from '../types/board-game-rankings';
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { BoardGamesService } from '@server/board-games/application/board-games-service';
 
@@ -20,6 +23,34 @@ export type BoardGameRankingInfo = {
 export type ProductDataWithRankings = ProductData & {
   rankingInfo?: BoardGameRankingInfo;
 };
+
+/**
+ * Comprueba si un valor numérico de BGG es válido para mostrar.
+ * Considera inválidos: null, undefined, 0, "0", "00", NaN.
+ */
+export function isMeaningfulBGGNumber(
+  value: number | string | null | undefined
+): boolean {
+  if (value === null || value === undefined) return false;
+  const n = typeof value === 'string' ? parseFloat(value) : value;
+  if (isNaN(n)) return false;
+  return n > 0;
+}
+
+/**
+ * Comprueba si hay datos útiles de BGG para mostrar.
+ * Si todo son 0 / "00" / null, no hay información real del juego en BGG.
+ */
+export function hasMeaningfulBGGData(
+  info: BoardGameRankingInfo | null | undefined
+): boolean {
+  if (!info) return false;
+  if (isMeaningfulBGGNumber(info.rank)) return true;
+  if (isMeaningfulBGGNumber(info.bayesaverage)) return true;
+  if (isMeaningfulBGGNumber(info.yearpublished)) return true;
+  const cats = getActiveCategoryRankings(info.categoryRankings);
+  return cats.some((c) => isMeaningfulBGGNumber(c.rank));
+}
 
 /**
  * Enriquece un producto con información de rankings de board_games

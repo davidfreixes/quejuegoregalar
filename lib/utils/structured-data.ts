@@ -1,5 +1,6 @@
 import { Product } from '@client/chat/components/product-carousel';
 import { getSiteDomain } from '@lib/seo';
+import { isMeaningfulBGGNumber } from '@lib/utils/enrich-products';
 
 /**
  * Genera JSON-LD estructurado para una lista de productos recomendados (ItemList)
@@ -56,15 +57,15 @@ export function generateProductJsonLd(
   // Construir URL del producto
   const productUrl = product.amazonUrl || `${domain}/products`;
 
-  // Construir descripción del producto
+  // Construir descripción del producto (solo incluir BGG si hay datos válidos)
   const description = product.rankingInfo
     ? `Juego de mesa ${product.title}. ${
-        product.rankingInfo.rank
+        isMeaningfulBGGNumber(product.rankingInfo.rank)
           ? `Ranking #${product.rankingInfo.rank} en BoardGameGeek. `
           : ''
       }${
-        product.rankingInfo.bayesaverage
-          ? `Valoración: ${product.rankingInfo.bayesaverage.toFixed(1)}/10. `
+        isMeaningfulBGGNumber(product.rankingInfo.bayesaverage)
+          ? `Valoración: ${Number(product.rankingInfo.bayesaverage).toFixed(1)}/10. `
           : ''
       }Recomendado especialmente para ti basado en tus preferencias.`
     : `Juego de mesa ${product.title}. Recomendado especialmente para ti basado en tus preferencias.`;
@@ -112,10 +113,9 @@ export function generateProductJsonLd(
     };
   }
 
-  // Añadir información de BoardGameGeek si está disponible
+  // Añadir información de BoardGameGeek solo si hay datos válidos (evitar 0, "00")
   if (product.rankingInfo) {
-    // Añadir rating de BGG si está disponible
-    if (product.rankingInfo.bayesaverage) {
+    if (isMeaningfulBGGNumber(product.rankingInfo.bayesaverage)) {
       productJsonLd.aggregateRating = {
         '@type': 'AggregateRating',
         ratingValue: product.rankingInfo.bayesaverage,
@@ -125,8 +125,7 @@ export function generateProductJsonLd(
       };
     }
 
-    // Añadir año de publicación
-    if (product.rankingInfo.yearpublished) {
+    if (isMeaningfulBGGNumber(product.rankingInfo.yearpublished)) {
       productJsonLd.releaseDate = product.rankingInfo.yearpublished.toString();
     }
 

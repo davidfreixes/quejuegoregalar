@@ -6,6 +6,10 @@ import { StarIcon, ShareIcon, HeartIcon } from '@heroicons/react/24/outline';
 import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
 import { Product } from '@client/chat/components/product-carousel';
 import {
+  hasMeaningfulBGGData,
+  isMeaningfulBGGNumber,
+} from '@lib/utils/enrich-products';
+import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
 } from '@lib/types/board-game-rankings';
@@ -152,78 +156,84 @@ export default function ProductGrid({
                   {/* Información de Rankings */}
                   {product.rankingInfo && (
                     <div className="mb-2 space-y-1 flex-1">
-                      {/* Ranking general */}
-                      {product.rankingInfo.rank && (
-                        <div className="flex items-center gap-1 text-xs">
-                          <span className="font-semibold text-slate-700">
-                            # {product.rankingInfo.rank}
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            en BGG
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Rating BGG (escala 1-10) */}
-                      {product.rankingInfo.bayesaverage && (
-                        <div className="flex items-center gap-1 text-xs">
-                          <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                          <span className="font-semibold text-slate-700">
-                            {product.rankingInfo.bayesaverage.toFixed(1)}/10
-                          </span>
-                          {product.rankingInfo.usersrated && (
-                            <span className="text-slate-500">
-                              ({product.rankingInfo.usersrated.toLocaleString()}{' '}
-                              votos)
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Año de publicación */}
-                      {product.rankingInfo.yearpublished && (
-                        <div className="text-[10px] text-slate-500">
-                          {product.rankingInfo.yearpublished}
-                        </div>
-                      )}
-
-                      {/* Rankings de categorías */}
-                      {(() => {
-                        const activeRankings = getActiveCategoryRankings(
-                          product.rankingInfo.categoryRankings
-                        );
-                        if (activeRankings.length > 0) {
-                          return (
-                            <div className="mt-1.5 pt-1.5 border-t border-slate-200">
-                              <div className="text-[10px] text-slate-600 font-medium mb-0.5">
-                                Categorías:
-                              </div>
-                              <div className="flex flex-wrap gap-0.5">
-                                {activeRankings.slice(0, 2).map((catRank) => (
-                                  <span
-                                    key={catRank.category}
-                                    className="inline-block px-1 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]"
-                                    title={`#${
-                                      catRank.rank
-                                    } en ${getCategoryDisplayName(
-                                      catRank.category
-                                    )}`}
-                                  >
-                                    {getCategoryDisplayName(catRank.category)} #
-                                    {catRank.rank}
-                                  </span>
-                                ))}
-                                {activeRankings.length > 2 && (
-                                  <span className="inline-block px-1 py-0.5 bg-slate-50 text-slate-600 rounded text-[10px]">
-                                    +{activeRankings.length - 2}
-                                  </span>
-                                )}
-                              </div>
+                      {!hasMeaningfulBGGData(product.rankingInfo) ? (
+                        <p className="text-xs text-slate-500 italic">
+                          No hay información de este juego en BoardGameGeek
+                        </p>
+                      ) : (
+                        <>
+                          {/* Ranking general */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.rank) && (
+                            <div className="flex items-center gap-1 text-xs">
+                              <span className="font-semibold text-slate-700">
+                                # {product.rankingInfo.rank}
+                              </span>
+                              <span className="text-slate-500 text-[10px]">
+                                en BGG
+                              </span>
                             </div>
-                          );
-                        }
-                        return null;
-                      })()}
+                          )}
+
+                          {/* Rating BGG (escala 1-10) */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
+                            <div className="flex items-center gap-1 text-xs">
+                              <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                              <span className="font-semibold text-slate-700">
+                                {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
+                              </span>
+                              {product.rankingInfo.usersrated && (
+                                <span className="text-slate-500">
+                                  ({product.rankingInfo.usersrated.toLocaleString()}{' '}
+                                  votos)
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Año de publicación */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.yearpublished) && (
+                            <div className="text-[10px] text-slate-500">
+                              {product.rankingInfo.yearpublished}
+                            </div>
+                          )}
+
+                          {/* Rankings de categorías */}
+                          {(() => {
+                            const activeRankings = getActiveCategoryRankings(
+                              product.rankingInfo.categoryRankings
+                            ).filter((r) => isMeaningfulBGGNumber(r.rank));
+                            if (activeRankings.length > 0) {
+                              return (
+                                <div className="mt-1.5 pt-1.5 border-t border-slate-200">
+                                  <div className="text-[10px] text-slate-600 font-medium mb-0.5">
+                                    Categorías:
+                                  </div>
+                                  <div className="flex flex-wrap gap-0.5">
+                                    {activeRankings.slice(0, 2).map((catRank) => (
+                                      <span
+                                        key={catRank.category}
+                                        className="inline-block px-1 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]"
+                                        title={`#${catRank.rank} en ${getCategoryDisplayName(
+                                          catRank.category
+                                        )}`}
+                                      >
+                                        {getCategoryDisplayName(catRank.category)} #
+                                        {catRank.rank}
+                                      </span>
+                                    ))}
+                                    {activeRankings.length > 2 && (
+                                      <span className="inline-block px-1 py-0.5 bg-slate-50 text-slate-600 rounded text-[10px]">
+                                        +{activeRankings.length - 2}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return null;
+                          })()}
+                        </>
+                      )}
                     </div>
                   )}
 
@@ -320,78 +330,84 @@ export default function ProductGrid({
                   {/* Información de Rankings */}
                   {product.rankingInfo && (
                     <div className="mb-2 space-y-1 flex-1">
-                      {/* Ranking general */}
-                      {product.rankingInfo.rank && (
-                        <div className="flex items-center gap-1 text-xs">
-                          <span className="font-semibold text-slate-700">
-                            # {product.rankingInfo.rank}
-                          </span>
-                          <span className="text-slate-500 text-[10px]">
-                            en BGG
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Rating BGG (escala 1-10) */}
-                      {product.rankingInfo.bayesaverage && (
-                        <div className="flex items-center gap-1 text-xs">
-                          <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                          <span className="font-semibold text-slate-700">
-                            {product.rankingInfo.bayesaverage.toFixed(1)}/10
-                          </span>
-                          {product.rankingInfo.usersrated && (
-                            <span className="text-slate-500">
-                              ({product.rankingInfo.usersrated.toLocaleString()}{' '}
-                              votos)
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Año de publicación */}
-                      {product.rankingInfo.yearpublished && (
-                        <div className="text-[10px] text-slate-500">
-                          {product.rankingInfo.yearpublished}
-                        </div>
-                      )}
-
-                      {/* Rankings de categorías */}
-                      {(() => {
-                        const activeRankings = getActiveCategoryRankings(
-                          product.rankingInfo.categoryRankings
-                        );
-                        if (activeRankings.length > 0) {
-                          return (
-                            <div className="mt-1.5 pt-1.5 border-t border-slate-200">
-                              <div className="text-[10px] text-slate-600 font-medium mb-0.5">
-                                Categorías:
-                              </div>
-                              <div className="flex flex-wrap gap-0.5">
-                                {activeRankings.slice(0, 2).map((catRank) => (
-                                  <span
-                                    key={catRank.category}
-                                    className="inline-block px-1 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]"
-                                    title={`#${
-                                      catRank.rank
-                                    } en ${getCategoryDisplayName(
-                                      catRank.category
-                                    )}`}
-                                  >
-                                    {getCategoryDisplayName(catRank.category)} #
-                                    {catRank.rank}
-                                  </span>
-                                ))}
-                                {activeRankings.length > 2 && (
-                                  <span className="inline-block px-1 py-0.5 bg-slate-50 text-slate-600 rounded text-[10px]">
-                                    +{activeRankings.length - 2}
-                                  </span>
-                                )}
-                              </div>
+                      {!hasMeaningfulBGGData(product.rankingInfo) ? (
+                        <p className="text-xs text-slate-500 italic">
+                          No hay información de este juego en BoardGameGeek
+                        </p>
+                      ) : (
+                        <>
+                          {/* Ranking general */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.rank) && (
+                            <div className="flex items-center gap-1 text-xs">
+                              <span className="font-semibold text-slate-700">
+                                # {product.rankingInfo.rank}
+                              </span>
+                              <span className="text-slate-500 text-[10px]">
+                                en BGG
+                              </span>
                             </div>
-                          );
-                        }
-                        return null;
-                      })()}
+                          )}
+
+                          {/* Rating BGG (escala 1-10) */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
+                            <div className="flex items-center gap-1 text-xs">
+                              <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                              <span className="font-semibold text-slate-700">
+                                {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
+                              </span>
+                              {product.rankingInfo.usersrated && (
+                                <span className="text-slate-500">
+                                  ({product.rankingInfo.usersrated.toLocaleString()}{' '}
+                                  votos)
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Año de publicación */}
+                          {isMeaningfulBGGNumber(product.rankingInfo.yearpublished) && (
+                            <div className="text-[10px] text-slate-500">
+                              {product.rankingInfo.yearpublished}
+                            </div>
+                          )}
+
+                          {/* Rankings de categorías */}
+                          {(() => {
+                            const activeRankings = getActiveCategoryRankings(
+                              product.rankingInfo.categoryRankings
+                            ).filter((r) => isMeaningfulBGGNumber(r.rank));
+                            if (activeRankings.length > 0) {
+                              return (
+                                <div className="mt-1.5 pt-1.5 border-t border-slate-200">
+                                  <div className="text-[10px] text-slate-600 font-medium mb-0.5">
+                                    Categorías:
+                                  </div>
+                                  <div className="flex flex-wrap gap-0.5">
+                                    {activeRankings.slice(0, 2).map((catRank) => (
+                                      <span
+                                        key={catRank.category}
+                                        className="inline-block px-1 py-0.5 bg-blue-50 text-blue-700 rounded text-[10px]"
+                                        title={`#${catRank.rank} en ${getCategoryDisplayName(
+                                          catRank.category
+                                        )}`}
+                                      >
+                                        {getCategoryDisplayName(catRank.category)} #
+                                        {catRank.rank}
+                                      </span>
+                                    ))}
+                                    {activeRankings.length > 2 && (
+                                      <span className="inline-block px-1 py-0.5 bg-slate-50 text-slate-600 rounded text-[10px]">
+                                        +{activeRankings.length - 2}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return null;
+                          })()}
+                        </>
+                      )}
                     </div>
                   )}
 
