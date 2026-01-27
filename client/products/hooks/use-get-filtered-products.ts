@@ -72,16 +72,14 @@ export const useGetFilteredProducts = (
             sortBy,
             sortOrder,
         ],
-        queryFn: ({ pageParam = 0 }) => {
-            // Calculate actual offset: if this is the first page and we have initialOffset, use it
-            // Otherwise, use pageParam (which is the total loaded so far)
-            const actualOffset = pageParam === 0 && initialOffset > 0
-                ? initialOffset
-                : (pageParam as number);
+        initialPageParam: initialOffset, // Required in React Query v5+
+        queryFn: ({ pageParam }) => {
+            // pageParam is the offset to use (starts at initialOffset)
+            const actualOffset = pageParam as number;
 
             // First page uses initialLimit, subsequent pages use pageSize
             // But if we're starting from initialOffset, the first "page" should use pageSize
-            const limit = (pageParam === 0 && initialOffset === 0) ? initialLimit : pageSize;
+            const limit = (pageParam === initialOffset && initialOffset === 0) ? initialLimit : pageSize;
 
             // Always pass both chatPreferences and filters, even if empty
             const requestParams = {
@@ -123,7 +121,8 @@ export const useGetFilteredProducts = (
 
             // Return next offset: initialOffset + totalLoaded
             // This ensures we continue from where we started (after initial products)
-            return initialOffset + totalLoaded;
+            const nextOffset = initialOffset + totalLoaded;
+            return nextOffset;
         },
         enabled,
         staleTime: 5 * 60 * 1000, // 5 minutes
