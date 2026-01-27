@@ -1949,10 +1949,10 @@ export default function ChatPage() {
                             isLoadingMore={loadingMoreProducts[message.id] ?? false}
                           />
                           <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
+                            {/* TODO: Abrir en otra rama - botón no acaba de funcionar
                             <Link href={WEBSITE_NAVIGATION.PRODUCTS}>
                               <button
                                 onClick={() => {
-                                  // Guardar preferencias del chat antes de navegar
                                   if (typeof window !== 'undefined') {
                                     sessionStorage.setItem(
                                       'chatPreferences',
@@ -1965,6 +1965,7 @@ export default function ChatPage() {
                                 Ver todos los productos y explorar más opciones
                               </button>
                             </Link>
+                            */}
                             <div className="bg-blue-50/50 backdrop-blur-sm rounded-xl p-4 border border-blue-100">
                               <p className="text-sm text-slate-700 font-medium mb-3">
                                 💬 ¿Tienes dudas sobre los juegos?
