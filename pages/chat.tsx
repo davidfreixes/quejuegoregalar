@@ -11,6 +11,8 @@ import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import { PaperAirplaneIcon, ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
+import { getProductKey, deduplicateProducts } from '@lib/utils/deduplicate-products';
+import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
@@ -193,6 +195,8 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const firstOptionsRef = useRef<HTMLDivElement>(null);
+  const productsContainerRef = useRef<HTMLDivElement>(null);
+  const lastProductsCountRef = useRef<number>(0);
   const [selectedOptions, setSelectedOptions] = useState<
     Record<string, string[]>
   >({});
@@ -200,6 +204,12 @@ export default function ChatPage() {
   const [showGoBackModal, setShowGoBackModal] = useState(false);
   const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
   const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
+  const [loadingMoreProducts, setLoadingMoreProducts] = useState<
+    Record<string, boolean>
+  >({});
+  const [hasMoreProductsMap, setHasMoreProductsMap] = useState<
+    Record<string, boolean>
+  >({});
 
   // Session ID management
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -584,9 +594,54 @@ export default function ChatPage() {
     };
   }, [router.isReady, router.query.context, router.asPath]);
 
-  // Scroll automático al final cuando hay nuevos mensajes
+  // Scroll automático al final cuando hay nuevos mensajes (pero no cuando hay productos)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // No hacer scroll si hay productos recién cargados - el useEffect de productos se encargará
+    const hasProducts = messages.some((m) => m.products && m.products.length > 0);
+    if (!hasProducts) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
+  // Scroll a los productos cuando se cargan
+  useEffect(() => {
+    const productsCount = messages.reduce(
+      (count, m) => count + (m.products?.length || 0),
+      0
+    );
+
+    // Solo hacer scroll si hay productos nuevos (el contador aumentó)
+    if (productsCount > lastProductsCountRef.current) {
+      lastProductsCountRef.current = productsCount;
+      // Delay para asegurar que el DOM se haya actualizado y el ref esté disponible
+      setTimeout(() => {
+        if (productsContainerRef.current) {
+          // Calcular la posición del elemento
+          const element = productsContainerRef.current;
+          const elementPosition = element.getBoundingClientRect().top;
+          const offsetPosition = elementPosition + window.pageYOffset;
+
+          // Calcular altura del header (variable según breakpoint)
+          // h-14 (56px) en móvil, h-16 (64px) en sm, h-20 (80px) en md+
+          const headerHeight = window.innerWidth >= 768
+            ? 80  // md: h-20
+            : window.innerWidth >= 640
+              ? 64  // sm: h-16
+              : 56; // base: h-14
+
+          // Scroll con offset para dejar espacio para el header + padding extra
+          const scrollOffset = offsetPosition - headerHeight - 20; // 20px de padding extra
+
+          window.scrollTo({
+            top: scrollOffset,
+            behavior: 'smooth',
+          });
+        }
+      }, 500);
+    } else if (productsCount > 0) {
+      // Actualizar el contador incluso si no hacemos scroll
+      lastProductsCountRef.current = productsCount;
+    }
   }, [messages]);
 
   // Ref para evitar guardar durante la carga inicial
@@ -1456,6 +1511,140 @@ export default function ChatPage() {
     sendMessage(updatedMessages, null);
   };
 
+  // Handler to load more products for a specific message
+  const handleLoadMoreProducts = async (messageId: string) => {
+    const message = messages.find((m) => m.id === messageId);
+    if (!message || !message.products) return;
+
+    // Prevent multiple simultaneous loads
+    if (loadingMoreProducts[messageId]) return;
+
+    setLoadingMoreProducts((prev) => ({ ...prev, [messageId]: true }));
+
+    const currentProducts = message.products;
+    const currentCount = currentProducts.length;
+
+    try {
+      // Convert chat preferences to filters to ensure products respect user characteristics
+      const filters = convertChatPreferencesToFilters(selectedOptions);
+
+      const response = await fetch('/api/products/filtered', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          offset: currentCount,
+          limit: 5, // Load 5 more products
+          filters: filters, // Use converted filters to respect user characteristics
+          chatPreferences: selectedOptions, // Also pass preferences for API to use
+          sortBy: 'rating',
+          sortOrder: 'desc',
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.success && data.products && data.products.length > 0) {
+        // Validate and clean new products
+        const validatedProducts = data.products.map((p: any) => {
+          let amazonUrl = p.amazonUrl;
+          if (!amazonUrl || !amazonUrl.startsWith('http')) {
+            if (p.asin) {
+              amazonUrl = `https://www.amazon.es/dp/${p.asin}`;
+            } else {
+              amazonUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
+                p.title || p.gameName || 'juego de mesa'
+              )}`;
+            }
+          }
+
+          return {
+            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            title: p.title || p.gameName || 'Producto sin título',
+            price: p.price,
+            imageUrl: p.imageUrl,
+            amazonUrl: amazonUrl,
+            delivery: p.delivery || 'Entrega rápida',
+            asin: p.asin,
+            gameName: p.gameName,
+            rankingInfo: p.rankingInfo,
+          };
+        });
+
+        // Create a Set of existing product keys to avoid duplicates
+        const existingKeys = new Set(
+          currentProducts.map((p) => getProductKey(p)).filter((key) => key)
+        );
+
+        // Filter out duplicates from new products
+        const newProducts = validatedProducts.filter((p) => {
+          const key = getProductKey(p);
+          return key && !existingKeys.has(key);
+        });
+
+        // Only update if there are actually new products
+        if (newProducts.length > 0) {
+          // Update the message with new products appended
+          setMessages((prev) => {
+            const updated = [...prev];
+            const messageIndex = updated.findIndex((m) => m.id === messageId);
+            if (messageIndex !== -1 && updated[messageIndex]) {
+              updated[messageIndex] = {
+                ...updated[messageIndex],
+                products: [...currentProducts, ...newProducts],
+              };
+            }
+            return updated;
+          });
+
+          // Update hasMore status based on API response and whether we got new products
+          setHasMoreProductsMap((prev) => ({
+            ...prev,
+            [messageId]: data.hasMore === true,
+          }));
+        } else {
+          // No new products (all were duplicates) - mark as no more available
+          setHasMoreProductsMap((prev) => ({
+            ...prev,
+            [messageId]: false,
+          }));
+        }
+      } else {
+        // No more products from API
+        setHasMoreProductsMap((prev) => ({
+          ...prev,
+          [messageId]: false,
+        }));
+      }
+    } catch (error) {
+      console.error('Error loading more products:', error);
+      setHasMoreProductsMap((prev) => ({
+        ...prev,
+        [messageId]: false,
+      }));
+    } finally {
+      setLoadingMoreProducts((prev) => ({ ...prev, [messageId]: false }));
+    }
+  };
+
+  // Initialize hasMore status when products are first loaded
+  useEffect(() => {
+    messages.forEach((message) => {
+      if (message.products && message.products.length > 0) {
+        const messageId = message.id;
+        // Only check if not already set
+        if (hasMoreProductsMap[messageId] === undefined) {
+          // Assume there might be more products initially
+          setHasMoreProductsMap((prev) => ({
+            ...prev,
+            [messageId]: true,
+          }));
+        }
+      }
+    });
+  }, [messages]);
+
   const handleNewChat = () => {
     // Mostrar modal de confirmación
     setShowConfirmModal(true);
@@ -1714,7 +1903,25 @@ export default function ChatPage() {
 
                 {/* Mostrar productos si este mensaje tiene recomendaciones */}
                 {message.games && message.games.length > 0 && (
-                  <div className="flex justify-start mt-4 mb-6">
+                  <div
+                    ref={
+                      message.products && message.products.length > 0 &&
+                        (() => {
+                          // Encontrar el último índice con productos
+                          let lastIndex = -1;
+                          for (let i = messages.length - 1; i >= 0; i--) {
+                            if (messages[i].products && messages[i].products.length > 0) {
+                              lastIndex = i;
+                              break;
+                            }
+                          }
+                          return index === lastIndex;
+                        })()
+                        ? productsContainerRef
+                        : null
+                    }
+                    className="flex justify-start mt-4 mb-6"
+                  >
                     <div className="w-full">
                       {isLoadingProducts && !message.products ? (
                         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border border-slate-200 shadow-lg">
@@ -1737,6 +1944,9 @@ export default function ChatPage() {
                               // Producto compartido
                             }}
                             favoriteProductIds={favoriteProductIds}
+                            onLoadMore={() => handleLoadMoreProducts(message.id)}
+                            hasMore={hasMoreProductsMap[message.id] ?? true}
+                            isLoadingMore={loadingMoreProducts[message.id] ?? false}
                           />
                           <div className="mt-4 pt-4 border-t border-slate-200 space-y-3">
                             <Link href={WEBSITE_NAVIGATION.PRODUCTS}>

@@ -52,6 +52,18 @@ export default async function handler(
       sortOrder = 'desc',
     } = req.body as FilteredProductsRequest;
 
+    // Debug: Log request parameters
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[API /products/filtered] Received request:', {
+        offset,
+        limit,
+        hasChatPreferences: chatPreferences && Object.keys(chatPreferences).length > 0,
+        hasFilters: Object.keys(filters).length > 0,
+        chatPreferencesKeys: chatPreferences ? Object.keys(chatPreferences) : [],
+        filtersKeys: Object.keys(filters),
+      });
+    }
+
     // Convertir preferencias del chat a filtros si están presentes
     let baseFilters: ExtendedProductFilters = {};
     if (chatPreferences && Object.keys(chatPreferences).length > 0) {
@@ -193,11 +205,25 @@ export default async function handler(
       };
     });
 
+    const hasMore = offset + limit < sortedProducts.length;
+    
+    // Debug: Log response info
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[API /products/filtered] Response:', {
+        offset,
+        limit,
+        totalProducts: sortedProducts.length,
+        returnedProducts: formattedProducts.length,
+        hasMore,
+        calculation: `${offset} + ${limit} < ${sortedProducts.length} = ${hasMore}`,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       products: formattedProducts,
       total: sortedProducts.length,
-      hasMore: offset + limit < sortedProducts.length,
+      hasMore,
     });
   } catch (error) {
     console.error('Error fetching filtered products:', error);

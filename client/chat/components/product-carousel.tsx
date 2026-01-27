@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -34,6 +34,9 @@ interface ProductCarouselProps {
   onFavorite?: (product: Product) => void;
   onShare?: (product: Product) => void;
   favoriteProductIds?: Set<string>;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
 }
 
 export default function ProductCarousel({
@@ -41,25 +44,54 @@ export default function ProductCarousel({
   onFavorite,
   onShare,
   favoriteProductIds = new Set(),
+  onLoadMore,
+  hasMore = false,
+  isLoadingMore = false,
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isLoadingMoreRef = useRef(false);
 
 
   const scroll = (direction: 'left' | 'right') => {
     if (!scrollContainerRef.current) return;
 
     const scrollAmount = 400; // Pixels to scroll
-    const currentScroll = scrollContainerRef.current.scrollLeft;
+    const container = scrollContainerRef.current;
+    const currentScroll = container.scrollLeft;
+    const { scrollWidth, clientWidth } = container;
+
     const newScroll =
       direction === 'left'
         ? currentScroll - scrollAmount
         : currentScroll + scrollAmount;
 
-    scrollContainerRef.current.scrollTo({
+    container.scrollTo({
       left: newScroll,
       behavior: 'smooth',
     });
+
+    // If scrolling right, check if we're at the end after a short delay
+    // This allows the scroll to complete and then check the position
+    if (direction === 'right' && onLoadMore && hasMore && !isLoadingMore && !isLoadingMoreRef.current) {
+      setTimeout(() => {
+        if (!scrollContainerRef.current) return;
+
+        const { scrollLeft, scrollWidth: newScrollWidth, clientWidth: newClientWidth } = scrollContainerRef.current;
+        // Check if we're at or very close to the end (within 100px)
+        const isAtEnd = scrollLeft + newClientWidth >= newScrollWidth - 100;
+
+        if (isAtEnd && !isLoadingMoreRef.current) {
+          isLoadingMoreRef.current = true;
+          onLoadMore();
+          // Reset flag after a delay to allow next load
+          setTimeout(() => {
+            isLoadingMoreRef.current = false;
+          }, 1000);
+        }
+      }, 300); // Wait for smooth scroll to complete
+    }
   };
 
   const handleFavorite = (product: Product) => {
@@ -85,6 +117,15 @@ export default function ProductCarousel({
     }
     onShare?.(product);
   };
+
+  // Removed automatic scroll detection - now only loads when clicking right button at the end
+
+  // Update loading ref when prop changes
+  useEffect(() => {
+    if (!isLoadingMore) {
+      isLoadingMoreRef.current = false;
+    }
+  }, [isLoadingMore]);
 
   if (products.length === 0) {
     return (
@@ -220,11 +261,10 @@ export default function ProductCarousel({
                                 <span
                                   key={catRank.category}
                                   className="inline-block px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs"
-                                  title={`#${
-                                    catRank.rank
-                                  } en ${getCategoryDisplayName(
-                                    catRank.category
-                                  )}`}
+                                  title={`#${catRank.rank
+                                    } en ${getCategoryDisplayName(
+                                      catRank.category
+                                    )}`}
                                 >
                                   {getCategoryDisplayName(catRank.category)} #
                                   {catRank.rank}
@@ -302,11 +342,10 @@ export default function ProductCarousel({
 
                   <button
                     onClick={() => handleFavorite(product)}
-                    className={`cursor-pointer p-1.5 rounded-lg transition-colors ${
-                      isFavorite
-                        ? 'bg-orange-100 text-orange-600'
-                        : 'hover:bg-slate-100 text-slate-600'
-                    }`}
+                    className={`cursor-pointer p-1.5 rounded-lg transition-colors ${isFavorite
+                      ? 'bg-orange-100 text-orange-600'
+                      : 'hover:bg-slate-100 text-slate-600'
+                      }`}
                     aria-label="Favorito"
                   >
                     {isFavorite ? (
@@ -320,15 +359,30 @@ export default function ProductCarousel({
             </div>
           );
         })}
+
+        {/* Loading indicator at the end */}
+        {isLoadingMore && (
+          <div className="flex-shrink-0 w-64 flex items-center justify-center">
+            <div className="flex flex-col items-center gap-2">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+              <p className="text-xs text-slate-600">Cargando más productos...</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Botón derecho */}
       <button
         onClick={() => scroll('right')}
-        className="cursor-pointer absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
+        disabled={isLoadingMore}
+        className="cursor-pointer absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200 disabled:opacity-50 disabled:cursor-not-allowed"
         aria-label="Desplazar derecha"
       >
-        <ChevronRightIcon className="w-6 h-6 text-slate-700" />
+        {isLoadingMore ? (
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
+        ) : (
+          <ChevronRightIcon className="w-6 h-6 text-slate-700" />
+        )}
       </button>
 
       <style jsx>{`
