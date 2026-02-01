@@ -117,7 +117,7 @@ export default function Home() {
               fetchPriority="high"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1024px"
               className="object-cover object-center"
-              quality={60}
+              quality={55}
               loading="eager"
               unoptimized={false}
               placeholder="blur"
