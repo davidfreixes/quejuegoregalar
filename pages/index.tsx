@@ -81,9 +81,9 @@ export default function Home() {
               fill
               priority
               fetchPriority="high"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1200px"
               className="object-cover object-center"
-              quality={75}
+              quality={70}
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
