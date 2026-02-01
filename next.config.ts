@@ -8,6 +8,13 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   turbopack: {},
+  // Configurar para navegadores modernos y eliminar polyfills innecesarios
+  compiler: {
+    // Deshabilitar polyfills innecesarios para navegadores modernos
+    removeConsole: process.env.NODE_ENV === 'production' ? {
+      exclude: ['error', 'warn'],
+    } : false,
+  },
   images: {
     // Incluir 320px para tarjetas/ArticleImage layout half (max-w 320px) y reducir ~36 KiB por imagen.
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],

@@ -1,0 +1,16 @@
+# Navegadores modernos - soportamos solo navegadores con soporte para ES2020+
+# Esto elimina polyfills innecesarios y reduce el tamaño del bundle
+
+# Últimas 2 versiones de cada navegador principal
+last 2 Chrome versions
+last 2 Firefox versions
+last 2 Safari versions
+last 2 Edge versions
+
+# Navegadores móviles modernos
+iOS >= 14
+Android >= 10
+
+# No incluir navegadores antiguos que requieren polyfills
+not dead
+not IE 11
