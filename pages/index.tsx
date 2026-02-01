@@ -83,13 +83,13 @@ export default function Home() {
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
               className="object-cover object-center"
-              quality={85}
+              quality={75}
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
-          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 border border-white/50">
+          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 border border-white/50 min-h-[400px] sm:min-h-[450px] md:min-h-[500px]">
             {/* Título */}
             <ModernHeroSection className="mb-4 sm:mb-6" />
 
