@@ -10,7 +10,7 @@ const ModernHeroSection: React.FC<ModernHeroSectionProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`text-center ${className} min-h-[180px] sm:min-h-[200px] md:min-h-[220px]`}>
+    <div className={`text-center ${className} min-h-[180px] sm:min-h-[200px] md:min-h-[180px]`}>
       <h1 className="text-xl sm:text-2xl md:text-4xl font-bold text-slate-900 mb-2 sm:mb-3 leading-tight px-2 min-h-[1.5rem] sm:min-h-[2rem] md:min-h-[2.5rem]">
         ¿No sabes qué juego de mesa regalar?
       </h1>

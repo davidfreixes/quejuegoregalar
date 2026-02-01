@@ -91,7 +91,7 @@ export default function Home() {
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
           <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 border border-white/50 min-h-[400px] sm:min-h-[450px] md:min-h-[500px]">
             {/* Título */}
-            <ModernHeroSection className="mb-4 sm:mb-6" />
+            <ModernHeroSection />
 
             {/* Botón Empezar - Centrado */}
             <div className="flex justify-center mb-4 sm:mb-6">
