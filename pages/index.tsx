@@ -3,7 +3,6 @@
 import React from 'react';
 import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
-import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
@@ -16,6 +15,12 @@ import {
   generateFAQPageJsonLd,
   generateHowToJsonLd,
 } from '@lib/utils/structured-data';
+
+// Header dinámico para reducir JS inicial y mejorar Speed Index
+const ModernHeader = dynamic(
+  () => import('@client/landing/components/modern-header'),
+  { ssr: true }
+);
 
 // Below-the-fold: cargar en chunks separados para reducir JS inicial
 const AudienceButtons = dynamic(
@@ -55,10 +60,21 @@ export default function Home() {
   // Eliminado el loader bloqueante para mejorar Speed Index
   // El contenido se renderiza inmediatamente sin esperar imágenes
 
-  // Generar JSON-LD para SEO
-  const softwareApplicationJsonLd = generateSoftwareApplicationJsonLd();
-  const faqPageJsonLd = generateFAQPageJsonLd(faqs);
-  const howToJsonLd = generateHowToJsonLd();
+  // Generar JSON-LD para SEO - lazy para no bloquear renderizado inicial
+  const [jsonLdScripts, setJsonLdScripts] = React.useState<{
+    software: object;
+    faq: object;
+    howTo: object;
+  } | null>(null);
+
+  React.useEffect(() => {
+    // Generar JSON-LD después del primer render para no bloquear Speed Index
+    setJsonLdScripts({
+      software: generateSoftwareApplicationJsonLd(),
+      faq: generateFAQPageJsonLd(faqs),
+      howTo: generateHowToJsonLd(),
+    });
+  }, []);
 
   return (
     <>
@@ -81,10 +97,11 @@ export default function Home() {
               fill
               priority
               fetchPriority="high"
-              sizes="(max-width: 640px) 640px, (max-width: 1024px) 1024px, 1024px"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1024px"
               className="object-cover object-center"
               quality={60}
               loading="eager"
+              unoptimized={false}
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
@@ -177,25 +194,29 @@ export default function Home() {
           <Footer />
         </div>
       </div>
-      {/* JSON-LD movido al final para no bloquear renderizado inicial */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(softwareApplicationJsonLd),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqPageJsonLd),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(howToJsonLd),
-        }}
-      />
+      {/* JSON-LD cargado después del primer render para no bloquear Speed Index */}
+      {jsonLdScripts && (
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.software),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.faq),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.howTo),
+            }}
+          />
+        </>
+      )}
     </>
   );
 }

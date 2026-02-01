@@ -9,12 +9,20 @@ export default function Document() {
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/favicon.ico" />
 
-        {/* Preload imagen hero crítica para mejorar LCP */}
+        {/* Preload imagen hero crítica para mejorar LCP - optimizado para móvil */}
         <link
           rel="preload"
           as="image"
           href="/img/hero.jpg"
           fetchPriority="high"
+          media="(max-width: 640px)"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/img/hero.jpg"
+          fetchPriority="high"
+          media="(min-width: 641px)"
         />
 
         {/* Resource hints para recursos externos */}
