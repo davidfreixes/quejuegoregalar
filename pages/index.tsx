@@ -3,17 +3,29 @@
 import React from 'react';
 import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
-import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
-import { Star, Users, Gift, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '@tailwind/components/ui/button';
 import { faqs } from '@client/landing/components/faq-section-data';
 import {
   generateSoftwareApplicationJsonLd,
   generateFAQPageJsonLd,
   generateHowToJsonLd,
 } from '@lib/utils/structured-data';
+
+// PageHead dinámico para reducir JS inicial y mejorar Speed Index
+const PageHead = dynamic(
+  () => import('@client/general/components/page-head'),
+  { ssr: true }
+);
+
+// Iconos de lucide-react - mantener import estático pero optimizado en bundle
+import { Star, Users, Gift, ArrowRight } from 'lucide-react';
+
+// Button component dinámico para reducir JS inicial
+const Button = dynamic(
+  () => import('@tailwind/components/ui/button').then(mod => ({ default: mod.Button })),
+  { ssr: true }
+);
 
 // Header dinámico para reducir JS inicial y mejorar Speed Index
 const ModernHeader = dynamic(

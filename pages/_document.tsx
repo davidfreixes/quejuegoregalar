@@ -25,9 +25,16 @@ export default function Document() {
           media="(min-width: 641px)"
         />
 
+        {/* Preconnect a dominio propio para mejorar carga de imágenes */}
+        <link rel="preconnect" href="/" />
+        <link rel="dns-prefetch" href="/" />
+
         {/* Resource hints para recursos externos */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
+
+        {/* Preconnect a _next para mejorar carga de assets optimizados */}
+        <link rel="preconnect" href="/_next" />
       </Head>
       <body className="antialiased">
         <Main />
