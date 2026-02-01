@@ -9,7 +9,7 @@ import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRight, Trophy, Star } from 'lucide-react';
+import { ArrowRight, Trophy, Star, TrophyIcon } from 'lucide-react';
 
 const preset = getOGPreset('top10');
 

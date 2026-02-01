@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, Heart, Trash2 } from 'lucide-react';
+import { X, Heart, Trash2, HeartIcon } from 'lucide-react';
 import Image from 'next/image';
 import { Product } from './product-carousel';
 

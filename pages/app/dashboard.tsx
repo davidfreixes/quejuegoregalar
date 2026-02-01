@@ -47,6 +47,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
+import { ChatDataService } from '@server/chat-data/application/chat-data-service';
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
@@ -343,7 +344,7 @@ export default function Dashboard() {
                       Total Mensajes
                     </CardTitle>
                     <div className="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center">
-                      <ChatBubbleLeftRightIcon className="h-5 w-5 text-white" />
+                      <MessageCircle className="h-5 w-5 text-white" />
                     </div>
                   </CardHeader>
                   <CardContent>

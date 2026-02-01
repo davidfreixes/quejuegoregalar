@@ -9,7 +9,7 @@ import ProductCarousel, {
 } from '@client/chat/components/product-carousel';
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
-import { Send, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Send, ArrowLeft, ArrowRight, ArrowRightIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { getProductKey, deduplicateProducts } from '@lib/utils/deduplicate-products';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Filter, X } from 'lucide-react';
+import { Filter, FunnelIcon, X } from 'lucide-react';
 import { ProductFilters } from '@lib/utils/chat-preferences-to-filters';
 import { ExtendedProductFilters } from '@lib/utils/product-filters';
 

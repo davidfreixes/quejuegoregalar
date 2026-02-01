@@ -27,7 +27,7 @@ const ModernFeaturesSection: React.FC = () => {
       iconColor: 'bg-gradient-to-r from-yellow-400 to-orange-500',
     },
     {
-      icon: <UserGroupIcon />,
+      icon: <Users/>,
       title: 'Funciona para Casi Todo el Mundo',
       description:
         'Nuestro algoritmo encuentra juegos que funcionan para diferentes edades, grupos y niveles de experiencia.',

@@ -9,7 +9,7 @@ import PageHead from '@client/general/components/page-head';
 import { getSiteDomain } from '@lib/seo';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRight, Trophy, Star } from 'lucide-react';
+import { ArrowRight, Trophy, Star, TrophyIcon } from 'lucide-react';
 
 const SLUG_TO_API_KEY: Record<string, string> = {
   familia: 'family',
