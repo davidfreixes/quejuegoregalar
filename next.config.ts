@@ -7,8 +7,11 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Next.js 16 usa Turbopack por defecto; esto evita el error al tener también config webpack (bundle-analyzer).
   turbopack: {},
+  images: {
+    // Incluir 320px para tarjetas/ArticleImage layout half (max-w 320px) y reducir ~36 KiB por imagen.
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
+  },
 };
 
 export default withBundleAnalyzer(nextConfig);

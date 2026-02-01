@@ -45,10 +45,10 @@ export default function ArticleImage({
             layout === 'full'
               ? '(max-width: 1024px) 100vw, 960px'
               : layout === 'half'
-                ? '(max-width: 640px) 100vw, 320px'
-                : '(max-width: 640px) 100vw, 360px'
+                ? '320px'
+                : '360px'
           }
-          className="object-cover"
+          className="object-contain"
         />
       </div>
       {caption && (
