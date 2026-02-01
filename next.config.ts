@@ -12,9 +12,9 @@ const nextConfig: NextConfig = {
     // Incluir 320px para tarjetas/ArticleImage layout half (max-w 320px) y reducir ~36 KiB por imagen.
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
     // Optimizar deviceSizes para reducir tamaños de imagen hero (priorizar 640px para móvil)
-    deviceSizes: [640, 828, 1024, 1200],
+    deviceSizes: [640, 828, 1024],
     // Configurar calidades permitidas para optimización de imágenes
-    qualities: [65, 75],
+    qualities: [60, 65, 75],
   },
   webpack: (config, { isServer }) => {
     // Optimizar tree-shaking y code splitting para el cliente
