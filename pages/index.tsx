@@ -99,6 +99,7 @@ export default function Home() {
               alt=""
               fill
               priority
+              fetchPriority="high"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
               className="object-cover object-center"
             />
@@ -129,36 +130,36 @@ export default function Home() {
 
             {/* Features Section - 3 características */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+              <div className="flex flex-col items-center text-center group min-h-[120px]">
+                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit">
                   <Star className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
                   Bien valorados
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-xs mt-1 px-2 min-h-10">
                   Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+              <div className="flex flex-col items-center text-center group min-h-[120px]">
+                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit">
                   <Users className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
                   Para todos
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-xs mt-1 px-2 min-h-10">
                   Funciona para cualquier tipo de jugador
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
+              <div className="flex flex-col items-center text-center group min-h-[120px]">
+                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit">
                   <Gift className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
                   Para cualquier ocasión
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-xs mt-1 px-2 min-h-10">
                   Cumpleaños, Navidad o una sorpresa inesperada
                 </p>
               </div>
