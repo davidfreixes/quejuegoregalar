@@ -3,7 +3,6 @@
 import React from 'react';
 import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
-import ModernHeroSection from '@client/landing/components/modern-hero-section';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Star, Users, Gift, ArrowRight } from 'lucide-react';
@@ -19,6 +18,12 @@ import {
 // Header dinámico para reducir JS inicial y mejorar Speed Index
 const ModernHeader = dynamic(
   () => import('@client/landing/components/modern-header'),
+  { ssr: true }
+);
+
+// ModernHeroSection dinámico para retrasar renderizado y permitir que imagen hero sea LCP
+const ModernHeroSection = dynamic(
+  () => import('@client/landing/components/modern-hero-section'),
   { ssr: true }
 );
 
@@ -90,10 +95,11 @@ export default function Home() {
         {/* Hero Section - Título y Chat con imagen de fondo */}
         <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-2 sm:px-4 py-4 sm:py-8 pt-16 sm:pt-20">
           {/* Fondo optimizado (Next Image: WebP, tamaños responsive, ~300–500 KiB en vez de 3.5 MiB) */}
-          <div className="absolute inset-0 w-full h-full">
+          {/* Imagen hero renderizada primero y de forma independiente para ser el LCP */}
+          <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
             <NextImage
               src="/img/hero.jpg"
-              alt=""
+              alt="Hero background"
               fill
               priority
               fetchPriority="high"
@@ -102,12 +108,15 @@ export default function Home() {
               quality={60}
               loading="eager"
               unoptimized={false}
+              placeholder="blur"
+              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
-          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 min-h-[680px] sm:min-h-[450px] md:min-h-[500px]">
-            {/* Título */}
+          {/* Renderizado después de la imagen para no interferir con LCP */}
+          <div className="relative w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 min-h-[680px] sm:min-h-[450px] md:min-h-[500px]" style={{ zIndex: 10 }}>
+            {/* Título - renderizado después de la imagen usando dynamic import */}
             <ModernHeroSection />
 
             {/* Botón Empezar - Centrado */}
