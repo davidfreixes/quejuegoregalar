@@ -104,45 +104,45 @@ export default function Home() {
             </div>
 
             {/* Audience Buttons - Justo debajo del botón */}
-            <div className="mb-4 sm:mb-6">
+            <div className="mb-4 sm:mb-6 min-h-[60px]">
               <AudienceButtons />
             </div>
 
             {/* Línea de separación */}
-            <div className="border-t border-slate-300/60 my-4 sm:my-5"></div>
+            <div className="border-t border-slate-300/60 my-4 sm:my-5 h-px"></div>
 
             {/* Features Section - 3 características */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              <div className="flex flex-col items-center text-center group min-h-[140px] sm:min-h-[120px]">
-                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 min-h-[440px] md:min-h-[140px]">
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
                   <Star className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base h-6 flex items-center justify-center">
                   Bien valorados
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2 min-h-12 sm:min-h-10">
+                <p className="text-slate-600 text-xs mt-1 px-2 h-12 sm:h-10 flex items-center justify-center text-center">
                   Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group min-h-[140px] sm:min-h-[120px]">
-                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit">
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
                   <Users className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base h-6 flex items-center justify-center">
                   Para todos
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2 min-h-12 sm:min-h-10">
+                <p className="text-slate-600 text-xs mt-1 px-2 h-12 sm:h-10 flex items-center justify-center text-center">
                   Funciona para cualquier tipo de jugador
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group min-h-[140px] sm:min-h-[120px]">
-                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit">
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
                   <Gift className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base min-h-6">
+                <p className="text-slate-800 font-semibold text-sm sm:text-base h-6 flex items-center justify-center">
                   Para cualquier ocasión
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2 min-h-12 sm:min-h-10">
+                <p className="text-slate-600 text-xs mt-1 px-2 h-12 sm:h-10 flex items-center justify-center text-center">
                   Cumpleaños, Navidad o una sorpresa inesperada
                 </p>
               </div>
