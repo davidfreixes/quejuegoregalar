@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Head from 'next/head';
+import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
 import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
@@ -184,13 +185,16 @@ export default function Home() {
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
         <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
-          {/* Background con blur - solo en hero */}
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{
-              backgroundImage: "url('/img/hero.jpg')",
-            }}
-          >
+          {/* Fondo optimizado (Next Image: WebP, tamaños responsive, ~300–500 KiB en vez de 3.5 MiB) */}
+          <div className="absolute inset-0">
+            <NextImage
+              src="/img/hero.jpg"
+              alt=""
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
+              className="object-cover object-center"
+            />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
