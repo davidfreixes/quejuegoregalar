@@ -10,12 +10,18 @@ const ModernHeader: React.FC = () => {
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   useEffect(() => {
+    // Usar requestIdleCallback para no bloquear el renderizado crítico
     const handleScroll = (): void => {
       setIsScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    // Delay inicial para no bloquear LCP
+    const timeoutId = setTimeout(() => {
+      window.addEventListener('scroll', handleScroll, { passive: true });
+    }, 0);
+
     return () => {
+      clearTimeout(timeoutId);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);

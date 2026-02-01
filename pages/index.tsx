@@ -67,25 +67,6 @@ export default function Home() {
         description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
         keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
       />
-      {/* JSON-LD movido al final para no bloquear renderizado inicial */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(softwareApplicationJsonLd),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqPageJsonLd),
-        }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(howToJsonLd),
-        }}
-      />
       <div className="md:min-h-screen">
         {/* Header */}
         <ModernHeader />
@@ -93,7 +74,7 @@ export default function Home() {
         {/* Hero Section - Título y Chat con imagen de fondo */}
         <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
           {/* Fondo optimizado (Next Image: WebP, tamaños responsive, ~300–500 KiB en vez de 3.5 MiB) */}
-          <div className="absolute inset-0">
+          <div className="absolute inset-0 w-full h-full">
             <NextImage
               src="/img/hero.jpg"
               alt=""
@@ -102,6 +83,8 @@ export default function Home() {
               fetchPriority="high"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
               className="object-cover object-center"
+              quality={85}
+              loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
@@ -194,6 +177,25 @@ export default function Home() {
           <Footer />
         </div>
       </div>
+      {/* JSON-LD movido al final para no bloquear renderizado inicial */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareApplicationJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(howToJsonLd),
+        }}
+      />
     </>
   );
 }
