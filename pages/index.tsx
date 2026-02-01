@@ -9,7 +9,7 @@ import AudienceButtons from '@client/landing/components/audience-buttons';
 import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
-import { Star, Users, Clock, ArrowRight } from 'lucide-react';
+import { Star, Users, Gift, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
 import { faqs } from '@client/landing/components/faq-section-data';
@@ -242,7 +242,7 @@ export default function Home() {
               </div>
               <div className="flex flex-col items-center text-center group">
                 <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <Clock className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
+                  <Gift className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>
                 <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Para cualquier ocasión
