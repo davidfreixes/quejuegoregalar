@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
 
@@ -45,7 +45,7 @@ const ModernHeader: React.FC = () => {
           <Link href={WEBSITE_NAVIGATION.CHAT}>
             <Button variant="orange" size="default" className="group text-xs sm:text-sm">
               <span>Empezar</span>
-              <ArrowRightIcon className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
           </Link>
         </div>

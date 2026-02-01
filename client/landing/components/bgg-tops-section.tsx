@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { TrophyIcon, StarIcon } from '@heroicons/react/24/solid';
-import { ChevronRightIcon } from '@heroicons/react/24/outline';
+import { Trophy, Star, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
@@ -37,63 +36,63 @@ const categoryConfig = [
     key: 'general' as keyof TopsData,
     title: 'Top General',
     description: 'Los mejores juegos de mesa según BoardGameGeek',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'yellow',
   },
   {
     key: 'family' as keyof TopsData,
     title: 'Top Familia',
     description: 'Mejores juegos para jugar en familia',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'blue',
   },
   {
     key: 'strategy' as keyof TopsData,
     title: 'Top Estrategia',
     description: 'Los mejores juegos de estrategia',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'purple',
   },
   {
     key: 'party' as keyof TopsData,
     title: 'Top Party',
     description: 'Mejores juegos para fiestas y grupos',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'orange',
   },
   {
     key: 'thematic' as keyof TopsData,
     title: 'Top Temático',
     description: 'Mejores juegos temáticos',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'red',
   },
   {
     key: 'abstracts' as keyof TopsData,
     title: 'Top Abstractos',
     description: 'Mejores juegos abstractos',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'indigo',
   },
   {
     key: 'children' as keyof TopsData,
     title: 'Top Niños',
     description: 'Mejores juegos para niños',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'pink',
   },
   {
     key: 'cgs' as keyof TopsData,
     title: 'Top CGS',
     description: 'Mejores juegos de cartas',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'green',
   },
   {
     key: 'wargames' as keyof TopsData,
     title: 'Top Wargames',
     description: 'Mejores juegos de guerra',
-    icon: TrophyIcon,
+    icon: Trophy,
     color: 'slate',
   },
 ];
@@ -249,13 +248,13 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
                 <div className="flex items-center gap-4 text-xs">
                   {game.categoryRank && (
                     <div className="flex items-center gap-1 text-slate-600">
-                      <TrophyIcon className="w-4 h-4" />
+                      <Trophy className="w-4 h-4" />
                       <span>#{game.categoryRank}</span>
                     </div>
                   )}
                   {game.bayesaverage && (
                     <div className="flex items-center gap-1 text-slate-600">
-                      <StarIcon className="w-4 h-4 text-yellow-500" />
+                      <Star className="w-4 h-4 text-yellow-500" />
                       <span className="font-semibold">
                         {game.bayesaverage.toFixed(1)}/10
                       </span>
@@ -278,7 +277,7 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
           <Link href={WEBSITE_NAVIGATION.CHAT}>
             <Button variant="orange" size="lg" className="flex items-center gap-2 mx-auto">
               <span>Encuentra tu juego perfecto</span>
-              <ChevronRightIcon className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5" />
             </Button>
           </Link>
         </div>

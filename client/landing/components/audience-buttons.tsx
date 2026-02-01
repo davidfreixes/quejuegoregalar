@@ -3,11 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/router';
 import { useQueryParams } from '@client/hooks/useQueryParams';
-import {
-  UserIcon,
-  UserGroupIcon,
-  FaceSmileIcon,
-} from '@heroicons/react/24/outline';
+import { User, Users, Smile, UserIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
@@ -24,7 +20,7 @@ const audienceOptions = [
     id: 'child' as AudienceType,
     label: 'Para un niño/a',
     context: 'nino',
-    icon: FaceSmileIcon,
+    icon: Smile,
     color: 'yellow',
   },
   {
@@ -45,7 +41,7 @@ const audienceOptions = [
     id: 'family' as AudienceType,
     label: 'Para una familia',
     context: 'familia',
-    icon: UserGroupIcon,
+    icon: Users,
     color: 'purple',
   },
 ];

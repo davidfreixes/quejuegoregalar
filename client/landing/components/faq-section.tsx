@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { faqs } from './faq-section-data';
 
 interface FAQSectionProps {
@@ -47,9 +47,9 @@ const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
                   </h3>
                   <div className="shrink-0">
                     {isOpen ? (
-                      <ChevronUpIcon className="w-6 h-6 text-orange-500" />
+                      <ChevronUp className="w-6 h-6 text-orange-500" />
                     ) : (
-                      <ChevronDownIcon className="w-6 h-6 text-slate-400" />
+                      <ChevronDown className="w-6 h-6 text-slate-400" />
                     )}
                   </div>
                 </button>

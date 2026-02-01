@@ -1,12 +1,14 @@
 import React from "react";
 import {
+  Star,
+  Clock,
+  ShieldCheck,
+  BarChart3,
+  Sparkles,
+  Users,
   StarIcon,
-  ClockIcon,
-  ShieldCheckIcon,
-  ChartBarIcon,
   SparklesIcon,
-  UserGroupIcon,
-} from "@heroicons/react/24/outline";
+} from "lucide-react";
 
 interface BenefitsSectionProps {
   className?: string;
@@ -28,21 +30,21 @@ const benefits: Array<{
     color: "yellow",
   },
   {
-    icon: ClockIcon,
+    icon: Clock,
     title: "Resultados en 60 segundos",
     description:
       "No necesitas investigar durante horas. Nuestra IA encuentra el juego perfecto en menos de un minuto.",
     color: "blue",
   },
   {
-    icon: ShieldCheckIcon,
+    icon: ShieldCheck,
     title: "Recomendaciones seguras",
     description:
       "Cada juego está verificado y probado por miles de jugadores. Garantizamos calidad y satisfacción.",
     color: "green",
   },
   {
-    icon: ChartBarIcon,
+    icon: BarChart3,
     title: "Datos actualizados",
     description:
       "Base de datos sincronizada con BoardGameGeek. Ratings, precios y disponibilidad siempre actualizados.",
@@ -56,7 +58,7 @@ const benefits: Array<{
     color: "orange",
   },
   {
-    icon: UserGroupIcon,
+    icon: Users,
     title: "Para todos los públicos",
     description:
       "Encuentra juegos para cualquier edad, grupo o nivel de experiencia. Desde principiantes hasta expertos.",

@@ -11,7 +11,7 @@ import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import { generateFAQPageJsonLd } from '@lib/utils/structured-data';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@tailwind/components/ui/button';
 
 const faqPreset = getOGPreset('faq');
@@ -50,7 +50,7 @@ export default function FAQPage() {
             <Link href={WEBSITE_NAVIGATION.CHAT}>
               <Button variant="orange" size="lg" className="group">
                 <span>Usar el recomendador con IA</span>
-                <ArrowRightIcon className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
+                <ArrowRight className="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1" />
               </Button>
             </Link>
           </section>

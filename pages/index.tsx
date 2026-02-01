@@ -9,8 +9,7 @@ import AudienceButtons from '@client/landing/components/audience-buttons';
 import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
-import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { Star, Users, Clock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
 import { faqs } from '@client/landing/components/faq-section-data';
@@ -204,7 +203,7 @@ export default function Home() {
               <Link href={WEBSITE_NAVIGATION.CHAT} className="w-full md:w-auto">
                 <Button variant="orange" size="lg" className="w-full md:w-auto">
                   <span>Empezar</span>
-                  <ArrowRightIcon className="w-5 h-5" />
+                  <ArrowRight className="w-5 h-5" />
                 </Button>
               </Link>
             </div>
@@ -221,7 +220,7 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               <div className="flex flex-col items-center text-center group">
                 <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <StarIcon className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600" />
+                  <Star className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
                 </div>
                 <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Bien valorados
@@ -232,7 +231,7 @@ export default function Home() {
               </div>
               <div className="flex flex-col items-center text-center group">
                 <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <UserGroupIcon className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600" />
+                  <Users className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 fill-current" />
                 </div>
                 <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Para todos
@@ -243,7 +242,7 @@ export default function Home() {
               </div>
               <div className="flex flex-col items-center text-center group">
                 <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <ClockIcon className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600" />
+                  <Clock className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>
                 <p className="text-slate-800 font-semibold text-sm sm:text-base">
                   Para cualquier ocasión

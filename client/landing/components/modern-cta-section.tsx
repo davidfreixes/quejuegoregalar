@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@tailwind/components/ui/button';
 
 interface ModernCTASectionProps {
@@ -28,7 +28,7 @@ const ModernCTASection: React.FC<ModernCTASectionProps> = ({ onStart }) => {
               className="group"
             >
               <span>Empezar ahora</span>
-              <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
             <Button
               variant="outline"

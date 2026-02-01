@@ -4,13 +4,17 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { ChatStats } from '@server/chat-stats/application/chat-stats-service';
 import {
-  ChatBubbleLeftRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  UserGroupIcon,
-  CalendarDaysIcon,
-  TrophyIcon,
-} from '@heroicons/react/24/outline';
+  MessageCircle,
+  CheckCircle,
+  Clock,
+  Users,
+  CalendarDays,
+  Trophy,
+  CalendarIcon,
+  TrendingUp,
+  Activity,
+  Target,
+} from 'lucide-react';
 import { Button } from '@tailwind/components/ui/button';
 import { Calendar } from '@tailwind/components/ui/calendar';
 import {
@@ -30,7 +34,6 @@ import {
   ChartTooltip,
 } from '@tailwind/components/ui/chart';
 import { format } from 'date-fns';
-import { CalendarIcon, TrendingUp, Activity, Users, Target } from 'lucide-react';
 import { cn } from '@tailwind/lib/utils';
 import {
   LineChart,
@@ -186,7 +189,7 @@ export default function Dashboard() {
           <Card className="mb-8 border-gray-200 shadow-lg">
             <CardHeader>
               <div className="flex items-center gap-2">
-                <CalendarDaysIcon className="h-6 w-6 text-orange-500" />
+                <CalendarDays className="h-6 w-6 text-orange-500" />
                 <CardTitle>Filtrar por Fechas</CardTitle>
               </div>
             </CardHeader>
@@ -359,7 +362,7 @@ export default function Dashboard() {
                       Sesiones Completadas
                     </CardTitle>
                     <div className="h-10 w-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center">
-                      <CheckCircleIcon className="h-5 w-5 text-white" />
+                      <CheckCircle className="h-5 w-5 text-white" />
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -398,7 +401,7 @@ export default function Dashboard() {
                 <Card className="border-gray-200 shadow-lg">
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <CalendarDaysIcon className="h-5 w-5 text-blue-500" />
+                      <CalendarDays className="h-5 w-5 text-blue-500" />
                       <CardTitle>Evolución de Sesiones</CardTitle>
                     </div>
                     <CardDescription>
@@ -474,7 +477,7 @@ export default function Dashboard() {
                 <Card className="border-gray-200 shadow-lg">
                   <CardHeader>
                     <div className="flex items-center gap-2">
-                      <UserGroupIcon className="h-5 w-5 text-green-500" />
+                      <Users className="h-5 w-5 text-green-500" />
                       <CardTitle>Evolución de Mensajes</CardTitle>
                     </div>
                     <CardDescription>
@@ -881,7 +884,7 @@ export default function Dashboard() {
               <Card className="border-gray-200 shadow-lg">
                 <CardHeader>
                   <div className="flex items-center gap-2">
-                    <TrophyIcon className="h-5 w-5 text-orange-500" />
+                    <Trophy className="h-5 w-5 text-orange-500" />
                     <CardTitle>Top 10 Juegos Recomendados</CardTitle>
                   </div>
                   <CardDescription>

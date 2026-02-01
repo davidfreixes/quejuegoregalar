@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { XMarkIcon, HeartIcon, TrashIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+import { X, Heart, Trash2 } from 'lucide-react';
 import Image from 'next/image';
 import { Product } from './product-carousel';
 
@@ -41,7 +40,7 @@ const FavoritesSidebar: React.FC<FavoritesSidebarProps> = ({
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-slate-200 bg-gradient-to-r from-orange-50 to-orange-100/50">
             <div className="flex items-center gap-3">
-              <HeartSolidIcon className="w-6 h-6 text-orange-500" />
+              <Heart className="w-6 h-6 text-orange-500 fill-current" />
               <h2 className="text-xl font-bold text-slate-900">
                 Favoritos
                 {favorites.length > 0 && (
@@ -56,7 +55,7 @@ const FavoritesSidebar: React.FC<FavoritesSidebarProps> = ({
               className="p-2 hover:bg-white/80 rounded-lg transition-colors"
               aria-label="Cerrar"
             >
-              <XMarkIcon className="w-5 h-5 text-slate-600" />
+              <X className="w-5 h-5 text-slate-600" />
             </button>
           </div>
 
@@ -135,7 +134,7 @@ const FavoritesSidebar: React.FC<FavoritesSidebarProps> = ({
                               className="p-1.5 hover:bg-red-50 rounded-lg transition-colors text-red-600"
                               aria-label="Eliminar de favoritos"
                             >
-                              <TrashIcon className="w-4 h-4" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </div>

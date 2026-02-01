@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
-import { PaperAirplaneIcon } from '@heroicons/react/24/outline';
+import { Send } from 'lucide-react';
 
 const ContactPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -263,7 +263,7 @@ const ContactPage: React.FC = () => {
                   </>
                 ) : (
                   <>
-                    <PaperAirplaneIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
+                    <Send className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
                     <span>Enviar mensaje</span>
                   </>
                 )}

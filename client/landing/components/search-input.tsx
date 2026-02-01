@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { SparklesIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { Sparkles, ArrowRight } from 'lucide-react';
 
 interface SearchInputProps {
   onSearch?: (query: string) => void;
@@ -43,7 +43,7 @@ const SearchInput: React.FC<SearchInputProps> = ({
           className="px-3 py-3 md:px-5 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap text-sm"
         >
           <span className="hidden md:inline">Empezar</span>
-          <ArrowRightIcon className="w-4 h-4 md:w-4 md:h-4" />
+          <ArrowRight className="w-4 h-4 md:w-4 md:h-4" />
         </button>
       </form>
     </div>

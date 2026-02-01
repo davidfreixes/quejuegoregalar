@@ -3,14 +3,16 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  FaceSmileIcon,
-  UserIcon,
+  Smile,
+  User,
+  Heart,
+  Users,
+  CalendarDays,
+  Sparkles,
+  ArrowRight,
   HeartIcon,
-  UserGroupIcon,
-  CalendarDaysIcon,
   SparklesIcon,
-  ArrowRightIcon,
-} from '@heroicons/react/24/outline';
+} from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
 import ArticleImage from '@client/landing/components/article-image';
@@ -25,7 +27,7 @@ const audiences = [
     label: 'Juegos de mesa para niños',
     summary:
       'Por edad y nivel. La IA sugiere títulos adecuados valorados en BoardGameGeek.',
-    icon: FaceSmileIcon,
+    icon: Smile,
     context: 'nino',
     guiaPath: '/guia/juegos-mesa-ninos',
   },
@@ -34,7 +36,7 @@ const audiences = [
     label: 'Juegos de mesa para adultos',
     summary:
       'Estrategia, party, cooperativos o temáticos. Recomendaciones adaptadas a cada perfil.',
-    icon: UserIcon,
+    icon: User,
     context: 'adulto',
     guiaPath: '/guia/juegos-mesa-adultos',
   },
@@ -52,7 +54,7 @@ const audiences = [
     label: 'Juegos de mesa para familias',
     summary:
       'Edades mezcladas, duración y tipo. Perfectos para Navidad o fines de semana.',
-    icon: UserGroupIcon,
+    icon: Users,
     context: 'familia',
     guiaPath: '/guia/juegos-mesa-familia',
   },
@@ -61,7 +63,7 @@ const audiences = [
     label: 'Por ocasión',
     summary:
       'Navidad, Reyes, cumpleaños o aniversario. Las mismas preguntas sirven para cualquier fecha.',
-    icon: CalendarDaysIcon,
+    icon: CalendarDays,
     context: 'navidad',
     guiaPath: '/guia/juegos-mesa-navidad',
   },
@@ -157,7 +159,7 @@ const ParaQuienEsSection: React.FC<ParaQuienEsSectionProps> = ({
                 >
                   <Button variant="orange" size="sm" className="group w-full sm:w-auto">
                     <span>Buscar juegos</span>
-                    <ArrowRightIcon className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                   </Button>
                 </Link>
               </div>

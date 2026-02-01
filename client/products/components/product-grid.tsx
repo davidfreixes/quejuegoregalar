@@ -2,8 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { StarIcon, ShareIcon, HeartIcon } from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+import { Star, Share2, Heart } from 'lucide-react';
 import { Product } from '@client/chat/components/product-carousel';
 import {
   hasMeaningfulBGGData,
@@ -93,7 +92,7 @@ export default function ProductGrid({
                       aria-label="Compartir"
                       title="Compartir"
                     >
-                      <ShareIcon className="w-4 h-4 text-slate-600" />
+                      <Share2 className="w-4 h-4 text-slate-600" />
                     </button>
                   )}
                   {onFavorite && (
@@ -112,9 +111,9 @@ export default function ProductGrid({
                       }
                     >
                       {isFavorite ? (
-                        <HeartSolidIcon className="w-4 h-4" />
+                        <Heart className="w-4 h-4 fill-current" />
                       ) : (
-                        <HeartIcon className="w-4 h-4" />
+                        <Heart className="w-4 h-4" />
                       )}
                     </button>
                   )}
@@ -177,7 +176,7 @@ export default function ProductGrid({
                           {/* Rating BGG (escala 1-10) */}
                           {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
                             <div className="flex items-center gap-1 text-xs">
-                              <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                               <span className="font-semibold text-slate-700">
                                 {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
                               </span>
@@ -267,7 +266,7 @@ export default function ProductGrid({
                       aria-label="Compartir"
                       title="Compartir"
                     >
-                      <ShareIcon className="w-4 h-4 text-slate-600" />
+                      <Share2 className="w-4 h-4 text-slate-600" />
                     </button>
                   )}
                   {onFavorite && (
@@ -286,9 +285,9 @@ export default function ProductGrid({
                       }
                     >
                       {isFavorite ? (
-                        <HeartSolidIcon className="w-4 h-4" />
+                        <Heart className="w-4 h-4 fill-current" />
                       ) : (
-                        <HeartIcon className="w-4 h-4" />
+                        <Heart className="w-4 h-4" />
                       )}
                     </button>
                   )}
@@ -351,7 +350,7 @@ export default function ProductGrid({
                           {/* Rating BGG (escala 1-10) */}
                           {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
                             <div className="flex items-center gap-1 text-xs">
-                              <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                              <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                               <span className="font-semibold text-slate-700">
                                 {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
                               </span>

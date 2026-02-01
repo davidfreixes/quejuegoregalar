@@ -1,10 +1,11 @@
 import React from 'react';
 import {
-  ChatBubbleLeftRightIcon,
-  SparklesIcon,
+  MessageCircle,
+  Sparkles,
+  Gift,
+  ShoppingCart,
   GiftIcon,
-  ShoppingCartIcon,
-} from '@heroicons/react/24/outline';
+} from 'lucide-react';
 
 interface HowItWorksSectionProps {
   className?: string;
@@ -13,7 +14,7 @@ interface HowItWorksSectionProps {
 const steps = [
   {
     number: '1',
-    icon: ChatBubbleLeftRightIcon,
+    icon: MessageCircle,
     title: 'Responde 5 preguntas',
     description:
       'Cuéntanos sobre la persona, edad, número de jugadores y preferencias. El proceso es rápido y sencillo.',
@@ -21,7 +22,7 @@ const steps = [
   },
   {
     number: '2',
-    icon: SparklesIcon,
+    icon: Sparkles,
     title: 'IA analiza y recomienda',
     description:
       'Nuestra inteligencia artificial analiza miles de juegos de BoardGameGeek y encuentra los perfectos para ti.',
@@ -37,7 +38,7 @@ const steps = [
   },
   {
     number: '4',
-    icon: ShoppingCartIcon,
+    icon: ShoppingCart,
     title: 'Compra directamente',
     description:
       'Cada recomendación incluye links directos a Amazon para comprar el juego perfecto al mejor precio.',

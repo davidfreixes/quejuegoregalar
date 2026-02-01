@@ -1,5 +1,5 @@
 import React from 'react';
-import { StarIcon } from '@heroicons/react/24/solid';
+import { Star } from 'lucide-react';
 
 interface TestimonialsSectionProps {
   className?: string;
@@ -54,7 +54,7 @@ const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
               {/* Rating */}
               <div className="flex gap-1 mb-4">
                 {[...Array(testimonial.rating)].map((_, i) => (
-                  <StarIcon
+                  <Star
                     key={i}
                     className="w-5 h-5 text-yellow-500 fill-current"
                   />

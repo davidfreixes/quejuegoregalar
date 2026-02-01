@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  StarIcon,
-  UserGroupIcon,
-  ClockIcon,
-} from '@heroicons/react/24/solid';
+import { Star, Users, Clock } from 'lucide-react';
 
 interface FeaturesSectionProps {
   className?: string;
@@ -16,12 +12,12 @@ const features = [
     iconColor: 'text-yellow-500',
   },
   {
-    icon: UserGroupIcon,
+    icon: Users,
     text: 'Funciona para casi todo el mundo',
     iconColor: 'text-blue-500',
   },
   {
-    icon: ClockIcon,
+    icon: Clock,
     text: 'Fáciles de explicar y jugar',
     iconColor: 'text-blue-500',
   },

@@ -2,13 +2,12 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ShareIcon,
-  HeartIcon,
-  StarIcon,
-} from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+  ChevronLeft,
+  ChevronRight,
+  Share2,
+  Heart,
+  Star,
+} from 'lucide-react';
 import Image from 'next/image';
 import {
   BoardGameRankingInfo,
@@ -147,7 +146,7 @@ export default function ProductCarousel({
         className="cursor-pointer absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full p-2 shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-110 border border-slate-200"
         aria-label="Desplazar izquierda"
       >
-        <ChevronLeftIcon className="w-6 h-6 text-slate-700" />
+        <ChevronLeft className="w-6 h-6 text-slate-700" />
       </button>
 
       {/* Contenedor de scroll */}
@@ -235,7 +234,7 @@ export default function ProductCarousel({
                         {/* Rating BGG (escala 1-10) */}
                         {isMeaningfulBGGNumber(product.rankingInfo.bayesaverage) && (
                           <div className="flex items-center gap-1 text-xs">
-                            <StarIcon className="w-3 h-3 text-yellow-500 fill-yellow-500" />
+                            <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                             <span className="font-semibold text-slate-700">
                               {Number(product.rankingInfo.bayesaverage).toFixed(1)}/10
                             </span>
@@ -348,7 +347,7 @@ export default function ProductCarousel({
                     className="cursor-pointer p-1.5 hover:bg-slate-100 rounded-lg transition-colors"
                     aria-label="Compartir"
                   >
-                    <ShareIcon className="w-4 h-4 text-slate-600" />
+                    <Share2 className="w-4 h-4 text-slate-600" />
                   </button>
 
                   <button
@@ -360,9 +359,9 @@ export default function ProductCarousel({
                     aria-label="Favorito"
                   >
                     {isFavorite ? (
-                      <HeartSolidIcon className="w-4 h-4" />
+                      <Heart className="w-4 h-4 fill-current" />
                     ) : (
-                      <HeartIcon className="w-4 h-4" />
+                      <Heart className="w-4 h-4" />
                     )}
                   </button>
                 </div>
@@ -392,7 +391,7 @@ export default function ProductCarousel({
         {isLoadingMore ? (
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500"></div>
         ) : (
-          <ChevronRightIcon className="w-6 h-6 text-slate-700" />
+          <ChevronRight className="w-6 h-6 text-slate-700" />
         )}
       </button>
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
@@ -29,7 +29,7 @@ const FinalCTASection: React.FC<FinalCTASectionProps> = ({
           <Link href={WEBSITE_NAVIGATION.CHAT}>
             <Button variant="orange" size="lg" className="group">
               <span>Empezar ahora</span>
-              <ArrowRightIcon className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </Button>
           </Link>
         </div>

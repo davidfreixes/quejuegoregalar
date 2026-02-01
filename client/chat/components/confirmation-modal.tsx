@@ -1,10 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  ExclamationTriangleIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+import { TriangleAlert, X } from 'lucide-react';
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -47,13 +44,13 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors"
         >
-          <XMarkIcon className="w-6 h-6" />
+          <X className="w-6 h-6" />
         </button>
 
         {/* Icon */}
         <div className="flex justify-center mb-4">
           <div className="p-3 bg-orange-100 rounded-full">
-            <ExclamationTriangleIcon className="w-8 h-8 text-orange-600" />
+            <TriangleAlert className="w-8 h-8 text-orange-600" />
           </div>
         </div>
 

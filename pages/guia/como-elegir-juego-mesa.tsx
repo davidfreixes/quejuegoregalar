@@ -10,7 +10,7 @@ import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowRight } from 'lucide-react';
 
 const preset = getOGPreset('guiaComoElegir');
 
@@ -132,7 +132,7 @@ export default function GuiaComoElegirJuegoMesaPage() {
               <Link href={WEBSITE_NAVIGATION.CHAT}>
                 <Button variant="orange" size="lg" className="group">
                   <span>Empezar ahora</span>
-                  <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
             </div>

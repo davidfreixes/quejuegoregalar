@@ -1,12 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  ArrowLeftIcon,
-  PlusIcon,
-  HeartIcon,
-} from '@heroicons/react/24/outline';
-import { HeartIcon as HeartSolidIcon } from '@heroicons/react/24/solid';
+import { ArrowLeft, Plus, Heart } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
@@ -66,7 +61,7 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
                 size="sm"
                 className="text-xs sm:text-sm"
               >
-                <HeartIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <Heart className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span className="hidden md:inline">Favoritos</span>
               </Button>
             )}
@@ -74,14 +69,14 @@ const ChatHeader: React.FC<ChatHeaderProps> = ({
             {/* Botón Nueva Búsqueda */}
             {onNewChat ? (
               <Button variant="orange" onClick={handleNewChat} size="default" className="text-xs sm:text-sm">
-                <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span className="hidden sm:inline">Nueva Búsqueda</span>
                 <span className="sm:hidden">Nueva</span>
               </Button>
             ) : (
               <Link href={WEBSITE_NAVIGATION.CHAT}>
                 <Button variant="orange" size="default" className="text-xs sm:text-sm">
-                  <PlusIcon className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <Plus className="h-4 w-4 sm:h-5 sm:w-5" />
                   <span className="hidden sm:inline">Nueva Búsqueda</span>
                   <span className="sm:hidden">Nueva</span>
                 </Button>

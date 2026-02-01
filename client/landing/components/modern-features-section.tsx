@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  StarIcon,
-  UserGroupIcon,
-  ClockIcon,
-  SparklesIcon,
-  GiftIcon,
-  ChartBarIcon,
-} from '@heroicons/react/24/outline';
+  Star,
+  Users,
+  Clock,
+  Sparkles,
+  Gift,
+  BarChart3,
+} from 'lucide-react';
 
 interface Feature {
   icon: React.ReactNode;
@@ -19,7 +19,7 @@ interface Feature {
 const ModernFeaturesSection: React.FC = () => {
   const features: Feature[] = [
     {
-      icon: <StarIcon />,
+      icon: <Star />,
       title: 'Bien Valorados',
       description:
         'Solo recomendamos juegos con ratings altos en BoardGameGeek. Garantizamos calidad y satisfacción.',
@@ -35,7 +35,7 @@ const ModernFeaturesSection: React.FC = () => {
       iconColor: 'bg-gradient-to-r from-blue-500 to-blue-600',
     },
     {
-      icon: <ClockIcon />,
+      icon: <Clock />,
       title: 'Fáciles de Explicar y Jugar',
       description:
         'Priorizamos juegos con reglas claras y tiempo de juego razonable. Perfectos para empezar a jugar rápido.',
@@ -43,7 +43,7 @@ const ModernFeaturesSection: React.FC = () => {
       iconColor: 'bg-gradient-to-r from-emerald-500 to-teal-500',
     },
     {
-      icon: <SparklesIcon />,
+      icon: <Sparkles />,
       title: 'Recomendaciones por IA',
       description:
         'Usamos inteligencia artificial avanzada para analizar tus preferencias y encontrar el juego perfecto.',
@@ -51,7 +51,7 @@ const ModernFeaturesSection: React.FC = () => {
       iconColor: 'bg-gradient-to-r from-purple-500 to-purple-600',
     },
     {
-      icon: <GiftIcon />,
+      icon: <Gift />,
       title: 'Perfecto para Regalar',
       description:
         'Cada recomendación incluye información detallada y links directos para comprar en Amazon.',
@@ -59,7 +59,7 @@ const ModernFeaturesSection: React.FC = () => {
       iconColor: 'bg-gradient-to-r from-orange-500 to-orange-600',
     },
     {
-      icon: <ChartBarIcon />,
+      icon: <BarChart3 />,
       title: 'Datos Actualizados',
       description:
         'Base de datos sincronizada con BoardGameGeek. Ratings, precios y disponibilidad siempre actualizados.',

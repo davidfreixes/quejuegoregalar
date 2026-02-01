@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { FunnelIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { Filter, X } from 'lucide-react';
 import { ProductFilters } from '@lib/utils/chat-preferences-to-filters';
 import { ExtendedProductFilters } from '@lib/utils/product-filters';
 
@@ -112,7 +112,7 @@ export default function ProductFiltersComponent({
                 className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
                 aria-label="Cerrar filtros"
               >
-                <XMarkIcon className="w-6 h-6 text-slate-600" />
+                <X className="w-6 h-6 text-slate-600" />
               </button>
             </div>
 

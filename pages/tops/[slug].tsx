@@ -9,7 +9,7 @@ import PageHead from '@client/general/components/page-head';
 import { getSiteDomain } from '@lib/seo';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRightIcon, TrophyIcon, StarIcon } from '@heroicons/react/24/outline';
+import { ArrowRight, Trophy, Star } from 'lucide-react';
 
 const SLUG_TO_API_KEY: Record<string, string> = {
   familia: 'family',
@@ -166,7 +166,7 @@ export default function TopsSlugPage() {
                 <Link href={`${WEBSITE_NAVIGATION.CHAT}?context=pareja`}>
                   <Button variant="orange" size="lg" className="group">
                     <span>Buscar juegos para 2</span>
-                    <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
               </div>
@@ -209,7 +209,7 @@ export default function TopsSlugPage() {
                       )}
                       {game.bayesaverage != null && (
                         <span className="flex items-center gap-1 text-slate-600 text-sm font-semibold">
-                          <StarIcon className="w-4 h-4 text-yellow-500" />
+                          <Star className="w-4 h-4 text-yellow-500" />
                           {game.bayesaverage.toFixed(1)}/10
                         </span>
                       )}
@@ -228,7 +228,7 @@ export default function TopsSlugPage() {
               <Link href={WEBSITE_NAVIGATION.CHAT}>
                 <Button variant="orange" size="lg" className="group">
                   <span>Encuentra tu juego ideal</span>
-                  <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
               <Link href={WEBSITE_NAVIGATION.HOME}>
