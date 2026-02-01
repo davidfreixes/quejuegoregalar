@@ -12,6 +12,41 @@ const nextConfig: NextConfig = {
     // Incluir 320px para tarjetas/ArticleImage layout half (max-w 320px) y reducir ~36 KiB por imagen.
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 320, 384],
   },
+  webpack: (config, { isServer }) => {
+    // Optimizar tree-shaking y code splitting para el cliente
+    if (!isServer) {
+      // Mejorar code splitting separando librerías grandes en chunks individuales
+      config.optimization = {
+        ...config.optimization,
+        splitChunks: {
+          ...config.optimization.splitChunks,
+          cacheGroups: {
+            ...config.optimization.splitChunks?.cacheGroups,
+            // Separar vendor libraries grandes en chunks individuales para mejor caching
+            lucide: {
+              name: 'lucide-react',
+              test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+              priority: 20,
+              reuseExistingChunk: true,
+            },
+            radix: {
+              name: 'radix-ui',
+              test: /[\\/]node_modules[\\/]@radix-ui[\\/]/,
+              priority: 20,
+              reuseExistingChunk: true,
+            },
+            recharts: {
+              name: 'recharts',
+              test: /[\\/]node_modules[\\/]recharts[\\/]/,
+              priority: 20,
+              reuseExistingChunk: true,
+            },
+          },
+        },
+      };
+    }
+    return config;
+  },
 };
 
 export default withBundleAnalyzer(nextConfig);

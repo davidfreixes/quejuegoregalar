@@ -1,13 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Head from 'next/head';
+import React from 'react';
 import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
 import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
-import AudienceButtons from '@client/landing/components/audience-buttons';
-import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Star, Users, Gift, ArrowRight } from 'lucide-react';
@@ -21,6 +18,10 @@ import {
 } from '@lib/utils/structured-data';
 
 // Below-the-fold: cargar en chunks separados para reducir JS inicial
+const AudienceButtons = dynamic(
+  () => import('@client/landing/components/audience-buttons'),
+  { ssr: false }
+);
 const HowItWorksSection = dynamic(
   () => import('@client/landing/components/how-it-works-section'),
   { ssr: true }
@@ -51,91 +52,8 @@ const Footer = dynamic(
 );
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const checkImagesLoaded = () => {
-      const imageLoadPromises: Promise<void>[] = [];
-
-      // Verificar imágenes normales
-      const images = document.querySelectorAll('img');
-      images.forEach((img) => {
-        if (img.complete) {
-          return;
-        }
-        const promise = new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
-        });
-        imageLoadPromises.push(promise);
-      });
-
-      // Verificar imagen de fondo del hero
-      const heroBgDiv = document.querySelector('[style*="background-image"]');
-      if (heroBgDiv) {
-        const bgImage = window.getComputedStyle(heroBgDiv).backgroundImage;
-        const urlMatch = bgImage.match(/url\(['"]?([^'"]+)['"]?\)/);
-
-        if (urlMatch && urlMatch[1]) {
-          const img = new Image();
-          const promise = new Promise<void>((resolve) => {
-            if (img.complete) {
-              resolve();
-            } else {
-              img.addEventListener('load', () => resolve(), { once: true });
-              img.addEventListener('error', () => resolve(), { once: true });
-            }
-          });
-          img.src = urlMatch[1];
-          imageLoadPromises.push(promise);
-        }
-      }
-
-      // Si no hay imágenes que cargar, ocultar loader inmediatamente
-      if (imageLoadPromises.length === 0) {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      // Esperar a que todas las imágenes se carguen
-      Promise.all(imageLoadPromises).then(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-    };
-
-    // Esperar a que el DOM esté listo
-    if (document.readyState === 'complete') {
-      setTimeout(checkImagesLoaded, 150);
-    } else {
-      const handleLoad = () => {
-        setTimeout(checkImagesLoaded, 150);
-      };
-      window.addEventListener('load', handleLoad);
-
-      return () => {
-        isMounted = false;
-        window.removeEventListener('load', handleLoad);
-      };
-    }
-
-    // Timeout de seguridad: ocultar loader después de 3 segundos máximo
-    const timeout = setTimeout(() => {
-      if (isMounted) {
-        setIsLoading(false);
-      }
-    }, 3000);
-
-    return () => {
-      isMounted = false;
-      clearTimeout(timeout);
-    };
-  }, []);
+  // Eliminado el loader bloqueante para mejorar Speed Index
+  // El contenido se renderiza inmediatamente sin esperar imágenes
 
   // Generar JSON-LD para SEO
   const softwareApplicationJsonLd = generateSoftwareApplicationJsonLd();
@@ -149,37 +67,26 @@ export default function Home() {
         description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
         keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
       />
-      <Head>
-        {/* JSON-LD para SoftwareApplication (herramienta de IA) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(softwareApplicationJsonLd),
-          }}
-        />
-        {/* JSON-LD para FAQPage (preguntas frecuentes) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqPageJsonLd),
-          }}
-        />
-        {/* JSON-LD para HowTo (proceso paso a paso) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(howToJsonLd),
-          }}
-        />
-      </Head>
-      <PageLoader isLoading={isLoading} />
-      <div
-        className={`md:min-h-screen ${
-          isLoading
-            ? 'opacity-0'
-            : 'opacity-100 transition-opacity duration-300'
-        }`}
-      >
+      {/* JSON-LD movido al final para no bloquear renderizado inicial */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(softwareApplicationJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageJsonLd),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(howToJsonLd),
+        }}
+      />
+      <div className="md:min-h-screen">
         {/* Header */}
         <ModernHeader />
 
