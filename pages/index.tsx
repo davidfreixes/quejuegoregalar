@@ -1,19 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
 import Head from 'next/head';
+import dynamic from 'next/dynamic';
 import ModernHeader from '@client/landing/components/modern-header';
 import ModernHeroSection from '@client/landing/components/modern-hero-section';
 import AudienceButtons from '@client/landing/components/audience-buttons';
-import HowItWorksSection from '@client/landing/components/how-it-works-section';
-import BenefitsSection from '@client/landing/components/benefits-section';
-import ParaQuienEsSection from '@client/landing/components/para-quien-es-section';
-import TestimonialsSection from '@client/landing/components/testimonials-section';
-import FinalCTASection from '@client/landing/components/final-cta-section';
-import FAQSection, { faqs } from '@client/landing/components/faq-section';
-import BGGTopsSection from '@client/landing/components/bgg-tops-section';
-import Footer from '@client/landing/components/footer';
 import PageLoader from '@client/landing/components/page-loader';
 import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
@@ -21,11 +13,42 @@ import { StarIcon, UserGroupIcon, ClockIcon } from '@heroicons/react/24/solid';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
+import { faqs } from '@client/landing/components/faq-section-data';
 import {
   generateSoftwareApplicationJsonLd,
   generateFAQPageJsonLd,
   generateHowToJsonLd,
 } from '@lib/utils/structured-data';
+
+// Below-the-fold: cargar en chunks separados para reducir JS inicial
+const HowItWorksSection = dynamic(
+  () => import('@client/landing/components/how-it-works-section'),
+  { ssr: true }
+);
+const BenefitsSection = dynamic(
+  () => import('@client/landing/components/benefits-section'),
+  { ssr: true }
+);
+const ParaQuienEsSection = dynamic(
+  () => import('@client/landing/components/para-quien-es-section'),
+  { ssr: true }
+);
+const BGGTopsSection = dynamic(
+  () => import('@client/landing/components/bgg-tops-section'),
+  { ssr: true }
+);
+const FAQSection = dynamic(
+  () => import('@client/landing/components/faq-section'),
+  { ssr: true }
+);
+const FinalCTASection = dynamic(
+  () => import('@client/landing/components/final-cta-section'),
+  { ssr: true }
+);
+const Footer = dynamic(
+  () => import('@client/landing/components/footer'),
+  { ssr: true }
+);
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
