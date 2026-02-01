@@ -165,45 +165,45 @@ export default function Home() {
 
                 {/* Línea de separación */}
                 <div className="border-t border-slate-300/60 my-3 sm:my-5 h-px"></div>
-
-                {/* Features Section - 3 características */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 min-h-[420px] md:min-h-[140px]">
-                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                      <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
-                    </div>
-                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                      Bien valorados
-                    </p>
-                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                      Todos los juegos tienen más de un 6 en la BGG.
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                      <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />
-                    </div>
-                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                      Para todos
-                    </p>
-                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                      Funciona para cualquier tipo de jugador
-                    </p>
-                  </div>
-                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                      <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />
-                    </div>
-                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                      Para cualquier ocasión
-                    </p>
-                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                      Cumpleaños, Navidad o una sorpresa inesperada
-                    </p>
-                  </div>
-                </div>
               </>
             )}
+
+            {/* Features Section - 3 características - Siempre renderizado para prevenir CLS */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 h-[420px] md:h-[140px]">
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  {showContent && <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />}
+                </div>
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
+                  {showContent ? 'Bien valorados' : '\u00A0'}
+                </p>
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
+                  {showContent ? 'Todos los juegos tienen más de un 6 en la BGG.' : '\u00A0'}
+                </p>
+              </div>
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  {showContent && <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />}
+                </div>
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
+                  {showContent ? 'Para todos' : '\u00A0'}
+                </p>
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
+                  {showContent ? 'Funciona para cualquier tipo de jugador' : '\u00A0'}
+                </p>
+              </div>
+              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  {showContent && <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />}
+                </div>
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
+                  {showContent ? 'Para cualquier ocasión' : '\u00A0'}
+                </p>
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
+                  {showContent ? 'Cumpleaños, Navidad o una sorpresa inesperada' : '\u00A0'}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
