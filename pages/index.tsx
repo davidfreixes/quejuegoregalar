@@ -77,6 +77,9 @@ export default function Home() {
   // Eliminado el loader bloqueante para mejorar Speed Index
   // El contenido se renderiza inmediatamente sin esperar imágenes
 
+  // Estado para controlar visibilidad del texto y permitir que imagen hero sea LCP
+  const [showContent, setShowContent] = React.useState(false);
+
   // Generar JSON-LD para SEO - lazy para no bloquear renderizado inicial
   const [jsonLdScripts, setJsonLdScripts] = React.useState<{
     software: object;
@@ -85,12 +88,20 @@ export default function Home() {
   } | null>(null);
 
   React.useEffect(() => {
+    // Retrasar renderizado del texto para permitir que imagen hero sea LCP
+    // Usar requestIdleCallback o setTimeout para no bloquear
+    const timer = setTimeout(() => {
+      setShowContent(true);
+    }, 100); // Pequeño delay para permitir que imagen se renderice primero
+
     // Generar JSON-LD después del primer render para no bloquear Speed Index
     setJsonLdScripts({
       software: generateSoftwareApplicationJsonLd(),
       faq: generateFAQPageJsonLd(faqs),
       howTo: generateHowToJsonLd(),
     });
+
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -117,7 +128,7 @@ export default function Home() {
               fetchPriority="high"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1024px"
               className="object-cover object-center"
-              quality={55}
+              quality={45}
               loading="eager"
               unoptimized={false}
               placeholder="blur"
@@ -128,63 +139,71 @@ export default function Home() {
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
           {/* Renderizado después de la imagen para no interferir con LCP */}
           <div className="relative w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 min-h-[680px] sm:min-h-[450px] md:min-h-[500px]" style={{ zIndex: 10 }}>
-            {/* Título - renderizado después de la imagen usando dynamic import */}
-            <ModernHeroSection />
+            {/* Título - renderizado después de la imagen para permitir que imagen hero sea LCP */}
+            {showContent ? (
+              <ModernHeroSection />
+            ) : (
+              <div className="text-center min-h-[140px] sm:min-h-[200px] md:min-h-[180px]" aria-hidden="true" />
+            )}
 
             {/* Botón Empezar - Centrado */}
-            <div className="flex justify-center mb-3 sm:mb-6">
-              <Link href={WEBSITE_NAVIGATION.CHAT} className="w-full md:w-auto">
-                <Button variant="orange" size="lg" className="w-full md:w-auto text-sm sm:text-base">
-                  <span>Empezar</span>
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                </Button>
-              </Link>
-            </div>
-
-            {/* Audience Buttons - Justo debajo del botón */}
-            <div className="mb-3 sm:mb-6 min-h-[50px] sm:min-h-[60px]">
-              <AudienceButtons />
-            </div>
-
-            {/* Línea de separación */}
-            <div className="border-t border-slate-300/60 my-3 sm:my-5 h-px"></div>
-
-            {/* Features Section - 3 características */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 min-h-[420px] md:min-h-[140px]">
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                  <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
+            {showContent && (
+              <>
+                <div className="flex justify-center mb-3 sm:mb-6">
+                  <Link href={WEBSITE_NAVIGATION.CHAT} className="w-full md:w-auto">
+                    <Button variant="orange" size="lg" className="w-full md:w-auto text-sm sm:text-base">
+                      <span>Empezar</span>
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </Button>
+                  </Link>
                 </div>
-                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                  Bien valorados
-                </p>
-                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                  Todos los juegos tienen más de un 6 en la BGG.
-                </p>
-              </div>
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                  <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />
+
+                {/* Audience Buttons - Justo debajo del botón */}
+                <div className="mb-3 sm:mb-6 min-h-[50px] sm:min-h-[60px]">
+                  <AudienceButtons />
                 </div>
-                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                  Para todos
-                </p>
-                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                  Funciona para cualquier tipo de jugador
-                </p>
-              </div>
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
-                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
-                  <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />
+
+                {/* Línea de separación */}
+                <div className="border-t border-slate-300/60 my-3 sm:my-5 h-px"></div>
+
+                {/* Features Section - 3 características */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 min-h-[420px] md:min-h-[140px]">
+                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
+                      <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
+                    </div>
+                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
+                      Bien valorados
+                    </p>
+                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
+                      Todos los juegos tienen más de un 6 en la BGG.
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
+                      <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />
+                    </div>
+                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
+                      Para todos
+                    </p>
+                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
+                      Funciona para cualquier tipo de jugador
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+                    <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-fit h-fit shrink-0">
+                      <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />
+                    </div>
+                    <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
+                      Para cualquier ocasión
+                    </p>
+                    <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
+                      Cumpleaños, Navidad o una sorpresa inesperada
+                    </p>
+                  </div>
                 </div>
-                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center">
-                  Para cualquier ocasión
-                </p>
-                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight">
-                  Cumpleaños, Navidad o una sorpresa inesperada
-                </p>
-              </div>
-            </div>
+              </>
+            )}
           </div>
         </div>
 
