@@ -172,35 +172,35 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 h-[420px] md:h-[140px]">
               <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
-                  {showContent && <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />}
+                  <Star className={`h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current transition-opacity duration-200 ${showContent ? 'opacity-100' : 'opacity-0'}`} />
                 </div>
                 <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
-                  {showContent ? 'Bien valorados' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Bien valorados</span>
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  {showContent ? 'Todos los juegos tienen más de un 6 en la BGG.' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Todos los juegos tienen más de un 6 en la BGG.</span>
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
-                  {showContent && <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />}
+                  <Users className={`h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current transition-opacity duration-200 ${showContent ? 'opacity-100' : 'opacity-0'}`} />
                 </div>
                 <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
-                  {showContent ? 'Para todos' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Para todos</span>
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  {showContent ? 'Funciona para cualquier tipo de jugador' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Funciona para cualquier tipo de jugador</span>
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
-                  {showContent && <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />}
+                  <Gift className={`h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current transition-opacity duration-200 ${showContent ? 'opacity-100' : 'opacity-0'}`} />
                 </div>
                 <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
-                  {showContent ? 'Para cualquier ocasión' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Para cualquier ocasión</span>
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  {showContent ? 'Cumpleaños, Navidad o una sorpresa inesperada' : '\u00A0'}
+                  <span className={showContent ? 'opacity-100' : 'opacity-0'}>Cumpleaños, Navidad o una sorpresa inesperada</span>
                 </p>
               </div>
             </div>
