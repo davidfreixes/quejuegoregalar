@@ -145,7 +145,7 @@ export default function Home() {
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
           {/* Renderizado después de la imagen para no interferir con LCP */}
-          <div className="relative w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 h-[680px] sm:h-[450px] md:h-[500px]" style={{ zIndex: 10 }}>
+          <div className="relative w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 h-[1000px] sm:h-[450px] md:h-[530px]" style={{ zIndex: 10 }}>
             {/* Título - renderizado inmediatamente con altura fija */}
             <ModernHeroSection />
 
@@ -168,8 +168,8 @@ export default function Home() {
             <div className="border-t border-slate-300/60 my-3 sm:my-5 h-px"></div>
 
             {/* Features Section - 3 características - Dimensiones fijas para prevenir CLS */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5 h-[420px] md:h-[140px]">
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 sm:gap-5 h-[330px] md:h-[140px] mt-[170px] sm:mt-0">
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
                   <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
                 </div>
@@ -180,7 +180,7 @@ export default function Home() {
                   Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
                   <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />
                 </div>
@@ -191,7 +191,7 @@ export default function Home() {
                   Funciona para cualquier tipo de jugador
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group h-[140px] sm:h-[120px]">
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
                 <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
                   <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>

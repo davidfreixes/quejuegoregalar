@@ -8,7 +8,7 @@ export default function Document() {
         <meta name="google-site-verification" content="AF-hE_N0vapUf2NXZ3DPFPDNGIKfXXPO9DOKpxEib1k" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/favicon.ico" />
-
+        
         {/* Preload imagen hero crítica para mejorar LCP - optimizado por tamaño */}
         <link
           rel="preload"
@@ -28,7 +28,7 @@ export default function Document() {
         {/* Preconnect a dominio propio para mejorar carga de imágenes */}
         <link rel="preconnect" href="/" />
         <link rel="dns-prefetch" href="/" />
-
+        
         {/* Resource hints para recursos externos */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
