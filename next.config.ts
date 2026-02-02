@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
     // Eliminado 828px para evitar tamaño intermedio innecesario
     deviceSizes: [640, 1024],
     // Configurar calidades permitidas para optimización de imágenes
-    qualities: [45, 50, 55, 60, 65, 75],
+    qualities: [40, 45, 50, 55, 60, 65, 75],
   },
   webpack: (config, { isServer }) => {
     // Optimizar tree-shaking y code splitting para el cliente
