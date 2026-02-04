@@ -37,7 +37,18 @@ const PageHead = ({
     const siteName = getSiteName();
 
     // Construir la URL completa si no se proporciona
-    const canonicalUrl = fullUrl || `${siteDomain}${router.asPath}`;
+    // Normalizar la URL canónica:
+    // - Usar router.pathname en lugar de router.asPath para evitar query strings
+    // - Para la página principal, usar URL sin trailing slash
+    // - Eliminar trailing slashes de otras rutas también
+    let canonicalPath = fullUrl;
+    if (!canonicalPath) {
+        const pathname = router.pathname || router.asPath.split('?')[0];
+        // Normalizar: eliminar trailing slash excepto para rutas que no sean la raíz
+        const normalizedPath = pathname === '/' ? '' : pathname.replace(/\/$/, '');
+        canonicalPath = `${siteDomain}${normalizedPath}`;
+    }
+    const canonicalUrl = canonicalPath;
 
     // Construir la URL de la imagen Open Graph
     const ogImageUrl = openGraphImage?.url

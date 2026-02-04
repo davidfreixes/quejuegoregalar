@@ -11,6 +11,7 @@ import {
   generateFAQPageJsonLd,
   generateHowToJsonLd,
 } from '@lib/utils/structured-data';
+import { getSiteDomain } from '@lib/seo';
 
 // PageHead dinámico para reducir JS inicial y mejorar Speed Index
 const PageHead = dynamic(
@@ -117,6 +118,7 @@ export default function Home() {
         title="Qué Juego de Mesa Regalar 2026 | Recomendaciones con IA en 1 Minuto"
         description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
         keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        fullUrl={getSiteDomain()}
       />
       <div className="md:min-h-screen">
         {/* Header */}
