@@ -162,6 +162,7 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
   if (isLoading) {
     return (
       <section
+        id="tops-bgg"
         className={`py-16 md:py-24 ${className}`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
@@ -176,6 +177,7 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
 
   return (
     <section
+      id="tops-bgg"
       className={`py-16 md:py-24 ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">

@@ -5,13 +5,33 @@ import Link from 'next/link';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
 import PageHead from '@client/general/components/page-head';
+import GameInfoModal from '@client/board-games/components/game-info-modal';
 import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRight, Trophy, Star, TrophyIcon } from 'lucide-react';
+import { ArrowRight, Star, TrophyIcon, Info } from 'lucide-react';
 
 const preset = getOGPreset('top10');
+
+/** Reemplaza el nombre del juego (con o sin comillas) por versión en negrita sin comillas */
+function renderWithBoldGame(text: string, gameName: string) {
+  if (!gameName || !text) return text;
+  const escaped = gameName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const quoteChars = '"\'"\u201C\u201D\u2018\u2019'; // comillas rectas y curvas
+  const regex = new RegExp(`[${quoteChars}]*${escaped}[${quoteChars}]*`, 'g');
+  const parts: (string | React.ReactNode)[] = [];
+  let lastIndex = 0;
+  let match;
+  let key = 0;
+  while ((match = regex.exec(text)) !== null) {
+    parts.push(text.slice(lastIndex, match.index));
+    parts.push(<strong key={key++}>{gameName}</strong>);
+    lastIndex = regex.lastIndex;
+  }
+  parts.push(text.slice(lastIndex));
+  return parts;
+}
 
 interface TopGame {
   id: number;
@@ -25,6 +45,12 @@ interface TopGame {
 export default function Top10JuegosMesa2026Page() {
   const [games, setGames] = useState<TopGame[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [modalGame, setModalGame] = useState<TopGame | null>(null);
+  const [gameInfo, setGameInfo] = useState<string | null>(null);
+  const [infoLoading, setInfoLoading] = useState(false);
+  const [infoError, setInfoError] = useState<string | null>(null);
+
+  const [infoCache, setInfoCache] = useState<Record<number, string>>({});
 
   useEffect(() => {
     const fetchTops = async () => {
@@ -42,6 +68,45 @@ export default function Top10JuegosMesa2026Page() {
     };
     fetchTops();
   }, []);
+
+  const handleSaberMas = async (game: TopGame) => {
+    if (infoCache[game.id]) {
+      setGameInfo(infoCache[game.id]);
+      setModalGame(game);
+      setInfoError(null);
+      return;
+    }
+    setModalGame(game);
+    setGameInfo(null);
+    setInfoError(null);
+    setInfoLoading(true);
+    try {
+      const res = await fetch('/api/board-games/info', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: game.name, id: game.id }),
+      });
+      const data = await res.json();
+      if (data.success && data.info) {
+        setGameInfo(data.info);
+        setInfoCache((prev) => ({ ...prev, [game.id]: data.info }));
+      } else {
+        setInfoError(
+          data.error || 'No se pudo cargar la información. Inténtalo más tarde.'
+        );
+      }
+    } catch {
+      setInfoError('No se pudo cargar la información. Inténtalo más tarde.');
+    } finally {
+      setInfoLoading(false);
+    }
+  };
+
+  const closeModal = () => {
+    setModalGame(null);
+    setGameInfo(null);
+    setInfoError(null);
+  };
 
   return (
     <>
@@ -114,6 +179,14 @@ export default function Top10JuegosMesa2026Page() {
                           {game.bayesaverage.toFixed(1)}/10
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => handleSaberMas(game)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-orange-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <Info className="w-4 h-4" />
+                        Saber más
+                      </button>
                     </div>
                   </li>
                 ))}
@@ -138,7 +211,7 @@ export default function Top10JuegosMesa2026Page() {
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link href={WEBSITE_NAVIGATION.HOME}>
+              <Link href={`${WEBSITE_NAVIGATION.HOME}#tops-bgg`}>
                 <Button variant="outline" size="lg">
                   Ver todos los tops
                 </Button>
@@ -148,6 +221,39 @@ export default function Top10JuegosMesa2026Page() {
         </main>
         <Footer />
       </div>
+
+      <GameInfoModal
+        isOpen={!!modalGame}
+        onClose={closeModal}
+        title={modalGame?.name ?? ''}
+      >
+        {infoLoading ? (
+          <div className="flex justify-center py-8">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-500" />
+          </div>
+        ) : infoError ? (
+          <p className="text-slate-600">{infoError}</p>
+        ) : gameInfo ? (
+          <div className="space-y-5">
+            <div className="space-y-4 text-slate-700 leading-relaxed">
+              {gameInfo.split(/\n\n+/).map((paragraph, i) => (
+                <p key={i} className="text-base">
+                  {renderWithBoldGame(paragraph.trim(), modalGame?.name ?? '')}
+                </p>
+              ))}
+            </div>
+            <div className="pt-4 border-t border-slate-200">
+              <Link
+                href={WEBSITE_NAVIGATION.CHAT}
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all shadow-md hover:shadow-lg"
+              >
+                <span>Chatea con la IA para más recomendaciones</span>
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+        ) : null}
+      </GameInfoModal>
     </>
   );
 }
