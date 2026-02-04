@@ -88,6 +88,12 @@ body {
   padding: 0;
 }
 
+/* Optimización de fuentes para mejorar FCP y LCP */
+@font-face {
+  font-family: system-ui;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
 }

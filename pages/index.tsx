@@ -1,26 +1,50 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import Head from 'next/head';
+import React from 'react';
 import NextImage from 'next/image';
 import dynamic from 'next/dynamic';
-import ModernHeader from '@client/landing/components/modern-header';
-import ModernHeroSection from '@client/landing/components/modern-hero-section';
-import AudienceButtons from '@client/landing/components/audience-buttons';
-import PageLoader from '@client/landing/components/page-loader';
-import PageHead from '@client/general/components/page-head';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
-import { Star, Users, Gift, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { Button } from '@tailwind/components/ui/button';
 import { faqs } from '@client/landing/components/faq-section-data';
 import {
   generateSoftwareApplicationJsonLd,
   generateFAQPageJsonLd,
   generateHowToJsonLd,
 } from '@lib/utils/structured-data';
+import { getSiteDomain } from '@lib/seo';
+
+// PageHead dinámico para reducir JS inicial y mejorar Speed Index
+const PageHead = dynamic(
+  () => import('@client/general/components/page-head'),
+  { ssr: true }
+);
+
+// Iconos de lucide-react - mantener import estático pero optimizado en bundle
+import { Star, Users, Gift, ArrowRight } from 'lucide-react';
+
+// Button component dinámico para reducir JS inicial
+const Button = dynamic(
+  () => import('@tailwind/components/ui/button').then(mod => ({ default: mod.Button })),
+  { ssr: true }
+);
+
+// Header dinámico para reducir JS inicial y mejorar Speed Index
+const ModernHeader = dynamic(
+  () => import('@client/landing/components/modern-header'),
+  { ssr: true }
+);
+
+// ModernHeroSection dinámico para retrasar renderizado y permitir que imagen hero sea LCP
+const ModernHeroSection = dynamic(
+  () => import('@client/landing/components/modern-hero-section'),
+  { ssr: true }
+);
 
 // Below-the-fold: cargar en chunks separados para reducir JS inicial
+const AudienceButtons = dynamic(
+  () => import('@client/landing/components/audience-buttons'),
+  { ssr: false }
+);
 const HowItWorksSection = dynamic(
   () => import('@client/landing/components/how-it-works-section'),
   { ssr: true }
@@ -51,96 +75,42 @@ const Footer = dynamic(
 );
 
 export default function Home() {
-  const [isLoading, setIsLoading] = useState(true);
+  // Eliminado el loader bloqueante para mejorar Speed Index
+  // El contenido se renderiza inmediatamente sin esperar imágenes
 
-  useEffect(() => {
-    let isMounted = true;
+  // Estado para controlar visibilidad del texto y permitir que imagen hero sea LCP
+  const [showContent, setShowContent] = React.useState(false);
 
-    const checkImagesLoaded = () => {
-      const imageLoadPromises: Promise<void>[] = [];
+  // Generar JSON-LD para SEO - lazy para no bloquear renderizado inicial
+  const [jsonLdScripts, setJsonLdScripts] = React.useState<{
+    software: object;
+    faq: object;
+    howTo: object;
+  } | null>(null);
 
-      // Verificar imágenes normales
-      const images = document.querySelectorAll('img');
-      images.forEach((img) => {
-        if (img.complete) {
-          return;
-        }
-        const promise = new Promise<void>((resolve) => {
-          img.addEventListener('load', () => resolve(), { once: true });
-          img.addEventListener('error', () => resolve(), { once: true });
+  React.useEffect(() => {
+    // Generar JSON-LD en idle callback para no bloquear renderizado
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const idleId = requestIdleCallback(() => {
+        setJsonLdScripts({
+          software: generateSoftwareApplicationJsonLd(),
+          faq: generateFAQPageJsonLd(faqs),
+          howTo: generateHowToJsonLd(),
         });
-        imageLoadPromises.push(promise);
       });
-
-      // Verificar imagen de fondo del hero
-      const heroBgDiv = document.querySelector('[style*="background-image"]');
-      if (heroBgDiv) {
-        const bgImage = window.getComputedStyle(heroBgDiv).backgroundImage;
-        const urlMatch = bgImage.match(/url\(['"]?([^'"]+)['"]?\)/);
-
-        if (urlMatch && urlMatch[1]) {
-          const img = new Image();
-          const promise = new Promise<void>((resolve) => {
-            if (img.complete) {
-              resolve();
-            } else {
-              img.addEventListener('load', () => resolve(), { once: true });
-              img.addEventListener('error', () => resolve(), { once: true });
-            }
-          });
-          img.src = urlMatch[1];
-          imageLoadPromises.push(promise);
-        }
-      }
-
-      // Si no hay imágenes que cargar, ocultar loader inmediatamente
-      if (imageLoadPromises.length === 0) {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-        return;
-      }
-
-      // Esperar a que todas las imágenes se carguen
-      Promise.all(imageLoadPromises).then(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-    };
-
-    // Esperar a que el DOM esté listo
-    if (document.readyState === 'complete') {
-      setTimeout(checkImagesLoaded, 150);
+      return () => cancelIdleCallback(idleId);
     } else {
-      const handleLoad = () => {
-        setTimeout(checkImagesLoaded, 150);
-      };
-      window.addEventListener('load', handleLoad);
-
-      return () => {
-        isMounted = false;
-        window.removeEventListener('load', handleLoad);
-      };
+      // Fallback para navegadores sin requestIdleCallback
+      const timer = setTimeout(() => {
+        setJsonLdScripts({
+          software: generateSoftwareApplicationJsonLd(),
+          faq: generateFAQPageJsonLd(faqs),
+          howTo: generateHowToJsonLd(),
+        });
+      }, 1000);
+      return () => clearTimeout(timer);
     }
-
-    // Timeout de seguridad: ocultar loader después de 3 segundos máximo
-    const timeout = setTimeout(() => {
-      if (isMounted) {
-        setIsLoading(false);
-      }
-    }, 3000);
-
-    return () => {
-      isMounted = false;
-      clearTimeout(timeout);
-    };
   }, []);
-
-  // Generar JSON-LD para SEO
-  const softwareApplicationJsonLd = generateSoftwareApplicationJsonLd();
-  const faqPageJsonLd = generateFAQPageJsonLd(faqs);
-  const howToJsonLd = generateHowToJsonLd();
 
   return (
     <>
@@ -148,110 +118,89 @@ export default function Home() {
         title="Qué Juego de Mesa Regalar 2026 | Recomendaciones con IA en 1 Minuto"
         description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
         keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        fullUrl={getSiteDomain()}
       />
-      <Head>
-        {/* JSON-LD para SoftwareApplication (herramienta de IA) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(softwareApplicationJsonLd),
-          }}
-        />
-        {/* JSON-LD para FAQPage (preguntas frecuentes) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(faqPageJsonLd),
-          }}
-        />
-        {/* JSON-LD para HowTo (proceso paso a paso) */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(howToJsonLd),
-          }}
-        />
-      </Head>
-      <PageLoader isLoading={isLoading} />
-      <div
-        className={`md:min-h-screen ${
-          isLoading
-            ? 'opacity-0'
-            : 'opacity-100 transition-opacity duration-300'
-        }`}
-      >
+      <div className="md:min-h-screen">
         {/* Header */}
         <ModernHeader />
 
         {/* Hero Section - Título y Chat con imagen de fondo */}
-        <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-3 sm:px-4 py-6 sm:py-8 pt-16 sm:pt-20">
+        <div className="relative max-h-[900px] md:min-h-dvh flex flex-col items-center justify-center px-2 sm:px-4 py-4 sm:py-8 pt-16 sm:pt-20">
           {/* Fondo optimizado (Next Image: WebP, tamaños responsive, ~300–500 KiB en vez de 3.5 MiB) */}
-          <div className="absolute inset-0">
+          {/* Imagen hero renderizada primero y de forma independiente para ser el LCP */}
+          <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
             <NextImage
               src="/img/hero.jpg"
-              alt=""
+              alt="Hero background"
               fill
               priority
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 1920px"
+              fetchPriority="high"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1024px"
               className="object-cover object-center"
+              quality={40}
+              loading="eager"
+              unoptimized={false}
+              placeholder="blur"
+              blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
             />
             <div className="absolute inset-0 bg-gradient-to-br from-white/70 via-white/60 to-white/70 backdrop-blur-lg" />
           </div>
           {/* Contenedor principal con glassmorphism - compacto y centrado */}
-          <div className="relative z-10 w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 border border-white/50">
-            {/* Título */}
-            <ModernHeroSection className="mb-4 sm:mb-6" />
+          {/* Renderizado después de la imagen para no interferir con LCP */}
+          <div className="relative w-full max-w-4xl bg-white/40 backdrop-blur-xl rounded-lg sm:rounded-2xl shadow-2xl p-3 sm:p-6 md:p-8 border border-white/50 h-[1000px] sm:h-[450px] md:h-[530px]" style={{ zIndex: 10 }}>
+            {/* Título - renderizado inmediatamente con altura fija */}
+            <ModernHeroSection />
 
             {/* Botón Empezar - Centrado */}
-            <div className="flex justify-center mb-4 sm:mb-6">
+            <div className="flex justify-center mb-3 sm:mb-6 h-10 sm:h-12">
               <Link href={WEBSITE_NAVIGATION.CHAT} className="w-full md:w-auto">
-                <Button variant="orange" size="lg" className="w-full md:w-auto">
+                <Button variant="orange" size="lg" className="w-full md:w-auto text-sm sm:text-base">
                   <span>Empezar</span>
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </Button>
               </Link>
             </div>
 
             {/* Audience Buttons - Justo debajo del botón */}
-            <div className="mb-4 sm:mb-6">
+            <div className="mb-3 sm:mb-6 h-[50px] sm:h-[60px]">
               <AudienceButtons />
             </div>
 
             {/* Línea de separación */}
-            <div className="border-t border-slate-300/60 my-4 sm:my-5"></div>
+            <div className="border-t border-slate-300/60 my-3 sm:my-5 h-px"></div>
 
-            {/* Features Section - 3 características */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <Star className="h-6 w-6 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
+            {/* Features Section - 3 características - Dimensiones fijas para prevenir CLS */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 sm:gap-5 h-[330px] md:h-[140px] mt-[170px] sm:mt-0">
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-yellow-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  <Star className="h-5 w-5 sm:h-7 sm:w-7 text-yellow-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
                   Bien valorados
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
                   Todos los juegos tienen más de un 6 en la BGG.
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-blue-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <Users className="h-6 w-6 sm:h-7 sm:w-7 text-blue-600 fill-current" />
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-blue-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  <Users className="h-5 w-5 sm:h-7 sm:w-7 text-blue-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
                   Para todos
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
                   Funciona para cualquier tipo de jugador
                 </p>
               </div>
-              <div className="flex flex-col items-center text-center group">
-                <div className="p-2 rounded-xl bg-orange-100/80 backdrop-blur-sm mb-2 sm:mb-3 group-hover:scale-110 transition-transform">
-                  <Gift className="h-6 w-6 sm:h-7 sm:w-7 text-orange-600 fill-current" />
+              <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
+                <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-orange-100/80 backdrop-blur-sm mb-1.5 sm:mb-3 group-hover:scale-110 transition-transform w-[40px] h-[40px] sm:w-[48px] sm:h-[48px] flex items-center justify-center shrink-0">
+                  <Gift className="h-5 w-5 sm:h-7 sm:w-7 text-orange-600 fill-current" />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm sm:text-base">
+                <p className="text-slate-800 font-semibold text-xs sm:text-base h-5 sm:h-6 flex items-center justify-center w-full">
                   Para cualquier ocasión
                 </p>
-                <p className="text-slate-600 text-xs mt-1 px-2">
+                <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
                   Cumpleaños, Navidad o una sorpresa inesperada
                 </p>
               </div>
@@ -286,6 +235,29 @@ export default function Home() {
           <Footer />
         </div>
       </div>
+      {/* JSON-LD cargado después del primer render para no bloquear Speed Index */}
+      {jsonLdScripts && (
+        <>
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.software),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.faq),
+            }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify(jsonLdScripts.howTo),
+            }}
+          />
+        </>
+      )}
     </>
   );
 }
