@@ -43,10 +43,11 @@ export default async function handler(
     const limit = parseInt((req.query.limit as string) || '10', 10);
 
     // Top General (por rank)
+    // Usar neq true para incluir is_expansion false y null (evitar excluir juegos sin valor)
     const generalTop = await boardGamesService.getMany({
       filters: [
         { column: 'rank', operator: 'not.is', value: null },
-        { column: 'is_expansion', operator: 'eq', value: false },
+        { column: 'is_expansion', operator: 'neq', value: true },
       ],
       limit,
       orderBy: { column: 'rank', ascending: true },
@@ -154,21 +155,18 @@ export default async function handler(
         }));
     };
 
-    // Validar que el top general tenga toda la información necesaria
-    // Excluir juegos con rating 0 o sin nota válida
+    // Validar que el top general tenga la información mínima necesaria
+    // Excluir juegos con rating 0 o sin nota válida; yearpublished es opcional (la UI lo maneja)
     const validateGeneralTop = (games: any[]): TopBoardGame[] => {
       return games
         .filter(
           (game) =>
             game.name &&
-            game.rank !== null &&
+            game.rank != null &&
             game.rank > 0 &&
-            game.bayesaverage !== null &&
-            game.bayesaverage !== undefined &&
+            game.bayesaverage != null &&
             typeof game.bayesaverage === 'number' &&
-            game.bayesaverage > 0 && // Excluir ratings de 0.00
-            game.yearpublished !== null &&
-            game.yearpublished !== undefined
+            game.bayesaverage > 0 // Excluir ratings de 0.00
         )
         .map((game) => ({
           id: game.id,
@@ -180,13 +178,27 @@ export default async function handler(
         }));
     };
 
-    const validatedGeneral = generalTop.data
+    let validatedGeneral = generalTop.data
       ? validateGeneralTop(generalTop.data)
       : [];
 
+    // Fallback: si general está vacío pero strategy tiene datos, usar strategy (top global suele coincidir)
+    if (validatedGeneral.length === 0) {
+      const strategyData = mapWithCategoryRank(
+        strategyTop.data || [],
+        'strategygames_rank'
+      );
+      if (strategyData.length > 0) {
+        validatedGeneral = strategyData.slice(0, limit).map((g) => ({
+          ...g,
+          categoryRank: g.rank,
+        }));
+      }
+    }
+
     return res.status(200).json({
       success: true,
-      // Solo incluir general si tiene datos válidos
+      // Siempre incluir general si hay datos (validados o fallback)
       ...(validatedGeneral.length > 0 && { general: validatedGeneral }),
       family: mapWithCategoryRank(familyTop.data || [], 'familygames_rank'),
       strategy: mapWithCategoryRank(strategyTop.data || [], 'strategygames_rank'),
