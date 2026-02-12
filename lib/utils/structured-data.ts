@@ -143,31 +143,25 @@ export function generateProductJsonLd(
 }
 
 /**
- * Genera JSON-LD para la herramienta de IA (SoftwareApplication)
- * Útil para la página principal o páginas de información
+ * Nodo SoftwareApplication para @graph (sin @context). Incluye @id y author por @id.
  */
-export function generateSoftwareApplicationJsonLd() {
-  const siteDomain = getSiteDomain();
-
+export function getSoftwareApplicationNode(baseUrl?: string) {
+  const siteDomain = baseUrl ?? getSiteDomain();
   return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    '@type': 'SoftwareApplication' as const,
+    '@id': `${siteDomain}/#software`,
     name: 'QueJuegoRegalar',
     applicationCategory: 'WebApplication',
     operatingSystem: 'Web',
     offers: {
-      '@type': 'Offer',
+      '@type': 'Offer' as const,
       price: '0',
       priceCurrency: 'EUR',
     },
     description:
       'Herramienta de inteligencia artificial que ayuda a encontrar el juego de mesa perfecto para regalar mediante recomendaciones personalizadas basadas en edad, gustos y preferencias.',
     url: siteDomain,
-    author: {
-      '@type': 'Organization',
-      name: 'QueJuegoRegalar',
-      url: siteDomain,
-    },
+    author: { '@id': `${siteDomain}/#organization` },
     featureList: [
       'Recomendaciones personalizadas con IA',
       'Búsqueda por edad, jugadores y preferencias',
@@ -176,9 +170,29 @@ export function generateSoftwareApplicationJsonLd() {
       'Interfaz conversacional intuitiva',
     ],
     aggregateRating: {
-      '@type': 'AggregateRating',
+      '@type': 'AggregateRating' as const,
       ratingValue: '4.5',
       ratingCount: '100',
+    },
+  };
+}
+
+/**
+ * Genera JSON-LD para la herramienta de IA (SoftwareApplication)
+ * Útil para la página principal o páginas de información (standalone con @context)
+ */
+export function generateSoftwareApplicationJsonLd() {
+  const siteDomain = getSiteDomain();
+  const node = getSoftwareApplicationNode(siteDomain);
+  const { '@id': _id, ...rest } = node;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    ...rest,
+    author: {
+      '@type': 'Organization',
+      name: 'QueJuegoRegalar',
+      url: siteDomain,
     },
   };
 }
@@ -192,21 +206,85 @@ export interface FAQItem {
 }
 
 /**
+ * Nodo FAQPage para @graph (sin @context). Incluye @id.
+ */
+export function getFAQPageNode(faqs: FAQItem[], baseUrl?: string) {
+  const siteDomain = baseUrl ?? getSiteDomain();
+  return {
+    '@type': 'FAQPage' as const,
+    '@id': `${siteDomain}/#faq`,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question' as const,
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer' as const,
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
+/**
  * Genera JSON-LD estructurado para FAQPage (FAQ Schema)
  * Mejora el SEO y permite rich snippets en Google
  */
 export function generateFAQPageJsonLd(faqs: FAQItem[]) {
+  const node = getFAQPageNode(faqs);
+  const { '@id': _id, ...rest } = node;
   return {
     '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map((faq) => ({
-      '@type': 'Question',
-      name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
+    ...rest,
+  };
+}
+
+/**
+ * Nodo HowTo para @graph (sin @context). Incluye @id.
+ */
+export function getHowToNode(baseUrl?: string) {
+  const siteDomain = baseUrl ?? getSiteDomain();
+  return {
+    '@type': 'HowTo' as const,
+    '@id': `${siteDomain}/#howto`,
+    name: 'Cómo encontrar el juego de mesa perfecto para regalar',
+    description:
+      'Guía paso a paso para encontrar el juego de mesa ideal usando inteligencia artificial y recomendaciones personalizadas.',
+    image: `${siteDomain}/img/og-image.jpg`,
+    totalTime: 'PT1M', // 1 minuto en formato ISO 8601
+    estimatedCost: {
+      '@type': 'MonetaryAmount' as const,
+      currency: 'EUR',
+      value: '0',
+    },
+    step: [
+      {
+        '@type': 'HowToStep' as const,
+        position: 1,
+        name: 'Responde 5 preguntas',
+        text: 'Cuéntanos sobre la persona, edad, número de jugadores y preferencias. El proceso es rápido y sencillo.',
+        image: `${siteDomain}/img/og-image.jpg`,
       },
-    })),
+      {
+        '@type': 'HowToStep' as const,
+        position: 2,
+        name: 'IA analiza y recomienda',
+        text: 'Nuestra inteligencia artificial analiza miles de juegos de BoardGameGeek y encuentra los perfectos para ti.',
+        image: `${siteDomain}/img/og-image.jpg`,
+      },
+      {
+        '@type': 'HowToStep' as const,
+        position: 3,
+        name: 'Recibe recomendaciones',
+        text: 'Obtén una lista personalizada de juegos ordenados por rating, con toda la información que necesitas.',
+        image: `${siteDomain}/img/og-image.jpg`,
+      },
+      {
+        '@type': 'HowToStep' as const,
+        position: 4,
+        name: 'Compra directamente',
+        text: 'Cada recomendación incluye links directos a Amazon para comprar el juego perfecto al mejor precio.',
+        image: `${siteDomain}/img/og-image.jpg`,
+      },
+    ],
   };
 }
 
@@ -215,50 +293,10 @@ export function generateFAQPageJsonLd(faqs: FAQItem[]) {
  * Basado en los pasos del proceso de recomendación
  */
 export function generateHowToJsonLd() {
-  const siteDomain = getSiteDomain();
-
+  const node = getHowToNode();
+  const { '@id': _id, ...rest } = node;
   return {
     '@context': 'https://schema.org',
-    '@type': 'HowTo',
-    name: 'Cómo encontrar el juego de mesa perfecto para regalar',
-    description:
-      'Guía paso a paso para encontrar el juego de mesa ideal usando inteligencia artificial y recomendaciones personalizadas.',
-    image: `${siteDomain}/img/og-image.jpg`,
-    totalTime: 'PT1M', // 1 minuto en formato ISO 8601
-    estimatedCost: {
-      '@type': 'MonetaryAmount',
-      currency: 'EUR',
-      value: '0',
-    },
-    step: [
-      {
-        '@type': 'HowToStep',
-        position: 1,
-        name: 'Responde 5 preguntas',
-        text: 'Cuéntanos sobre la persona, edad, número de jugadores y preferencias. El proceso es rápido y sencillo.',
-        image: `${siteDomain}/img/og-image.jpg`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 2,
-        name: 'IA analiza y recomienda',
-        text: 'Nuestra inteligencia artificial analiza miles de juegos de BoardGameGeek y encuentra los perfectos para ti.',
-        image: `${siteDomain}/img/og-image.jpg`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 3,
-        name: 'Recibe recomendaciones',
-        text: 'Obtén una lista personalizada de juegos ordenados por rating, con toda la información que necesitas.',
-        image: `${siteDomain}/img/og-image.jpg`,
-      },
-      {
-        '@type': 'HowToStep',
-        position: 4,
-        name: 'Compra directamente',
-        text: 'Cada recomendación incluye links directos a Amazon para comprar el juego perfecto al mejor precio.',
-        image: `${siteDomain}/img/og-image.jpg`,
-      },
-    ],
+    ...rest,
   };
 }

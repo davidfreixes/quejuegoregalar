@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import PageHead from '@client/general/components/page-head';
 import ChatHeader from '@client/chat/components/chat-header';
 import ProductCarousel, {
   Product,
@@ -13,6 +14,8 @@ import { Send, ArrowLeft, ArrowRight, ArrowRightIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { getProductKey, deduplicateProducts } from '@lib/utils/deduplicate-products';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
+import { getOGPreset } from '@lib/og-presets';
+import { getSiteDomain } from '@lib/seo';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
@@ -1706,8 +1709,21 @@ export default function ChatPage() {
     favoriteProducts.map((p) => p.id || p.title)
   );
 
+  const chatPreset = getOGPreset('chat');
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex flex-col">
+      <PageHead
+        title={chatPreset.title}
+        description={chatPreset.description}
+        fullUrl={`${getSiteDomain()}${chatPreset.path ?? '/chat'}`}
+        openGraphImage={{
+          url: chatPreset.image,
+          width: 1200,
+          height: 630,
+          alt: chatPreset.alt,
+        }}
+        keywords="recomendador juegos de mesa, chat IA juegos mesa, encontrar juego mesa"
+      />
       <ChatHeader
         onNewChat={handleNewChat}
         onGoBack={handleGoBackToHome}

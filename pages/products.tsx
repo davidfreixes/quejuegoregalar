@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
+import PageHead from '@client/general/components/page-head';
 import ChatHeader from '@client/chat/components/chat-header';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import ProductGrid from '@client/products/components/product-grid';
@@ -12,6 +13,8 @@ import { ExtendedProductFilters } from '@lib/utils/product-filters';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { useGetFilteredProducts } from '@client/products/hooks/use-get-filtered-products';
 import { mergeProductsWithoutDuplicates } from '@lib/utils/deduplicate-products';
+import { getOGPreset } from '@lib/og-presets';
+import { getSiteDomain } from '@lib/seo';
 
 const FAVORITES_STORAGE_KEY = 'favoriteProducts';
 
@@ -272,8 +275,21 @@ export default function ProductsPage() {
     );
   }
 
+  const productsPreset = getOGPreset('products');
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      <PageHead
+        title={productsPreset.title}
+        description={productsPreset.description}
+        fullUrl={`${getSiteDomain()}${productsPreset.path ?? '/products'}`}
+        openGraphImage={{
+          url: productsPreset.image,
+          width: 1200,
+          height: 630,
+          alt: productsPreset.alt,
+        }}
+        keywords="catálogo juegos de mesa, explorar juegos mesa, filtros juegos mesa"
+      />
       <ChatHeader
         onGoBack={handleGoBackToHome}
         onToggleFavorites={handleToggleFavoritesSidebar}

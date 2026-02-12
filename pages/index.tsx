@@ -6,12 +6,10 @@ import dynamic from 'next/dynamic';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { faqs } from '@client/landing/components/faq-section-data';
-import {
-  generateSoftwareApplicationJsonLd,
-  generateFAQPageJsonLd,
-  generateHowToJsonLd,
-} from '@lib/utils/structured-data';
+import { buildHomePageSchemaGraph } from '@lib/utils/page-schema';
 import { getSiteDomain } from '@lib/seo';
+import { getOGPreset } from '@lib/og-presets';
+import type { PageSchemaGraph } from '@client/general/components/page-head';
 
 // PageHead dinámico para reducir JS inicial y mejorar Speed Index
 const PageHead = dynamic(
@@ -74,51 +72,39 @@ const Footer = dynamic(
   { ssr: true }
 );
 
-export default function Home() {
-  // Eliminado el loader bloqueante para mejorar Speed Index
-  // El contenido se renderiza inmediatamente sin esperar imágenes
+export interface HomePageProps {
+  pageSchema: PageSchemaGraph;
+}
 
-  // Estado para controlar visibilidad del texto y permitir que imagen hero sea LCP
-  const [showContent, setShowContent] = React.useState(false);
+export function getStaticProps() {
+  const siteDomain = getSiteDomain();
+  const preset = getOGPreset('home');
+  const pageSchema = buildHomePageSchemaGraph({
+    pageUrl: siteDomain,
+    title: preset.title,
+    description: preset.description,
+    primaryImageUrl: `${siteDomain}/img/hero.jpg`,
+    faqItems: faqs,
+  });
+  return { props: { pageSchema } };
+}
 
-  // Generar JSON-LD para SEO - lazy para no bloquear renderizado inicial
-  const [jsonLdScripts, setJsonLdScripts] = React.useState<{
-    software: object;
-    faq: object;
-    howTo: object;
-  } | null>(null);
-
-  React.useEffect(() => {
-    // Generar JSON-LD en idle callback para no bloquear renderizado
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
-      const idleId = requestIdleCallback(() => {
-        setJsonLdScripts({
-          software: generateSoftwareApplicationJsonLd(),
-          faq: generateFAQPageJsonLd(faqs),
-          howTo: generateHowToJsonLd(),
-        });
-      });
-      return () => cancelIdleCallback(idleId);
-    } else {
-      // Fallback para navegadores sin requestIdleCallback
-      const timer = setTimeout(() => {
-        setJsonLdScripts({
-          software: generateSoftwareApplicationJsonLd(),
-          faq: generateFAQPageJsonLd(faqs),
-          howTo: generateHowToJsonLd(),
-        });
-      }, 1000);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
+export default function Home({ pageSchema }: HomePageProps) {
   return (
     <>
       <PageHead
-        title="Qué Juego de Mesa Regalar 2026 | Recomendaciones con IA en 1 Minuto"
-        description="¿Qué juego de mesa regalar? Usa nuestra IA para obtener recomendaciones personalizadas en 1 minuto. Por edad, jugadores y preferencias. Enlaces a Amazon. Gratis."
-        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        title={getOGPreset('home').title}
+        description={getOGPreset('home').description}
         fullUrl={getSiteDomain()}
+        openGraphImage={{
+          url: getOGPreset('home').image,
+          width: 1200,
+          height: 630,
+          alt: getOGPreset('home').alt,
+        }}
+        primaryImageUrl={`${getSiteDomain()}/img/hero.jpg`}
+        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        pageSchema={pageSchema}
       />
       <div className="md:min-h-screen">
         {/* Header */}
@@ -131,7 +117,7 @@ export default function Home() {
           <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
             <NextImage
               src="/img/hero.jpg"
-              alt="Hero background"
+              alt="Recomendador de juegos de mesa con IA - QueJuegoRegalar"
               fill
               priority
               fetchPriority="high"
@@ -235,29 +221,6 @@ export default function Home() {
           <Footer />
         </div>
       </div>
-      {/* JSON-LD cargado después del primer render para no bloquear Speed Index */}
-      {jsonLdScripts && (
-        <>
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(jsonLdScripts.software),
-            }}
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(jsonLdScripts.faq),
-            }}
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify(jsonLdScripts.howTo),
-            }}
-          />
-        </>
-      )}
     </>
   );
 }

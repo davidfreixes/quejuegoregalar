@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Head from 'next/head';
+import PageHead from '@client/general/components/page-head';
 import ModernHeader from '@client/landing/components/modern-header';
 import ProductCarousel, {
   Product,
@@ -11,6 +12,8 @@ import {
   generateProductsItemListJsonLd,
   generateProductJsonLd,
 } from '@lib/utils/structured-data';
+import { getOGPreset } from '@lib/og-presets';
+import { getSiteDomain } from '@lib/seo';
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -248,8 +251,21 @@ export default function ResultsPage() {
       )
       : null;
 
+  const resultsPreset = getOGPreset('results');
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      <PageHead
+        title={resultsPreset.title}
+        description={resultsPreset.description}
+        fullUrl={`${getSiteDomain()}${resultsPreset.path ?? '/results'}`}
+        openGraphImage={{
+          url: resultsPreset.image,
+          width: 1200,
+          height: 630,
+          alt: resultsPreset.alt,
+        }}
+        keywords="recomendaciones juegos de mesa, resultados recomendador, comprar juegos mesa"
+      />
       <Head>
         {/* JSON-LD para ItemList (lista de recomendaciones) */}
         {itemListJsonLd && (
