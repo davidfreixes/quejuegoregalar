@@ -11,7 +11,7 @@ const INCLUDE_CONTENT_PAGES_IN_SITEMAP = true;
 /** Imágenes clave por ruta para image sitemap (solo contenido indexable). */
 function getImageForPage(page: string, baseUrl: string): string {
   const ogImage = `${baseUrl}/img/og-image.jpg`;
-  const heroImage = `${baseUrl}/img/hero.jpg`;
+  const heroImage = `${baseUrl}/img/hero.webp`;
   if (page === '/') return `<image:image><image:loc>${heroImage}</image:loc><image:caption>Recomendador de juegos de mesa con IA - QueJuegoRegalar</image:caption></image:image><image:image><image:loc>${ogImage}</image:loc><image:caption>QueJuegoRegalar - Recomendaciones de Juegos de Mesa con IA</image:caption></image:image>`;
   return `<image:image><image:loc>${ogImage}</image:loc><image:caption>QueJuegoRegalar</image:caption></image:image>`;
 }

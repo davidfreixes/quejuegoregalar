@@ -116,7 +116,7 @@ export default function Home({ pageSchema }: HomePageProps) {
           {/* Imagen hero renderizada primero y de forma independiente para ser el LCP */}
           <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
             <NextImage
-              src="/img/hero.jpg"
+              src="/img/hero.webp"
               alt="Recomendador de juegos de mesa con IA - QueJuegoRegalar"
               fill
               priority
