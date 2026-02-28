@@ -92,8 +92,9 @@ const ParaQuienEsSection: React.FC<ParaQuienEsSectionProps> = ({
           </h2>
           <p className="text-lg text-slate-600 max-w-3xl mx-auto">
             No existe un solo mejor juego de mesa para regalar — depende de a
-            quién y cuándo. Organizamos ideas de regalos por persona y por
-            ocasión.
+            quién y cuándo. Tanto si buscas <strong>juegos de mesa para adultos</strong>,{' '}
+            <strong>para dos</strong> o <strong>ofertas juegos de mesa</strong>, organizamos
+            ideas de regalos por persona y por ocasión.
           </p>
         </div>
 
@@ -173,12 +174,32 @@ const ParaQuienEsSection: React.FC<ParaQuienEsSectionProps> = ({
             Qué juego regalar
           </Link>
           ,{' '}
+          <Link href="/guia/juegos-mesa-ninos" className="text-orange-600 hover:text-orange-500 font-medium">
+            Niños
+          </Link>
+          ,{' '}
+          <Link href="/guia/juegos-mesa-adultos" className="text-orange-600 hover:text-orange-500 font-medium">
+            Adultos
+          </Link>
+          ,{' '}
+          <Link href="/guia/juegos-mesa-parejas" className="text-orange-600 hover:text-orange-500 font-medium">
+            Parejas
+          </Link>
+          ,{' '}
+          <Link href="/guia/juegos-mesa-familia" className="text-orange-600 hover:text-orange-500 font-medium">
+            Familia
+          </Link>
+          ,{' '}
           <Link href="/guia/como-elegir-juego-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
             Cómo elegir
           </Link>
           ,{' '}
           <Link href="/guia/juegos-mesa-navidad" className="text-orange-600 hover:text-orange-500 font-medium">
             Navidad
+          </Link>
+          ,{' '}
+          <Link href="/guia/donde-comprar-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+            Dónde comprar
           </Link>
           .
         </p>

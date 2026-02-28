@@ -19,31 +19,74 @@ const SLUG_TO_API_KEY: Record<string, string> = {
 
 const SLUG_META: Record<
   string,
-  { title: string; description: string; h1: string }
+  { title: string; description: string; h1: string; intro: React.ReactNode }
 > = {
   familia: {
     title: 'Mejores Juegos de Mesa para Familia | Top BoardGameGeek',
     description:
       'Los mejores juegos de mesa para jugar en familia según BoardGameGeek. Valoraciones reales. Enlaces a Amazon. Recomendaciones con IA.',
     h1: 'Mejores juegos de mesa para familia',
+    intro: (
+      <>
+        Ranking de <strong>juegos familiares</strong> y{' '}
+        <strong>juegos de mesa para jugar en familia</strong> según BoardGameGeek.
+        Si buscas ideas de regalos o recomendaciones personalizadas, usa nuestro
+        recomendador con IA.
+      </>
+    ),
   },
   estrategia: {
     title: 'Mejores Juegos de Estrategia | Top BoardGameGeek',
     description:
       'Los mejores juegos de estrategia según BoardGameGeek. Ideas para regalar. Enlaces a Amazon. Recomendaciones con IA.',
     h1: 'Mejores juegos de estrategia',
+    intro: (
+      <>
+        Ranking de <strong>juegos de mesa de estrategia</strong> según
+        BoardGameGeek. Si buscas ideas para regalar o una lista personalizada,
+        usa nuestro recomendador con IA. Más en la{' '}
+        <Link href="/guia/juegos-mesa-adultos" className="text-orange-600 hover:text-orange-500 font-medium">
+          guía de juegos para adultos
+        </Link>
+        .
+      </>
+    ),
   },
   party: {
     title: 'Mejores Party Games | Top BoardGameGeek',
     description:
       'Los mejores party games y juegos para fiestas según BoardGameGeek. Ideas para regalar. Enlaces a Amazon.',
     h1: 'Mejores party games',
+    intro: (
+      <>
+        Ranking de <strong>party juego de mesa</strong> y{' '}
+        <strong>juegos de mesa party</strong> más divertidos según BoardGameGeek.
+        Si buscas ideas para regalar o recomendaciones personalizadas, usa nuestro
+        recomendador con IA. Más en la{' '}
+        <Link href="/guia/juegos-mesa-adultos" className="text-orange-600 hover:text-orange-500 font-medium">
+          guía de juegos para adultos
+        </Link>
+        .
+      </>
+    ),
   },
   '2-jugadores': {
     title: 'Mejores Juegos de Mesa para 2 Jugadores | Recomendaciones',
     description:
       'Juegos de mesa para dos jugadores: parejas, tarde en casa. Recomendaciones con IA. Enlaces a Amazon.',
     h1: 'Juegos de mesa para 2 jugadores',
+    intro: (
+      <>
+        Los <strong>juegos de mesa para dos</strong> son ideales para parejas o
+        para jugar en casa a dúo. Si buscas <strong>mejores juegos de mesa para
+        dos</strong> o recomendaciones personalizadas, usa nuestro recomendador.
+        Más en la{' '}
+        <Link href="/guia/juegos-mesa-parejas" className="text-orange-600 hover:text-orange-500 font-medium">
+          guía de juegos para parejas
+        </Link>
+        .
+      </>
+    ),
   },
 };
 
@@ -155,9 +198,7 @@ export default function TopsSlugPage() {
               {meta.h1}
             </h1>
             <p className="text-lg text-slate-600 mb-8">
-              Ranking según <strong>BoardGameGeek</strong>. Si buscas{' '}
-              <strong>ideas de regalos</strong> o comparar con recomendaciones
-              personalizadas, usa nuestro recomendador con IA.
+              {meta.intro}
             </p>
 
             {isTwoPlayers ? (

@@ -29,7 +29,7 @@ export default function GuiaRegalosJuegosMesaPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa, regalar, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        keywords="juegos de mesa, regalar, qué juego regalar, mejores juegos de mesa, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa, Amazon"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },
@@ -124,6 +124,21 @@ export default function GuiaRegalosJuegosMesaPage() {
 
             <section className="mb-10">
               <h2 className="text-xl font-semibold text-slate-900 mb-4">
+                Los mejores juegos de mesa y dónde comprarlos
+              </h2>
+              <p className="text-slate-600 leading-relaxed mb-4">
+                Si buscas <strong>los mejores juegos de mesa</strong> para regalar,
+                nuestra IA te recomienda títulos con buenas valoraciones en
+                BoardGameGeek. Cada resultado incluye enlace a{' '}
+                <strong>Amazon</strong> para <strong>comprar juegos de mesa</strong>{' '}
+                al mejor precio. Si quieres más información sobre precios y
+                ofertas, consulta nuestra{' '}
+                <Link href="/guia/donde-comprar-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+                  guía de dónde comprar juegos de mesa
+                </Link>
+                .
+              </p>
+              <h2 className="text-xl font-semibold text-slate-900 mb-4 mt-8">
                 Cómo funciona
               </h2>
               <p className="text-slate-600 leading-relaxed mb-4">

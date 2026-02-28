@@ -41,13 +41,24 @@ export default function GuiaComoElegirJuegoMesaPage() {
         <main className="flex-1 pt-16 sm:pt-20">
           <article className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 py-12 md:py-16">
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-8">
-              Cómo encontrar el juego de mesa perfecto para regalar
+              Cómo elegir un juego de mesa para regalar
             </h1>
 
             <p className="text-lg text-slate-600 leading-relaxed mb-10">
               Saber <strong>cómo elegir un juego de mesa</strong> para regalar es
               más fácil si sigues un método claro. En{' '}
-              <strong>QueJuegoRegalar</strong> lo resumimos en cuatro pasos.
+              <strong>QueJuegoRegalar</strong> lo resumimos en cuatro pasos. Si
+              tienes dudas frecuentes, consulta nuestra{' '}
+              <Link href={WEBSITE_NAVIGATION.FAQ} className="text-orange-600 hover:text-orange-500 font-medium">
+                preguntas frecuentes
+              </Link>
+              {' '}y las guías por persona ({' '}
+              <Link href="/guia/regalos-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">regalos</Link>
+              ,{' '}
+              <Link href="/guia/juegos-mesa-adultos" className="text-orange-600 hover:text-orange-500 font-medium">adultos</Link>
+              ,{' '}
+              <Link href="/guia/juegos-mesa-familia" className="text-orange-600 hover:text-orange-500 font-medium">familia</Link>
+              ).
             </p>
 
             <ArticleImage

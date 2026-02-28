@@ -29,7 +29,7 @@ export default function GuiaJuegosMesaNavidadPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa navidad, regalos navidad juegos, qué juego regalar navidad, juegos mesa reyes, ideas regalos juegos mesa navidad"
+        keywords="juegos de mesa para navidad, juegos de mesa navidad, regalos navidad juegos, qué juego regalar navidad, juegos mesa reyes, ideas regalos juegos mesa navidad"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },
@@ -41,16 +41,30 @@ export default function GuiaJuegosMesaNavidadPage() {
         <main className="flex-1 pt-16 sm:pt-20">
           <article className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 py-12 md:py-16">
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-8">
-              Juegos de mesa para regalar en Navidad y Reyes
+              Juegos de mesa para Navidad y Reyes: ideas para regalar
             </h1>
 
             <p className="text-lg text-slate-600 leading-relaxed mb-6">
-              ¿Qué <strong>juego de mesa regalar en Navidad</strong> o en{' '}
-              <strong>Reyes</strong>? Es una de las preguntas más repetidas en
-              diciembre. En <strong>QueJuegoRegalar</strong> la respuesta llega
-              en menos de un minuto: nuestra IA te recomienda{' '}
+              Si buscas <strong>juegos de mesa para navidad</strong> o ideas para
+              Reyes, en <strong>QueJuegoRegalar</strong> la respuesta llega en
+              menos de un minuto: nuestra IA te recomienda{' '}
               <strong>juegos de mesa</strong> según la persona, la edad, el
               número de jugadores y el tipo de partida que buscas.
+            </p>
+            <p className="text-slate-600 leading-relaxed mb-6">
+              Para más ideas por persona, consulta la{' '}
+              <Link href="/guia/regalos-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+                guía de qué juego de mesa regalar
+              </Link>
+              , las guías por receptor ({' '}
+              <Link href="/guia/juegos-mesa-ninos" className="text-orange-600 hover:text-orange-500 font-medium">niños</Link>
+              ,{' '}
+              <Link href="/guia/juegos-mesa-adultos" className="text-orange-600 hover:text-orange-500 font-medium">adultos</Link>
+              ,{' '}
+              <Link href="/guia/juegos-mesa-parejas" className="text-orange-600 hover:text-orange-500 font-medium">parejas</Link>
+              ,{' '}
+              <Link href="/guia/juegos-mesa-familia" className="text-orange-600 hover:text-orange-500 font-medium">familia</Link>
+              ) y el recomendador con IA.
             </p>
 
             <ArticleImage

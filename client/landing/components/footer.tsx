@@ -6,9 +6,9 @@ const Footer: React.FC = () => {
   return (
     <footer className="bg-slate-900 text-white py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 mb-8">
           {/* Brand */}
-          <div>
+          <div className="lg:col-span-1">
             <h3 className="text-2xl font-bold mb-2">QueJuegoRegalar</h3>
             <p className="text-slate-400 text-sm">
               Encuentra el juego de mesa perfecto con recomendaciones basadas en
@@ -16,7 +16,177 @@ const Footer: React.FC = () => {
             </p>
           </div>
 
-          {/* Legal */}
+          {/* Enlaces principales */}
+          <div>
+            <h4 className="font-semibold mb-4 text-white">Enlaces</h4>
+            <ul className="space-y-2 text-slate-400 text-sm">
+              <li>
+                <Link
+                  href={WEBSITE_NAVIGATION.HOME}
+                  className="hover:text-white transition-colors"
+                >
+                  Inicio
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={WEBSITE_NAVIGATION.CHAT}
+                  className="hover:text-white transition-colors"
+                >
+                  Recomendador con IA
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={WEBSITE_NAVIGATION.FAQ}
+                  className="hover:text-white transition-colors"
+                >
+                  Preguntas frecuentes
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={WEBSITE_NAVIGATION.CONTACT}
+                  className="hover:text-white transition-colors"
+                >
+                  Contacto
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Guías */}
+          <div>
+            <h4 className="font-semibold mb-4 text-white">Guías</h4>
+            <ul className="space-y-2 text-slate-400 text-sm">
+              <li>
+                <Link
+                  href="/guia/regalos-juegos-mesa"
+                  className="hover:text-white transition-colors"
+                >
+                  Qué juego de mesa regalar
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/como-elegir-juego-mesa"
+                  className="hover:text-white transition-colors"
+                >
+                  Cómo elegir un juego
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/donde-comprar-juegos-mesa"
+                  className="hover:text-white transition-colors"
+                >
+                  Dónde comprar y ofertas
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-ninos"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos para niños
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-adultos"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos para adultos
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-parejas"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos para parejas
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-familia"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos para familia
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guia/juegos-mesa-navidad"
+                  className="hover:text-white transition-colors"
+                >
+                  Juegos para Navidad
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Tops */}
+          <div>
+            <h4 className="font-semibold mb-4 text-white">Tops</h4>
+            <ul className="space-y-2 text-slate-400 text-sm">
+              <li>
+                <Link
+                  href="/top-10-juegos-mesa-2026"
+                  className="hover:text-white transition-colors"
+                >
+                  Top 10 juegos 2026
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tops/familia"
+                  className="hover:text-white transition-colors"
+                >
+                  Top familia
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tops/estrategia"
+                  className="hover:text-white transition-colors"
+                >
+                  Top estrategia
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tops/party"
+                  className="hover:text-white transition-colors"
+                >
+                  Top party
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tops/2-jugadores"
+                  className="hover:text-white transition-colors"
+                >
+                  Top 2 jugadores
+                </Link>
+              </li>
+            </ul>
+            <div className="mt-6 pt-4 border-t border-slate-800">
+              <p className="text-xs text-slate-500">
+                Datos:{' '}
+                <a
+                  href="https://boardgamegeek.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-orange-400 hover:text-orange-300 transition-colors"
+                >
+                  BoardGameGeek
+                </a>
+              </p>
+            </div>
+          </div>
+
+          {/* Legal y redes */}
           <div>
             <h4 className="font-semibold mb-4 text-white">Legal</h4>
             <ul className="space-y-2 text-slate-400 text-sm">
@@ -53,11 +223,7 @@ const Footer: React.FC = () => {
                 </a>
               </li>
             </ul>
-          </div>
-
-          {/* Redes Sociales */}
-          <div>
-            <h4 className="font-semibold mb-4 text-white">Redes Sociales</h4>
+            <h4 className="font-semibold mb-4 text-white mt-6">Redes</h4>
             <div className="flex gap-4">
               <a
                 href="#"
@@ -123,102 +289,6 @@ const Footer: React.FC = () => {
                   <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                 </svg>
               </a>
-            </div>
-          </div>
-
-          {/* Enlaces */}
-          <div>
-            <h4 className="font-semibold mb-4 text-white">Enlaces</h4>
-            <ul className="space-y-2 text-slate-400 text-sm">
-              <li>
-                <Link
-                  href={WEBSITE_NAVIGATION.HOME}
-                  className="hover:text-white transition-colors"
-                >
-                  Inicio
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={WEBSITE_NAVIGATION.CHAT}
-                  className="hover:text-white transition-colors"
-                >
-                  Recomendador de Juegos
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={WEBSITE_NAVIGATION.FAQ}
-                  className="hover:text-white transition-colors"
-                >
-                  Preguntas frecuentes
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={WEBSITE_NAVIGATION.CONTACT}
-                  className="hover:text-white transition-colors"
-                >
-                  Contacto
-                </Link>
-              </li>
-            </ul>
-            <h4 className="font-semibold mb-4 text-white mt-6">Guías y tops</h4>
-            <ul className="space-y-2 text-slate-400 text-sm">
-              <li>
-                <Link
-                  href="/guia/regalos-juegos-mesa"
-                  className="hover:text-white transition-colors"
-                >
-                  Qué juego de mesa regalar
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/guia/como-elegir-juego-mesa"
-                  className="hover:text-white transition-colors"
-                >
-                  Cómo elegir un juego
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/guia/juegos-mesa-navidad"
-                  className="hover:text-white transition-colors"
-                >
-                  Juegos de mesa para Navidad
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/top-10-juegos-mesa-2026"
-                  className="hover:text-white transition-colors"
-                >
-                  Top 10 juegos 2026
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/tops/familia"
-                  className="hover:text-white transition-colors"
-                >
-                  Top juegos familia
-                </Link>
-              </li>
-            </ul>
-            <div className="mt-4 pt-4 border-t border-slate-800">
-              <p className="text-xs text-slate-500 mb-2">Datos de juegos:</p>
-              <p className="text-xs text-slate-500">
-                Ratings y reseñas de{' '}
-                <a
-                  href="https://boardgamegeek.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-orange-400 hover:text-orange-300 transition-colors"
-                >
-                  BoardGameGeek
-                </a>
-              </p>
             </div>
           </div>
         </div>

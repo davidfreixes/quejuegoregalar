@@ -103,7 +103,7 @@ export default function Home({ pageSchema }: HomePageProps) {
           alt: getOGPreset('home').alt,
         }}
         primaryImageUrl={`${getSiteDomain()}/img/hero.jpg`}
-        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos mesa regalar, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa"
+        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos de mesa, juegos de mesa para adultos, juegos de mesa para dos, ofertas juegos de mesa, ideas regalo juegos mesa, comprar juegos mesa"
         pageSchema={pageSchema}
       />
       <div className="md:min-h-screen">

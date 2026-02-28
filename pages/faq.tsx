@@ -44,6 +44,15 @@ export default function FAQPage() {
         <main className="flex-1 pt-16 sm:pt-20">
           <FAQSection className="bg-white/70" />
           <section className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 pb-16 text-center">
+            <p className="text-slate-600 mb-4">
+              Sobre <strong>comprar</strong> y <strong>Amazon</strong>: todas las
+              recomendaciones incluyen enlaces a Amazon España. Si quieres más
+              detalles, consulta nuestra{' '}
+              <Link href="/guia/donde-comprar-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+                guía de dónde comprar juegos de mesa
+              </Link>
+              .
+            </p>
             <p className="text-slate-600 mb-6">
               ¿Listo para encontrar tu juego ideal?
             </p>

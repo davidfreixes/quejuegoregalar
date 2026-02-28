@@ -135,13 +135,25 @@ export default function Top10JuegosMesa2026Page() {
             <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-6">
               Top 10 mejores juegos de mesa 2026 según BoardGameGeek
             </h1>
-            <p className="text-lg text-slate-600 mb-8">
+            <p className="text-lg text-slate-600 mb-4">
               <strong>BoardGameGeek</strong> es la referencia mundial para{' '}
               <strong>juegos de mesa</strong>. Millones de jugadores valoran y
-              comentan miles de títulos. Aquí tienes los{' '}
-              <strong>mejores juegos de mesa</strong> según su ranking general,
-              útiles como <strong>ideas de regalos</strong> o para comparar con
-              nuestras recomendaciones personalizadas.
+              comentan miles de títulos. Aquí tienes el <strong>top 10 juegos de
+              mesa</strong> y los <strong>mejores juegos de mesa</strong> según su
+              ranking general, útiles como <strong>ideas de regalos</strong> o
+              para comparar con nuestras recomendaciones personalizadas.
+            </p>
+            <p className="text-slate-600 mb-8">
+              También puedes ver tops por categoría:{' '}
+              <Link href="/tops/familia" className="text-orange-600 hover:text-orange-500 font-medium">familia</Link>
+              ,{' '}
+              <Link href="/tops/estrategia" className="text-orange-600 hover:text-orange-500 font-medium">estrategia</Link>
+              ,{' '}
+              <Link href="/tops/party" className="text-orange-600 hover:text-orange-500 font-medium">party</Link>
+              ,{' '}
+              <Link href="/tops/2-jugadores" className="text-orange-600 hover:text-orange-500 font-medium">2 jugadores</Link>
+              . Para una lista personalizada en menos de 1 minuto, usa el{' '}
+              <Link href={WEBSITE_NAVIGATION.CHAT} className="text-orange-600 hover:text-orange-500 font-medium">recomendador con IA</Link>.
             </p>
 
             {isLoading ? (

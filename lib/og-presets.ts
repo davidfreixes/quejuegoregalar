@@ -65,6 +65,46 @@ export const OG_PRESETS: Record<string, OGPreset> = {
     alt: 'Juegos de mesa para regalar en Navidad y Reyes',
     path: '/guia/juegos-mesa-navidad',
   },
+  guiaDondeComprar: {
+    title: 'Dónde Comprar Juegos de Mesa: Amazon, Ofertas y Precios',
+    description:
+      'Dónde comprar juegos de mesa baratos. Amazon España, ofertas y Black Friday. Enlaces de afiliado. Recomendaciones con IA en 1 minuto.',
+    image: DEFAULT_OG_IMAGE,
+    alt: 'Dónde comprar juegos de mesa - Amazon y ofertas',
+    path: '/guia/donde-comprar-juegos-mesa',
+  },
+  guiaAdultos: {
+    title: 'Juegos de Mesa para Adultos: Ideas para Regalar y Jugar',
+    description:
+      'Los mejores juegos de mesa para adultos: estrategia, party, cooperativos. Recomendaciones con IA. Enlaces a Amazon.',
+    image: DEFAULT_OG_IMAGE,
+    alt: 'Juegos de mesa para adultos - ideas para regalar',
+    path: '/guia/juegos-mesa-adultos',
+  },
+  guiaFamilia: {
+    title: 'Juegos de Mesa para Familia: Los Mejores para Jugar en Casa',
+    description:
+      'Juegos de mesa en familia y juegos familiares. Por edades y duración. Recomendaciones con IA. Enlaces a Amazon.',
+    image: DEFAULT_OG_IMAGE,
+    alt: 'Juegos de mesa para familia - jugar en casa',
+    path: '/guia/juegos-mesa-familia',
+  },
+  guiaParejas: {
+    title: 'Juegos de Mesa para Parejas y para 2 Jugadores',
+    description:
+      'Los mejores juegos de mesa para dos y para parejas. San Valentín, aniversarios. Recomendaciones con IA. Enlaces a Amazon.',
+    image: DEFAULT_OG_IMAGE,
+    alt: 'Juegos de mesa para parejas y 2 jugadores',
+    path: '/guia/juegos-mesa-parejas',
+  },
+  guiaNinos: {
+    title: 'Juegos de Mesa para Niños: Por Edad e Ideas para Regalar',
+    description:
+      'Juegos de mesa para niños por edad (3-6, 7-12). Ideas para regalar. Recomendaciones con IA. Enlaces a Amazon.',
+    image: DEFAULT_OG_IMAGE,
+    alt: 'Juegos de mesa para niños - por edad',
+    path: '/guia/juegos-mesa-ninos',
+  },
   top10: {
     title: 'Top 10 Mejores Juegos de Mesa 2026 | Según BoardGameGeek',
     description:

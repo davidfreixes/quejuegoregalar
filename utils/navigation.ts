@@ -27,7 +27,11 @@ export const CONTENT_ROUTES: ContentRoute[] = [
   { path: '/guia/regalos-juegos-mesa', changefreq: 'weekly', priority: 0.9 },
   { path: '/guia/como-elegir-juego-mesa', changefreq: 'weekly', priority: 0.85 },
   { path: '/guia/juegos-mesa-navidad', changefreq: 'weekly', priority: 0.85 },
-  // Guías pendientes (añadir cuando existan las páginas): juegos-mesa-ninos, juegos-mesa-adultos, juegos-mesa-parejas, juegos-mesa-familia, donde-comprar-juegos-mesa
+  { path: '/guia/donde-comprar-juegos-mesa', changefreq: 'monthly', priority: 0.8 },
+  { path: '/guia/juegos-mesa-adultos', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-familia', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-parejas', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/juegos-mesa-ninos', changefreq: 'weekly', priority: 0.85 },
   { path: '/top-10-juegos-mesa-2026', changefreq: 'weekly', priority: 0.9 },
   { path: '/tops/familia', changefreq: 'weekly', priority: 0.85 },
   { path: '/tops/estrategia', changefreq: 'weekly', priority: 0.85 },
