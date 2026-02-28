@@ -130,8 +130,9 @@ export default function TopsSlugPage() {
     );
   }
 
+  const siteDomain = getSiteDomain();
   const canonicalPath = `/tops/${s}`;
-  const fullUrl = `${getSiteDomain()}${canonicalPath}`;
+  const fullUrl = `${siteDomain}${canonicalPath}`;
 
   return (
     <>
@@ -140,6 +141,11 @@ export default function TopsSlugPage() {
         description={meta.description}
         fullUrl={fullUrl}
         keywords="juegos de mesa, BoardGameGeek, mejores juegos, regalar, Amazon"
+        breadcrumbItems={[
+          { name: 'Inicio', url: siteDomain },
+          { name: 'Tops', url: `${siteDomain}/tops` },
+          { name: meta.title, url: fullUrl },
+        ]}
       />
       <div className="min-h-screen flex flex-col">
         <ModernHeader />

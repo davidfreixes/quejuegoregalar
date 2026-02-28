@@ -10,11 +10,14 @@ interface ArticleImageProps {
   /** 'single' centrado, 'full' ancho completo, 'half' para grids */
   layout?: 'single' | 'full' | 'half';
   className?: string;
+  /** Solo true si la imagen está above the fold; por defecto false (lazy load). */
+  priority?: boolean;
 }
 
 /**
  * Imagen para artículos de guías. Usa fotos de /img/products/.
  * Alt descriptivo para SEO (ver docs/SEO_ESTRATEGIA_CONTENIDOS.md §8).
+ * Below the fold: priority=false (lazy). Above the fold: priority=true.
  */
 export default function ArticleImage({
   src,
@@ -22,6 +25,7 @@ export default function ArticleImage({
   caption,
   layout = 'single',
   className = '',
+  priority = false,
 }: ArticleImageProps) {
   const wrapperClass =
     layout === 'full'
@@ -41,6 +45,8 @@ export default function ArticleImage({
           src={src}
           alt={alt}
           fill
+          priority={priority}
+          loading={priority ? 'eager' : 'lazy'}
           sizes={
             layout === 'full'
               ? '(max-width: 1024px) 100vw, 960px'

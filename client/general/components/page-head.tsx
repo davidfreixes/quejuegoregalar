@@ -2,6 +2,7 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { generateNextSeo } from 'next-seo/pages';
 import { getSiteDomain, getSiteName } from '@lib/seo';
+import { buildPageSchemaGraph } from '@lib/utils/page-schema';
 
 export interface OpenGraphImage {
     url?: string;
@@ -11,15 +12,32 @@ export interface OpenGraphImage {
     type?: string;
 }
 
+/** Schema completo con @graph para una sola inyección por página. */
+export interface PageSchemaGraph {
+    '@context': string;
+    '@graph': object[];
+}
+
+export interface BreadcrumbItem {
+    name: string;
+    url: string;
+}
+
 interface PageHeadProps {
     title: string;
     description?: string;
     fullUrl?: string;
     openGraphImage?: OpenGraphImage;
+    /** URL absoluta de imagen principal para WebPage/ImageObject schema (ej. hero u OG). */
+    primaryImageUrl?: string;
     domain?: string;
     noindex?: boolean;
     nofollow?: boolean;
     keywords?: string;
+    /** Schema ya construido (ej. home con SoftwareApplication, FAQ, HowTo). Si se pasa, se usa este y no se construye por defecto. */
+    pageSchema?: PageSchemaGraph;
+    /** Items para BreadcrumbList en el graph (guías, top-10, etc.). */
+    breadcrumbItems?: BreadcrumbItem[];
 }
 
 const PageHead = ({
@@ -27,10 +45,13 @@ const PageHead = ({
     description = 'Encuentra el juego de mesa perfecto para regalar usando inteligencia artificial. Recomendaciones personalizadas basadas en edad, gustos y preferencias.',
     fullUrl,
     openGraphImage,
+    primaryImageUrl,
     domain,
     noindex = false,
     nofollow = false,
     keywords,
+    pageSchema,
+    breadcrumbItems,
 }: PageHeadProps) => {
     const router = useRouter();
     const siteDomain = domain || getSiteDomain();
@@ -92,41 +113,21 @@ const PageHead = ({
                 ] : [],
             })}
 
-            {/* Structured Data - WebSite */}
+            {/* Structured Data: un solo script con @graph por página */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        '@context': 'https://schema.org',
-                        '@type': 'WebSite',
-                        url: siteDomain,
-                        name: siteName,
-                        publisher: {
-                            '@type': 'Organization',
-                            name: siteName,
-                            url: siteDomain,
-                        },
-                        description: 'Plataforma de recomendación de juegos de mesa usando IA para ayudar a encontrar el regalo perfecto.',
-                        inLanguage: 'es-ES',
-                    }),
-                }}
-            />
-            {/* Structured Data - WebPage */}
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: JSON.stringify({
-                        '@context': 'https://schema.org',
-                        '@type': 'WebPage',
-                        url: canonicalUrl,
-                        name: title,
-                        isPartOf: {
-                            '@type': 'WebSite',
-                            url: siteDomain,
-                            name: siteName,
-                        },
-                        description: description,
-                    }),
+                    __html: JSON.stringify(
+                        pageSchema ?? buildPageSchemaGraph({
+                            baseUrl: siteDomain,
+                            siteName,
+                            pageUrl: canonicalUrl,
+                            title,
+                            description,
+                            primaryImageUrl,
+                            breadcrumbItems,
+                        })
+                    ),
                 }}
             />
         </Head>

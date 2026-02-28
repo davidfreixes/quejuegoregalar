@@ -13,6 +13,7 @@ import { Button } from '@tailwind/components/ui/button';
 import { ArrowRight, Star, TrophyIcon, Info } from 'lucide-react';
 
 const preset = getOGPreset('top10');
+const siteDomain = getSiteDomain();
 
 /** Reemplaza el nombre del juego (con o sin comillas) por versión en negrita sin comillas */
 function renderWithBoldGame(text: string, gameName: string) {
@@ -113,7 +114,7 @@ export default function Top10JuegosMesa2026Page() {
       <PageHead
         title={preset.title}
         description={preset.description}
-        fullUrl={`${getSiteDomain()}${preset.path}`}
+        fullUrl={`${siteDomain}${preset.path}`}
         openGraphImage={{
           url: preset.image,
           width: 1200,
@@ -121,6 +122,11 @@ export default function Top10JuegosMesa2026Page() {
           alt: preset.alt,
         }}
         keywords="mejores juegos mesa 2026, top 10 juegos mesa, BoardGameGeek, juegos de mesa, regalar, Amazon"
+        breadcrumbItems={[
+          { name: 'Inicio', url: siteDomain },
+          { name: 'Top 10', url: `${siteDomain}${preset.path}` },
+          { name: preset.title, url: `${siteDomain}${preset.path}` },
+        ]}
       />
       <div className="min-h-screen flex flex-col">
         <ModernHeader />

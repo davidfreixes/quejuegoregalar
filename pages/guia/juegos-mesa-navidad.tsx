@@ -13,14 +13,16 @@ import { Button } from '@tailwind/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 
 const preset = getOGPreset('guiaNavidad');
+const siteDomain = getSiteDomain();
 
 export default function GuiaJuegosMesaNavidadPage() {
+  const fullUrl = `${siteDomain}${preset.path}`;
   return (
     <>
       <PageHead
         title={preset.title}
         description={preset.description}
-        fullUrl={`${getSiteDomain()}${preset.path}`}
+        fullUrl={fullUrl}
         openGraphImage={{
           url: preset.image,
           width: 1200,
@@ -28,6 +30,11 @@ export default function GuiaJuegosMesaNavidadPage() {
           alt: preset.alt,
         }}
         keywords="juegos de mesa navidad, regalos navidad juegos, qué juego regalar navidad, juegos mesa reyes, ideas regalos juegos mesa navidad"
+        breadcrumbItems={[
+          { name: 'Inicio', url: siteDomain },
+          { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },
+          { name: preset.title, url: fullUrl },
+        ]}
       />
       <div className="min-h-screen flex flex-col">
         <ModernHeader />

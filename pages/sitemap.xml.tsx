@@ -8,6 +8,14 @@ import { getSiteDomain } from '@lib/seo';
 /** Incluir rutas de contenido (guías, tops) en sitemap. Activar cuando existan las páginas. */
 const INCLUDE_CONTENT_PAGES_IN_SITEMAP = true;
 
+/** Imágenes clave por ruta para image sitemap (solo contenido indexable). */
+function getImageForPage(page: string, baseUrl: string): string {
+  const ogImage = `${baseUrl}/img/og-image.jpg`;
+  const heroImage = `${baseUrl}/img/hero.webp`;
+  if (page === '/') return `<image:image><image:loc>${heroImage}</image:loc><image:caption>Recomendador de juegos de mesa con IA - QueJuegoRegalar</image:caption></image:image><image:image><image:loc>${ogImage}</image:loc><image:caption>QueJuegoRegalar - Recomendaciones de Juegos de Mesa con IA</image:caption></image:image>`;
+  return `<image:image><image:loc>${ogImage}</image:loc><image:caption>QueJuegoRegalar</image:caption></image:image>`;
+}
+
 const Sitemap = () => {
   return null;
 };
@@ -28,9 +36,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 <lastmod>${currentDate}</lastmod>
 <changefreq>${getChangeFreq(page)}</changefreq>
 <priority>${getPriority(page)}</priority>
-</url>`;
-    }
-  );
+${getImageForPage(page, baseUrl)}
+</url>`
+  });
 
   if (INCLUDE_CONTENT_PAGES_IN_SITEMAP) {
     const contentRoutes = getContentRoutes();
@@ -40,6 +48,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
 <lastmod>${currentDate}</lastmod>
 <changefreq>${r.changefreq}</changefreq>
 <priority>${r.priority.toFixed(2)}</priority>
+${getImageForPage(r.path, baseUrl)}
 </url>`);
     });
   }
@@ -47,6 +56,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset
   xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation="
     http://www.sitemaps.org/schemas/sitemap/0.9
