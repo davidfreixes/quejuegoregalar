@@ -1,7 +1,8 @@
 import { DefaultSeoProps } from 'next-seo/pages';
 
 const SITE_NAME = 'QueJuegoRegalar';
-const SITE_DOMAIN = process.env.NEXT_PUBLIC_SITE_URL || 'https://quejuegoregalar.com';
+// Normalizar: sin espacios y sin barra final para canonical y URLs consistentes
+const SITE_DOMAIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://quejuegoregalar.com').trim().replace(/\/$/, '');
 const DEFAULT_DESCRIPTION = 'Encuentra el juego de mesa perfecto para regalar usando inteligencia artificial. Recomendaciones personalizadas basadas en edad, gustos y preferencias.';
 const DEFAULT_KEYWORDS = 'juegos de mesa, regalos, recomendaciones, IA, inteligencia artificial, board games, juegos familiares, juegos para niños, juegos para adultos';
 

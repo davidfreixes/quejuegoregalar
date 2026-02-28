@@ -113,9 +113,7 @@ server/
       board-games-controller.ts
 ```
 
-### Capas de la Arquitectura
-
-1. **Infrastructure Layer** (`infrastructure/`):
+### Capas de la Arquitectura1. **Infrastructure Layer** (`infrastructure/`):
    - Controllers que manejan requests HTTP de Next.js API routes
    - Acceso a servicios externos
    - Transformación de datos entre capas
@@ -150,9 +148,7 @@ const supabaseAdmin = getSupabaseAdminClient();
 
 **IMPORTANTE:**
 - `getSupabaseClient`: Usar en API routes para operaciones que respetan RLS (Row Level Security) y autenticación del usuario
-- `getSupabaseAdminClient`: Usar solo cuando necesites bypass de RLS (operaciones administrativas, seeders, migraciones)
-
-### SupabaseService: Clase Base para Servicios
+- `getSupabaseAdminClient`: Usar solo cuando necesites bypass de RLS (operaciones administrativas, seeders, migraciones)### SupabaseService: Clase Base para Servicios
 
 Todos los servicios que trabajan con Supabase deben extender `SupabaseService`:
 
@@ -240,9 +236,7 @@ const options: SupabaseOptions<'table_name'> = {
 Los tipos se generan automáticamente desde Supabase y están en `@lib/db/types`:
 
 ```typescript
-import { Database } from '@lib/db/types';
-
-// El tipo Database contiene todas las tablas, vistas y funciones
+import { Database } from '@lib/db/types';// El tipo Database contiene todas las tablas, vistas y funciones
 type BoardGame = Database['public']['Tables']['board_games']['Row'];
 type BoardGameInsert = Database['public']['Tables']['board_games']['Insert'];
 type BoardGameUpdate = Database['public']['Tables']['board_games']['Update'];
@@ -318,9 +312,7 @@ const fetchData = async () => {
     }
     throw error;
   }
-};
-
-// POST request
+};// POST request
 const createData = async (data: CreateBoardGameDTO) => {
   try {
     const response = await axios.post('/api/board-games', data);
@@ -548,7 +540,7 @@ Asegúrate de tener esta variable en `.env.local`:
 NEXT_PUBLIC_SITE_URL=https://quejuegoregalar.com
 ```
 
-Si no se define, se usa `https://quejuegoregalar.com` por defecto.
+Si no se define, se usa `https://quejuegoregalar.com` por defecto. El valor se normaliza (sin espacios ni barra final) para canonical y SEO.
 
 ### Imagen Open Graph
 

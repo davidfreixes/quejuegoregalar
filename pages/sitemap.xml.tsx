@@ -21,12 +21,15 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   ) as string[];
 
   const urls: string[] = staticPages.map(
-    (page) => `<url>
-<loc>${baseUrl}${page}</loc>
+    (page) => {
+      const loc = page === '/' ? baseUrl : `${baseUrl}${page}`;
+      return `<url>
+<loc>${loc}</loc>
 <lastmod>${currentDate}</lastmod>
 <changefreq>${getChangeFreq(page)}</changefreq>
 <priority>${getPriority(page)}</priority>
-</url>`
+</url>`;
+    }
   );
 
   if (INCLUDE_CONTENT_PAGES_IN_SITEMAP) {
