@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import {
   MessageCircle,
   Sparkles,
@@ -56,11 +57,20 @@ const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 md:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-            ¿Cómo funciona?
+            Cómo encontrar el juego de mesa perfecto para regalar
           </h2>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            En menos de 60 segundos encontrarás el juego de mesa perfecto para
-            regalar
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-2">
+            En menos de 60 segundos obtienes recomendaciones personalizadas para{' '}
+            <strong>comprar juegos de mesa</strong> y regalar con acierto. Si quieres
+            más criterios, consulta nuestra{' '}
+            <Link href="/guia/como-elegir-juego-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+              guía de cómo elegir un juego de mesa
+            </Link>
+            {' '}y la de{' '}
+            <Link href="/guia/donde-comprar-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+              dónde comprar y ofertas
+            </Link>
+            .
           </p>
         </div>
 

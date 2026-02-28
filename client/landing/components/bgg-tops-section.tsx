@@ -183,11 +183,12 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 md:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-            Tops de BoardGameGeek
+            Los mejores juegos de mesa según BoardGameGeek
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Descubre los juegos más valorados por la comunidad más grande de
-            jugadores de mesa del mundo
+            Descubre los <strong>mejores juegos de mesa</strong> por categoría:
+            familia, estrategia, party, 2 jugadores. Ideales para regalar. Datos
+            de la comunidad más grande de jugadores del mundo.
           </p>
         </div>
 
@@ -274,8 +275,8 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
           </div>
         )}
 
-        {/* CTA */}
-        <div className="text-center">
+        {/* CTA y enlaces a tops */}
+        <div className="text-center mb-6">
           <Link href={WEBSITE_NAVIGATION.CHAT}>
             <Button variant="orange" size="lg" className="flex items-center gap-2 mx-auto">
               <span>Encuentra tu juego perfecto</span>
@@ -283,6 +284,19 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
             </Button>
           </Link>
         </div>
+        <p className="text-center text-sm text-slate-600 mb-6">
+          <Link href="/top-10-juegos-mesa-2026" className="text-orange-600 hover:text-orange-500 font-medium mr-2">
+            Top 10 juegos 2026
+          </Link>
+          · Tops por categoría:{' '}
+          <Link href="/tops/familia" className="text-orange-600 hover:text-orange-500 font-medium">Familia</Link>
+          ,{' '}
+          <Link href="/tops/estrategia" className="text-orange-600 hover:text-orange-500 font-medium">Estrategia</Link>
+          ,{' '}
+          <Link href="/tops/party" className="text-orange-600 hover:text-orange-500 font-medium">Party</Link>
+          ,{' '}
+          <Link href="/tops/2-jugadores" className="text-orange-600 hover:text-orange-500 font-medium">2 jugadores</Link>
+        </p>
 
         {/* Info */}
         <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-4 text-center">

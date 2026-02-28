@@ -103,7 +103,7 @@ export default function Home({ pageSchema }: HomePageProps) {
           alt: getOGPreset('home').alt,
         }}
         primaryImageUrl={`${getSiteDomain()}/img/hero.jpg`}
-        keywords="juegos de mesa, regalos, recomendaciones, IA, qué juego regalar, mejores juegos de mesa, juegos de mesa para adultos, juegos de mesa para dos, ofertas juegos de mesa, ideas regalo juegos mesa, comprar juegos mesa"
+        keywords="juegos de mesa, qué juego de mesa regalar, mejores juegos de mesa, regalar juegos de mesa, ideas regalo juegos mesa, juegos de mesa para adultos, juegos de mesa para niños, juegos de mesa para parejas, juegos de mesa familia, juegos de mesa para dos, comprar juegos de mesa, ofertas juegos de mesa, cómo elegir juego de mesa, dónde comprar juegos mesa, Amazon juegos mesa, recomendaciones IA"
         pageSchema={pageSchema}
       />
       <div className="md:min-h-screen">
@@ -117,7 +117,7 @@ export default function Home({ pageSchema }: HomePageProps) {
           <div className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
             <NextImage
               src="/img/hero.webp"
-              alt="Recomendador de juegos de mesa con IA - QueJuegoRegalar"
+              alt="Qué juego de mesa regalar - Recomendador con IA en 1 minuto | QueJuegoRegalar"
               fill
               priority
               fetchPriority="high"
@@ -165,7 +165,7 @@ export default function Home({ pageSchema }: HomePageProps) {
                   Bien valorados
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  Todos los juegos tienen más de un 6 en la BGG.
+                  Juegos de mesa con más de 6 en BoardGameGeek.
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
@@ -176,7 +176,7 @@ export default function Home({ pageSchema }: HomePageProps) {
                   Para todos
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  Funciona para cualquier tipo de jugador
+                  Para adultos, niños, parejas o familia.
                 </p>
               </div>
               <div className="flex flex-col items-center text-center group h-[100px] sm:h-[120px]">
@@ -187,7 +187,7 @@ export default function Home({ pageSchema }: HomePageProps) {
                   Para cualquier ocasión
                 </p>
                 <p className="text-slate-600 text-[10px] sm:text-xs mt-0.5 sm:mt-1 px-1 sm:px-2 h-10 sm:h-10 flex items-center justify-center text-center leading-tight w-full">
-                  Cumpleaños, Navidad o una sorpresa inesperada
+                  Regalar en Navidad, cumpleaños o sorpresa.
                 </p>
               </div>
             </div>

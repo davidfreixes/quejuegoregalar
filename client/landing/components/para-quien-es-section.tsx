@@ -122,7 +122,12 @@ const ParaQuienEsSection: React.FC<ParaQuienEsSectionProps> = ({
               Responde las 5 preguntas en la herramienta y recibirás{' '}
               <strong>los mejores juegos de mesa para regalar</strong> en esa
               situación. Luego puedes <strong>comprar juegos de mesa</strong> en{' '}
-              <strong>Amazon</strong> con un solo clic.
+              <strong>Amazon</strong> con un solo clic. Sobre precios y{' '}
+              <strong>ofertas juegos de mesa</strong>, más en nuestra{' '}
+              <Link href="/guia/donde-comprar-juegos-mesa" className="text-orange-600 hover:text-orange-500 font-medium">
+                guía de dónde comprar
+              </Link>
+              .
             </p>
           </div>
           <div className="w-full lg:w-[320px] shrink-0 flex justify-center lg:justify-end">

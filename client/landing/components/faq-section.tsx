@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { faqs } from './faq-section-data';
 
@@ -23,7 +24,10 @@ const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
             Preguntas frecuentes sobre regalar juegos de mesa
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Resolvemos tus dudas: qué juego regalar, dónde comprar, cómo elegir y más
+            Resolvemos tus dudas: qué juego de mesa regalar, dónde comprar juegos de mesa, cómo elegir y más.{' '}
+            <Link href="/faq" className="text-orange-600 hover:text-orange-500 font-medium">
+              Ver todas las preguntas
+            </Link>
           </p>
         </div>
 

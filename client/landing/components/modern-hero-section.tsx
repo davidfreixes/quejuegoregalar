@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 
 interface ModernHeroSectionProps {
   className?: string;
@@ -20,10 +21,12 @@ const ModernHeroSection: React.FC<ModernHeroSectionProps> = ({
         En menos de 1 minuto te ayudamos a decidir.
       </p>
 
-      {/* Subtitle */}
+      {/* Subtitle con keywords y enlace a guía */}
       <p className="text-[10px] sm:text-sm md:text-base text-slate-600 max-w-2xl mx-auto px-1 sm:px-2 min-h-10 sm:min-h-12 leading-tight">
-        Nuestra <span className="font-semibold text-slate-800">IA</span> te
-        recomienda juegos de mesa según los intereses de la persona.
+        Nuestra <span className="font-semibold text-slate-800">IA</span> te recomienda los{' '}
+        <span className="font-semibold text-slate-800">mejores juegos de mesa</span> para regalar:
+        para adultos, niños, parejas o familia.{' '}
+
       </p>
     </div>
   );

@@ -61,7 +61,7 @@ const benefits: Array<{
     icon: Users,
     title: "Para todos los públicos",
     description:
-      "Encuentra juegos para cualquier edad, grupo o nivel de experiencia. Desde principiantes hasta expertos.",
+      "Juegos de mesa para niños, adultos, parejas o familias. Cualquier edad, grupo o nivel: desde principiantes hasta expertos.",
     color: "blue",
   },
 ];
@@ -76,11 +76,12 @@ const BenefitsSection: React.FC<BenefitsSectionProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 md:mb-16">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-            ¿Por qué elegirnos?
+            Por qué usar QueJuegoRegalar para elegir juegos de mesa
           </h2>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Combinamos inteligencia artificial con la base de datos más grande
-            de juegos de mesa del mundo
+            Combinamos IA con BoardGameGeek para que puedas{' '}
+            <strong>elegir un juego de mesa</strong> para regalar con confianza y{' '}
+            <strong>comprar juegos de mesa</strong> en Amazon al mejor precio.
           </p>
         </div>
 
