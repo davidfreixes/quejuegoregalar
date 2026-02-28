@@ -8,17 +8,7 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   turbopack: {},
-  // Redirigir dominio sin www a www (301) para una sola URL canónica e indexación correcta
-  async redirects() {
-    return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'quejuegoregalar.com' }],
-        destination: 'https://www.quejuegoregalar.com/:path*',
-        permanent: true,
-      },
-    ];
-  },
+  // Redirección www ↔ no-www se hace en Vercel (canonical: quejuegoregalar.com sin www)
   // Configurar para navegadores modernos y eliminar polyfills innecesarios
   compiler: {
     // Deshabilitar polyfills innecesarios para navegadores modernos

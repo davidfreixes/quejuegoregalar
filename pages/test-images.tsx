@@ -1,11 +1,13 @@
 /**
  * Página de prueba para verificar que las imágenes y enlaces funcionen correctamente
+ * No indexar en buscadores.
  */
 
 'use client';
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import PageHead from '@client/general/components/page-head';
 import { PRODUCTS_DATABASE } from '@lib/products-database';
 import { addAffiliateTag } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
@@ -32,8 +34,15 @@ export default function TestImagesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <h1 className="text-3xl font-bold mb-8">Prueba de Imágenes y Enlaces</h1>
+    <>
+      <PageHead
+        title="Test imágenes"
+        description="Página de prueba interna."
+        noindex
+        nofollow
+      />
+      <div className="min-h-screen bg-gray-50 p-8">
+        <h1 className="text-3xl font-bold mb-8">Prueba de Imágenes y Enlaces</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {products.map((product, index) => (
@@ -87,6 +96,7 @@ export default function TestImagesPage() {
         ))}
       </div>
     </div>
+    </>
   );
 }
 

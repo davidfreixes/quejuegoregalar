@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
+import PageHead from '@client/general/components/page-head';
+import { getSiteDomain } from '@lib/seo';
 import { Send } from 'lucide-react';
 
 const ContactPage: React.FC = () => {
@@ -117,8 +119,14 @@ const ContactPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <ModernHeader />
+    <>
+      <PageHead
+        title="Contacto | QueJuegoRegalar"
+        description="¿Tienes alguna pregunta sobre nuestros recomendadores de juegos de mesa? Escríbenos y te responderemos lo antes posible."
+        fullUrl={`${getSiteDomain()}/contact`}
+      />
+      <div className="min-h-screen flex flex-col bg-white">
+        <ModernHeader />
 
       <main className="flex-grow pt-20 pb-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12">
@@ -274,7 +282,8 @@ const ContactPage: React.FC = () => {
       </main>
 
       <Footer />
-    </div>
+      </div>
+    </>
   );
 };
 

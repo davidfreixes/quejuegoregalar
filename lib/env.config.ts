@@ -27,24 +27,29 @@ export const ENV_CONFIG = {
 export function validateEnvConfig() {
   const required = ['NVIDIA_API_KEY'];
 
-  // Validar Supabase (opcional pero recomendado)
-  const supabaseRequired = [
-    'NEXT_PUBLIC_SUPABASE_URL',
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-  ];
-  const missingSupabase = supabaseRequired.filter((key) => !process.env[key]);
-
-  if (missingSupabase.length > 0) {
-    console.warn(
-      `Missing Supabase environment variables: ${missingSupabase.join(', ')}`
-    );
-  }
-
   const missing = required.filter((key) => !process.env[key]);
 
   if (missing.length > 0) {
     console.warn(
       `Missing required environment variables: ${missing.join(', ')}`
+    );
+  }
+
+  // Recomendado para auth y middleware /app/*: sin estas el auth falla en runtime
+  const recommended = [
+    'NEXT_PUBLIC_SUPABASE_URL',
+    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  ];
+  const missingRecommended = recommended.filter((key) => !process.env[key]);
+  if (missingRecommended.length > 0) {
+    console.warn(
+      `Missing recommended environment variables: ${missingRecommended.join(', ')} (needed for auth and /app/*)`
+    );
+  }
+
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.warn(
+      'SUPABASE_SERVICE_ROLE_KEY is not set; admin auth and server-side Supabase may fail.'
     );
   }
 
