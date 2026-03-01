@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import ModernHeader from '@client/landing/components/modern-header';
@@ -9,7 +9,10 @@ import PageHead from '@client/general/components/page-head';
 import { getSiteDomain } from '@lib/seo';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRight, Trophy, Star, TrophyIcon } from 'lucide-react';
+import { ArrowRight, Star, TrophyIcon } from 'lucide-react';
+import { getTopsData } from '@server/board-games/get-tops-data';
+import type { GetServerSideProps } from 'next';
+import type { TopBoardGame } from '@server/board-games/get-tops-data';
 
 const SLUG_TO_API_KEY: Record<string, string> = {
   familia: 'family',
@@ -90,50 +93,44 @@ const SLUG_META: Record<
   },
 };
 
-interface TopGame {
-  id: number;
-  name: string;
-  rank: number | null;
-  bayesaverage: number | null;
-  yearpublished: number | null;
-  categoryRank?: number | null;
+export interface TopsSlugPageProps {
+  slug: string;
+  games: TopBoardGame[];
 }
 
-export default function TopsSlugPage() {
+export const getServerSideProps: GetServerSideProps<TopsSlugPageProps> = async (context) => {
+  const slug = typeof context.query.slug === 'string' ? context.query.slug : '';
+  const meta = SLUG_META[slug];
+
+  if (!meta) {
+    return { notFound: true };
+  }
+
+  if (slug === '2-jugadores') {
+    return { props: { slug, games: [] } };
+  }
+
+  const apiKey = SLUG_TO_API_KEY[slug];
+  if (!apiKey) {
+    return { props: { slug, games: [] } };
+  }
+
+  const data = await getTopsData(10);
+  const categoryData = data.success ? data[apiKey as keyof typeof data] : undefined;
+  const games = Array.isArray(categoryData) ? (categoryData as TopBoardGame[]) : [];
+
+  return { props: { slug, games } };
+};
+
+export default function TopsSlugPage({ slug: slugProp = '', games = [] }: TopsSlugPageProps) {
   const router = useRouter();
-  const { slug } = router.query;
-  const s = typeof slug === 'string' ? slug : '';
+  const slugFromQuery = router.query.slug;
+  const s = typeof slugFromQuery === 'string' ? slugFromQuery : slugProp;
 
-  const [games, setGames] = useState<TopGame[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const apiKey = SLUG_TO_API_KEY[s];
   const meta = SLUG_META[s];
   const isTwoPlayers = s === '2-jugadores';
   const unknownSlug = router.isReady && !meta;
   const pending = !router.isReady;
-
-  useEffect(() => {
-    if (!s) return;
-    if (isTwoPlayers) {
-      setIsLoading(false);
-      return;
-    }
-    const fetchTops = async () => {
-      try {
-        const res = await fetch('/api/board-games/tops?limit=10');
-        const data = await res.json();
-        if (data.success && apiKey && data[apiKey]?.length) {
-          setGames(data[apiKey]);
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTops();
-  }, [s, apiKey, isTwoPlayers]);
 
   if (pending) {
     return (
@@ -216,10 +213,6 @@ export default function TopsSlugPage() {
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-              </div>
-            ) : isLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500" />
               </div>
             ) : games.length > 0 ? (
               <ol className="space-y-4 mb-12">

@@ -78,6 +78,61 @@ if (isValid) {
 - Usar interfaces para tipos de props
 - Exportar tipos cuando sean reutilizables
 
+## Carga de datos en páginas (getServerSideProps / getStaticProps)
+
+Para páginas que necesitan cargar datos al montar (listados, tops, guías con datos de API, etc.):
+
+- **NO** usar `useEffect` + `fetch` en el cliente para la carga inicial. Eso retrasa el primer contenido y perjudica SEO.
+- **SÍ** usar `getServerSideProps` o `getStaticProps` para obtener los datos en el servidor y pasarlos como `props` a la página.
+
+### Cuándo usar cada uno
+- **getServerSideProps**: Cuando los datos dependen del request (query params, cookies, usuario) o deben ser siempre recientes. Se ejecuta en cada petición.
+- **getStaticProps**: Cuando los datos son iguales para todos y pueden cachearse (p. ej. tops de BGG, contenido estático). Opcionalmente usar `revalidate` (ISR) para actualizar cada X segundos.
+
+### Implementación
+1. **Reutilizar lógica de datos en servidor**: Si ya existe un API route que obtiene los datos, extraer la lógica a un helper en `server/` (p. ej. `server/board-games/get-tops-data.ts`) y usarlo tanto en el API route como en `getServerSideProps`/`getStaticProps`. No duplicar la lógica ni hacer fetch interno al API desde el servidor.
+2. **Props serializables**: Next.js serializa las props a JSON. **No devolver `undefined`** en ningún campo: usar `null` o omitir la propiedad. Ejemplo: construir el objeto solo con las claves que tienen valor (p. ej. `if (data.general?.length) topsData.general = data.general`) para evitar errores de serialización.
+3. **Tipar las props**: Definir una interfaz para las props de la página (p. ej. `TopsSlugPageProps`) e usarla en el componente y en el tipo de retorno de `getServerSideProps`/`getStaticProps`.
+
+### Ejemplo (getServerSideProps)
+```tsx
+import type { GetServerSideProps } from 'next';
+import { getTopsData } from '@server/board-games/get-tops-data';
+
+export interface MyPageProps {
+  slug: string;
+  games: TopBoardGame[];
+}
+
+export const getServerSideProps: GetServerSideProps<MyPageProps> = async (context) => {
+  const slug = context.query.slug as string;
+  const data = await getTopsData(10);
+  const games = data.success && data.general ? data.general : [];
+  return { props: { slug, games } };
+};
+
+export default function MyPage({ slug, games }: MyPageProps) {
+  // Usar games directamente, sin useEffect ni loading inicial
+}
+```
+
+### Ejemplo (getStaticProps con datos opcionales)
+```tsx
+const topsData: TopsData = {};
+if (topsResult.success) {
+  if (topsResult.general?.length) topsData.general = topsResult.general;
+  if (topsResult.family?.length) topsData.family = topsResult.family;
+  // ... solo incluir claves con valor para no serializar undefined
+}
+return { props: { pageSchema, topsData } };
+```
+
+### Referencia en el proyecto
+- Helper de datos: `server/board-games/get-tops-data.ts`
+- Páginas que usan getServerSideProps: `pages/tops/[slug].tsx`, `pages/top-10-juegos-mesa-2026.tsx`
+- Página que usa getStaticProps con tops: `pages/index.tsx`
+- Componente que acepta datos iniciales por props: `BGGTopsSection` con la prop `initialTops`
+
 ## Arquitectura: Clean Architecture + Screaming Architecture
 
 El proyecto sigue una arquitectura limpia con organización por características (Screaming Architecture). Cada feature debe estar organizada de la siguiente manera:

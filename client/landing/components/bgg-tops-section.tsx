@@ -15,7 +15,7 @@ interface TopBoardGame {
   categoryRank?: number | null;
 }
 
-interface TopsData {
+export interface TopsData {
   general?: TopBoardGame[];
   family?: TopBoardGame[];
   strategy?: TopBoardGame[];
@@ -29,6 +29,8 @@ interface TopsData {
 
 interface BGGTopsSectionProps {
   className?: string;
+  /** When provided, initial data is used and no client fetch is performed */
+  initialTops?: TopsData | null;
 }
 
 const categoryConfig = [
@@ -97,39 +99,38 @@ const categoryConfig = [
   },
 ];
 
-const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
-  const [tops, setTops] = useState<TopsData>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<keyof TopsData>('general');
+function buildTopsFromApiResponse(data: { success?: boolean; general?: TopBoardGame[]; family?: TopBoardGame[]; strategy?: TopBoardGame[]; party?: TopBoardGame[]; thematic?: TopBoardGame[]; abstracts?: TopBoardGame[]; children?: TopBoardGame[]; cgs?: TopBoardGame[]; wargames?: TopBoardGame[] }): TopsData {
+  const filteredTops: TopsData = {};
+  if (data.general && data.general.length > 0) filteredTops.general = data.general;
+  if (data.family && data.family.length > 0) filteredTops.family = data.family;
+  if (data.strategy && data.strategy.length > 0) filteredTops.strategy = data.strategy;
+  if (data.party && data.party.length > 0) filteredTops.party = data.party;
+  if (data.thematic && data.thematic.length > 0) filteredTops.thematic = data.thematic;
+  if (data.abstracts && data.abstracts.length > 0) filteredTops.abstracts = data.abstracts;
+  if (data.children && data.children.length > 0) filteredTops.children = data.children;
+  if (data.cgs && data.cgs.length > 0) filteredTops.cgs = data.cgs;
+  if (data.wargames && data.wargames.length > 0) filteredTops.wargames = data.wargames;
+  return filteredTops;
+}
+
+const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '', initialTops }) => {
+  const [tops, setTops] = useState<TopsData>(() => (initialTops && Object.keys(initialTops).length > 0 ? initialTops : {}));
+  const [isLoading, setIsLoading] = useState(() => !(initialTops && Object.keys(initialTops).length > 0));
+  const [activeCategory, setActiveCategory] = useState<keyof TopsData>(() => {
+    if (initialTops?.general?.length) return 'general';
+    if (initialTops && Object.keys(initialTops).length > 0) return Object.keys(initialTops)[0] as keyof TopsData;
+    return 'general';
+  });
 
   useEffect(() => {
+    if (initialTops && Object.keys(initialTops).length > 0) return;
     const fetchTops = async () => {
       try {
         const response = await fetch('/api/board-games/tops?limit=10');
         const data = await response.json();
-
         if (data.success) {
-          // Filtrar categorías que no tienen datos
-          const filteredTops: TopsData = {};
-          
-          // Solo añadir general si tiene datos válidos
-          if (data.general && data.general.length > 0) {
-            filteredTops.general = data.general;
-          }
-          
-          // Añadir otras categorías si tienen datos
-          if (data.family && data.family.length > 0) filteredTops.family = data.family;
-          if (data.strategy && data.strategy.length > 0) filteredTops.strategy = data.strategy;
-          if (data.party && data.party.length > 0) filteredTops.party = data.party;
-          if (data.thematic && data.thematic.length > 0) filteredTops.thematic = data.thematic;
-          if (data.abstracts && data.abstracts.length > 0) filteredTops.abstracts = data.abstracts;
-          if (data.children && data.children.length > 0) filteredTops.children = data.children;
-          if (data.cgs && data.cgs.length > 0) filteredTops.cgs = data.cgs;
-          if (data.wargames && data.wargames.length > 0) filteredTops.wargames = data.wargames;
-          
+          const filteredTops = buildTopsFromApiResponse(data);
           setTops(filteredTops);
-          
-          // Si general no está disponible, seleccionar la primera categoría disponible
           if (!filteredTops.general && Object.keys(filteredTops).length > 0) {
             setActiveCategory(Object.keys(filteredTops)[0] as keyof TopsData);
           }
@@ -140,9 +141,8 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '' }) => {
         setIsLoading(false);
       }
     };
-
     fetchTops();
-  }, []);
+  }, [initialTops]);
 
   const activeTops = tops[activeCategory] || [];
   const activeConfig = categoryConfig.find((cat) => cat.key === activeCategory);

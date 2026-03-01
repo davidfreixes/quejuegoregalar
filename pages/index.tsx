@@ -10,6 +10,8 @@ import { buildHomePageSchemaGraph } from '@lib/utils/page-schema';
 import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import type { PageSchemaGraph } from '@client/general/components/page-head';
+import { getTopsData } from '@server/board-games/get-tops-data';
+import type { TopsData } from '@client/landing/components/bgg-tops-section';
 
 // PageHead dinámico para reducir JS inicial y mejorar Speed Index
 const PageHead = dynamic(
@@ -74,9 +76,10 @@ const Footer = dynamic(
 
 export interface HomePageProps {
   pageSchema: PageSchemaGraph;
+  topsData?: TopsData | null;
 }
 
-export function getStaticProps() {
+export async function getStaticProps() {
   const siteDomain = getSiteDomain();
   const preset = getOGPreset('home');
   const pageSchema = buildHomePageSchemaGraph({
@@ -86,10 +89,23 @@ export function getStaticProps() {
     primaryImageUrl: `${siteDomain}/img/hero.jpg`,
     faqItems: faqs,
   });
-  return { props: { pageSchema } };
+  const topsResult = await getTopsData(10);
+  const topsData: TopsData = {};
+  if (topsResult.success) {
+    if (topsResult.general?.length) topsData.general = topsResult.general;
+    if (topsResult.family?.length) topsData.family = topsResult.family;
+    if (topsResult.strategy?.length) topsData.strategy = topsResult.strategy;
+    if (topsResult.party?.length) topsData.party = topsResult.party;
+    if (topsResult.thematic?.length) topsData.thematic = topsResult.thematic;
+    if (topsResult.abstracts?.length) topsData.abstracts = topsResult.abstracts;
+    if (topsResult.children?.length) topsData.children = topsResult.children;
+    if (topsResult.cgs?.length) topsData.cgs = topsResult.cgs;
+    if (topsResult.wargames?.length) topsData.wargames = topsResult.wargames;
+  }
+  return { props: { pageSchema, topsData } };
 }
 
-export default function Home({ pageSchema }: HomePageProps) {
+export default function Home({ pageSchema, topsData }: HomePageProps) {
   return (
     <>
       <PageHead
@@ -206,7 +222,7 @@ export default function Home({ pageSchema }: HomePageProps) {
           <ParaQuienEsSection />
 
           {/* Tops de BoardGameGeek */}
-          <BGGTopsSection />
+          <BGGTopsSection initialTops={topsData} />
 
           {/* Preguntas Frecuentes */}
           <FAQSection />

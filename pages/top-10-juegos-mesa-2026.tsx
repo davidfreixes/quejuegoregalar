@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
@@ -11,6 +11,9 @@ import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
 import { ArrowRight, Star, TrophyIcon, Info } from 'lucide-react';
+import { getTopsData } from '@server/board-games/get-tops-data';
+import type { GetServerSideProps } from 'next';
+import type { TopBoardGame } from '@server/board-games/get-tops-data';
 
 const preset = getOGPreset('top10');
 const siteDomain = getSiteDomain();
@@ -34,43 +37,24 @@ function renderWithBoldGame(text: string, gameName: string) {
   return parts;
 }
 
-interface TopGame {
-  id: number;
-  name: string;
-  rank: number | null;
-  bayesaverage: number | null;
-  yearpublished: number | null;
-  categoryRank?: number | null;
+export interface Top10JuegosMesa2026PageProps {
+  games: TopBoardGame[];
 }
 
-export default function Top10JuegosMesa2026Page() {
-  const [games, setGames] = useState<TopGame[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [modalGame, setModalGame] = useState<TopGame | null>(null);
+export const getServerSideProps: GetServerSideProps<Top10JuegosMesa2026PageProps> = async () => {
+  const data = await getTopsData(10);
+  const games = data.success && data.general?.length ? data.general : [];
+  return { props: { games } };
+};
+
+export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2026PageProps) {
+  const [modalGame, setModalGame] = useState<TopBoardGame | null>(null);
   const [gameInfo, setGameInfo] = useState<string | null>(null);
   const [infoLoading, setInfoLoading] = useState(false);
   const [infoError, setInfoError] = useState<string | null>(null);
-
   const [infoCache, setInfoCache] = useState<Record<number, string>>({});
 
-  useEffect(() => {
-    const fetchTops = async () => {
-      try {
-        const res = await fetch('/api/board-games/tops?limit=10');
-        const data = await res.json();
-        if (data.success && data.general?.length) {
-          setGames(data.general);
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchTops();
-  }, []);
-
-  const handleSaberMas = async (game: TopGame) => {
+  const handleSaberMas = async (game: TopBoardGame) => {
     if (infoCache[game.id]) {
       setGameInfo(infoCache[game.id]);
       setModalGame(game);
@@ -156,11 +140,7 @@ export default function Top10JuegosMesa2026Page() {
               <Link href={WEBSITE_NAVIGATION.CHAT} className="text-orange-600 hover:text-orange-500 font-medium">recomendador con IA</Link>.
             </p>
 
-            {isLoading ? (
-              <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500" />
-              </div>
-            ) : games.length > 0 ? (
+            {games.length > 0 ? (
               <ol className="space-y-4 mb-12">
                 {games.map((game, i) => (
                   <li

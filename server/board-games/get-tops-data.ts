@@ -1,0 +1,224 @@
+import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
+import { BoardGamesService } from '@server/board-games/application/board-games-service';
+
+export interface TopBoardGame {
+  id: number;
+  name: string;
+  rank: number | null;
+  bayesaverage: number | null;
+  yearpublished: number | null;
+  categoryRank?: number | null;
+}
+
+export interface TopsResponse {
+  success: boolean;
+  general?: TopBoardGame[];
+  family?: TopBoardGame[];
+  strategy?: TopBoardGame[];
+  party?: TopBoardGame[];
+  thematic?: TopBoardGame[];
+  abstracts?: TopBoardGame[];
+  children?: TopBoardGame[];
+  cgs?: TopBoardGame[];
+  wargames?: TopBoardGame[];
+  error?: string;
+}
+
+const mapWithCategoryRank = (
+  games: Record<string, unknown>[],
+  categoryField: string
+): TopBoardGame[] => {
+  return games
+    .filter(
+      (game) =>
+        game.name &&
+        game[categoryField] !== null &&
+        game[categoryField] !== undefined
+    )
+    .map((game) => ({
+      id: game.id as number,
+      name: game.name as string,
+      rank: game.rank as number | null,
+      bayesaverage: game.bayesaverage as number | null,
+      yearpublished: game.yearpublished as number | null,
+      categoryRank: game[categoryField] as number | null,
+    }));
+};
+
+const validateGeneralTop = (games: Record<string, unknown>[]): TopBoardGame[] => {
+  return games
+    .filter(
+      (game) =>
+        game.name &&
+        game.rank != null &&
+        (game.rank as number) > 0 &&
+        game.bayesaverage != null &&
+        typeof game.bayesaverage === 'number' &&
+        (game.bayesaverage as number) > 0
+    )
+    .map((game) => ({
+      id: game.id as number,
+      name: game.name as string,
+      rank: game.rank as number,
+      bayesaverage: game.bayesaverage as number,
+      yearpublished: game.yearpublished as number | null,
+      categoryRank: game.rank as number,
+    }));
+};
+
+/**
+ * Fetches all BGG tops data (general + category rankings). Used by API route and getServerSideProps/getStaticProps.
+ */
+export async function getTopsData(
+  limit: number = 10
+): Promise<TopsResponse> {
+  try {
+    const supabaseAdmin = getSupabaseAdminClient();
+    const boardGamesService = new BoardGamesService(supabaseAdmin);
+
+    const [
+      generalTop,
+      familyTop,
+      strategyTop,
+      partyTop,
+      thematicTop,
+      abstractsTop,
+      childrenTop,
+      cgsTop,
+      wargamesTop,
+    ] = await Promise.all([
+      boardGamesService.getMany({
+        filters: [
+          { column: 'rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'neq', value: true },
+        ],
+        limit,
+        orderBy: { column: 'rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'familygames_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'familygames_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'strategygames_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'strategygames_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'partygames_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'partygames_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'thematic_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'thematic_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'abstracts_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'abstracts_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'childrensgames_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'childrensgames_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'cgs_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'cgs_rank', ascending: true },
+      }),
+      boardGamesService.getMany({
+        filters: [
+          { column: 'wargames_rank', operator: 'not.is', value: null },
+          { column: 'is_expansion', operator: 'eq', value: false },
+        ],
+        limit,
+        orderBy: { column: 'wargames_rank', ascending: true },
+      }),
+    ]);
+
+    let validatedGeneral = generalTop.data
+      ? validateGeneralTop(generalTop.data as Record<string, unknown>[])
+      : [];
+
+    if (validatedGeneral.length === 0 && strategyTop.data?.length) {
+      const strategyData = mapWithCategoryRank(
+        strategyTop.data as Record<string, unknown>[],
+        'strategygames_rank'
+      );
+      if (strategyData.length > 0) {
+        validatedGeneral = strategyData.slice(0, limit).map((g) => ({
+          ...g,
+          categoryRank: g.rank,
+        }));
+      }
+    }
+
+    return {
+      success: true,
+      ...(validatedGeneral.length > 0 && { general: validatedGeneral }),
+      family: mapWithCategoryRank(
+        (familyTop.data || []) as Record<string, unknown>[],
+        'familygames_rank'
+      ),
+      strategy: mapWithCategoryRank(
+        (strategyTop.data || []) as Record<string, unknown>[],
+        'strategygames_rank'
+      ),
+      party: mapWithCategoryRank(
+        (partyTop.data || []) as Record<string, unknown>[],
+        'partygames_rank'
+      ),
+      thematic: mapWithCategoryRank(
+        (thematicTop.data || []) as Record<string, unknown>[],
+        'thematic_rank'
+      ),
+      abstracts: mapWithCategoryRank(
+        (abstractsTop.data || []) as Record<string, unknown>[],
+        'abstracts_rank'
+      ),
+      children: mapWithCategoryRank(
+        (childrenTop.data || []) as Record<string, unknown>[],
+        'childrensgames_rank'
+      ),
+      cgs: mapWithCategoryRank(
+        (cgsTop.data || []) as Record<string, unknown>[],
+        'cgs_rank'
+      ),
+      wargames: mapWithCategoryRank(
+        (wargamesTop.data || []) as Record<string, unknown>[],
+        'wargames_rank'
+      ),
+    };
+  } catch (error) {
+    console.error('Error in getTopsData:', error);
+    return {
+      success: false,
+      error: 'Error al obtener los tops de BoardGameGeek',
+    };
+  }
+}
