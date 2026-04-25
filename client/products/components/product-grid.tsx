@@ -145,12 +145,6 @@ export default function ProductGrid({
                     {product.title}
                   </h3>
 
-                  {/* Precio */}
-                  {product.price && (
-                    <p className="text-lg font-bold text-orange-500 mb-1.5">
-                      {product.price}
-                    </p>
-                  )}
 
                   {/* Información de Rankings */}
                   {product.rankingInfo && (
@@ -243,10 +237,9 @@ export default function ProductGrid({
                     </p>
                   )}
 
-                  {/* Botón Ver más en Amazon - solo visual, toda la card es clicable */}
                   {product.amazonUrl ? (
                     <div className="block w-full text-center px-2 py-1.5 text-xs font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-md">
-                      Ver en Amazon
+                      Ver precio y comprar
                     </div>
                   ) : (
                     <div className="text-[10px] text-slate-500 text-center">
@@ -319,12 +312,6 @@ export default function ProductGrid({
                     {product.title}
                   </h3>
 
-                  {/* Precio */}
-                  {product.price && (
-                    <p className="text-lg font-bold text-orange-500 mb-1.5">
-                      {product.price}
-                    </p>
-                  )}
 
                   {/* Información de Rankings */}
                   {product.rankingInfo && (

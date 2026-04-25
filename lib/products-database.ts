@@ -1072,7 +1072,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
       "AWARD-WINNING DESIGN: Critically acclaimed and Winner of multiple Game of the Year Awards, including the #1 Board Game of All-Time on BoardGameGeek. THEMATIC GAMEPLAY: Players take on the role of competing entrepreneurs in Birmingham and its surrounding areas during England's Industrial Revolution in 1770 - 1870. HIGHLY STRATEGIC: Players must develop, build, and establish industries and networks to best exploit low or high market demands. Effective planning is integral to each player's overall success, as decisions can have long-term effects, impacting the actions that are available to them on later turns. BALANCED RULESET: The rules in Brass: Birmingham have been tweaked to improve the overall balance for all player counts.",
     price: '83.94€',
     imageUrl: '/img/products/brass-birmingham.jpg',
-    amazonUrl: 'https://amzn.to/4sLCMOG',
+    amazonUrl: 'https://amzn.to/4ealJlK',
     delivery: 'Entrega rápida',
     rating: 4.6,
     reviewsCount: 1231,
@@ -1084,6 +1084,90 @@ export const PRODUCTS_DATABASE: ProductData[] = [
     experienceLevel: 'advanced',
     feeling: ['strategy', 'competitive'],
     theme: ['historical'], // Época histórica/revolución industrial Birmingham 1770-1870
+    priceRange: '45+',
+  },
+  {
+    gameName: 'Ark Nova',
+    asin: 'B09NQKXPLV',
+    title: 'Ark Nova - Juego de Mesa (Inglés)',
+    description:
+      'Feuerland Spiele Ark Nova. En Ark Nova, planificarás y diseñarás un zoológico moderno y científicamente gestionado. Con el objetivo final de poseer el establecimiento zoológico más exitoso, construirás recintos, acomodarás animales y apoyarás proyectos de conservación en todo el mundo. Especialistas y edificios únicos te ayudarán a lograr este objetivo. En el corazón del Ark Nova hay 255 tarjetas con animales, especialistas, recintos únicos y proyectos de conservación. Juego eurogame de construcción de motores, 1-4 jugadores, a partir de 14 años, 90-150 minutos.',
+    price: '67,94€',
+    amazonUrl: 'https://amzn.to/48oAWfj',
+    delivery: 'Devoluciones GRATIS',
+    rating: 4.8,
+    reviewsCount: 1367,
+    ageRange: ['12+'],
+    minPlayers: 1,
+    maxPlayers: 4,
+    minDuration: 90,
+    maxDuration: 150,
+    experienceLevel: 'advanced',
+    feeling: ['strategy', 'competitive'],
+    theme: ['nature'],
+    priceRange: '45+',
+  },
+  {
+    gameName: 'Dune: Imperium',
+    asin: 'B0CQYSH9ZK',
+    title: 'Dune: Imperium – Uprising (Alemán)',
+    description:
+      'Asmodee Dire Wolf Digital Dune: Imperium – Uprising. La expansión Uprising complementa tu juego básico Dune: Imperio con un modo de equipo, contratos importantes, gusanos de arena y el camino de los Fremen. Juego competitivo de estrategia ambientado en el universo Dune: eres un líder de una de las Grandes Casas del Landsraad luchando por el recurso Spice. Compatible con todas las expansiones lanzadas y combinable con el juego básico. Géneros: Control de alcance, Creación de acciones, Rol. 1-6 jugadores, a partir de 13 años, 60-120 minutos.',
+    price: '70,32€',
+    amazonUrl: 'https://amzn.to/3QmUY3H',
+    delivery: 'Devoluciones GRATIS',
+    rating: 4.9,
+    reviewsCount: 73,
+    ageRange: ['12+'],
+    minPlayers: 1,
+    maxPlayers: 6,
+    minDuration: 60,
+    maxDuration: 120,
+    experienceLevel: 'advanced',
+    feeling: ['strategy', 'competitive'],
+    theme: ['sci-fi'],
+    priceRange: '45+',
+  },
+  {
+    gameName: 'Gaia Project',
+    asin: 'B075NQJH6B',
+    title: 'Gaia Project - A Terra Mystica Game (Español)',
+    description:
+      'Z-Man Games - Gaia Project, sucesor de Terra Mystica. Juego de mesa de colonización galáctica para 1-4 jugadores. Toma el mando de 14 facciones, cada una con habilidades únicas y necesidades ambientales propias. Incluye 10 azulejos modulares del sector espacial para crear una nueva galaxia en cada partida. Cuenta con modo en solitario. Eurogame de estrategia avanzada, 60-150 minutos.',
+    price: '84,99€',
+    amazonUrl: 'https://amzn.to/4u1kUjy',
+    delivery: 'Devoluciones GRATIS',
+    rating: 4.8,
+    reviewsCount: 164,
+    ageRange: ['12+'],
+    minPlayers: 1,
+    maxPlayers: 4,
+    minDuration: 60,
+    maxDuration: 150,
+    experienceLevel: 'expert',
+    feeling: ['strategy', 'competitive'],
+    theme: ['sci-fi'],
+    priceRange: '45+',
+  },
+  {
+    gameName: 'Spirit Island',
+    asin: 'B06XXH2C3K',
+    title: 'Spirit Island Core - Juego de Mesa (Inglés)',
+    description:
+      'Greater Than Games Spirit Island Core. Juego cooperativo de defensa de la isla: tú y tus amigos trabajáis juntos para luchar contra los invasores colonizadores. Cada espíritu tiene un tema propio que refleja sus habilidades especiales. Incluye adversarios y reglas para juego en solitario. Dificultad variable: de bajo a alto, hay un espíritu para cada nivel. 1-4 jugadores, estrategia cooperativa, alta rejugabilidad.',
+    price: '109,12€',
+    amazonUrl: 'https://amzn.to/4cwmEeX',
+    delivery: 'Devoluciones GRATIS',
+    rating: 4.8,
+    reviewsCount: 2745,
+    ageRange: ['12+'],
+    minPlayers: 1,
+    maxPlayers: 4,
+    minDuration: 90,
+    maxDuration: 120,
+    experienceLevel: 'advanced',
+    feeling: ['strategy', 'cooperative'],
+    theme: ['fantasy'],
     priceRange: '45+',
   },
   {
@@ -1738,24 +1822,27 @@ export function addAffiliateTag(url: string, tag?: string): string {
 /**
  * Busca productos en la base de datos local por nombre de juego
  */
-export function findProductsByGameName(gameName: string): ProductData[] {
-  const normalizedSearch = gameName.toLowerCase().trim();
+const normalize = (s: string) =>
+  s.toLowerCase().trim().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ');
 
-  // Buscar coincidencias exactas primero
+export function findProductsByGameName(gameName: string): ProductData[] {
+  const normalizedSearch = normalize(gameName);
+
   const exactMatches = PRODUCTS_DATABASE.filter(
-    (product) => product.gameName.toLowerCase() === normalizedSearch
+    (product) => normalize(product.gameName) === normalizedSearch
   );
 
   if (exactMatches.length > 0) {
     return exactMatches;
   }
 
-  // Buscar coincidencias parciales
-  const partialMatches = PRODUCTS_DATABASE.filter(
-    (product) =>
-      product.gameName.toLowerCase().includes(normalizedSearch) ||
-      normalizedSearch.includes(product.gameName.toLowerCase())
-  );
+  const partialMatches = PRODUCTS_DATABASE.filter((product) => {
+    const normalizedProduct = normalize(product.gameName);
+    return (
+      normalizedProduct.includes(normalizedSearch) ||
+      normalizedSearch.includes(normalizedProduct)
+    );
+  });
 
   return partialMatches;
 }

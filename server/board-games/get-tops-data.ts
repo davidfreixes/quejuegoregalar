@@ -1,5 +1,6 @@
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { BoardGamesService } from '@server/board-games/application/board-games-service';
+import { findProductsByGameName } from '@lib/products-database';
 
 export interface TopBoardGame {
   id: number;
@@ -8,6 +9,8 @@ export interface TopBoardGame {
   bayesaverage: number | null;
   yearpublished: number | null;
   categoryRank?: number | null;
+  amazonUrl?: string | null;
+  price?: string | null;
 }
 
 export interface TopsResponse {
@@ -24,6 +27,12 @@ export interface TopsResponse {
   error?: string;
 }
 
+const resolveProductData = (name: string): { amazonUrl: string | null; price: string | null } => {
+  const matches = findProductsByGameName(name);
+  if (matches.length === 0) return { amazonUrl: null, price: null };
+  return { amazonUrl: matches[0].amazonUrl, price: matches[0].price ?? null };
+};
+
 const mapWithCategoryRank = (
   games: Record<string, unknown>[],
   categoryField: string
@@ -35,14 +44,19 @@ const mapWithCategoryRank = (
         game[categoryField] !== null &&
         game[categoryField] !== undefined
     )
-    .map((game) => ({
-      id: game.id as number,
-      name: game.name as string,
-      rank: game.rank as number | null,
-      bayesaverage: game.bayesaverage as number | null,
-      yearpublished: game.yearpublished as number | null,
-      categoryRank: game[categoryField] as number | null,
-    }));
+    .map((game) => {
+      const { amazonUrl, price } = resolveProductData(game.name as string);
+      return {
+        id: game.id as number,
+        name: game.name as string,
+        rank: game.rank as number | null,
+        bayesaverage: game.bayesaverage as number | null,
+        yearpublished: game.yearpublished as number | null,
+        categoryRank: game[categoryField] as number | null,
+        amazonUrl,
+        price,
+      };
+    });
 };
 
 const validateGeneralTop = (games: Record<string, unknown>[]): TopBoardGame[] => {
@@ -56,14 +70,19 @@ const validateGeneralTop = (games: Record<string, unknown>[]): TopBoardGame[] =>
         typeof game.bayesaverage === 'number' &&
         (game.bayesaverage as number) > 0
     )
-    .map((game) => ({
-      id: game.id as number,
-      name: game.name as string,
-      rank: game.rank as number,
-      bayesaverage: game.bayesaverage as number,
-      yearpublished: game.yearpublished as number | null,
-      categoryRank: game.rank as number,
-    }));
+    .map((game) => {
+      const { amazonUrl, price } = resolveProductData(game.name as string);
+      return {
+        id: game.id as number,
+        name: game.name as string,
+        rank: game.rank as number,
+        bayesaverage: game.bayesaverage as number,
+        yearpublished: game.yearpublished as number | null,
+        categoryRank: game.rank as number,
+        amazonUrl,
+        price,
+      };
+    });
 };
 
 /**

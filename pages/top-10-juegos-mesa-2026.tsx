@@ -10,7 +10,7 @@ import { getSiteDomain } from '@lib/seo';
 import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
-import { ArrowRight, Star, TrophyIcon, Info } from 'lucide-react';
+import { ArrowRight, Star, Info, ShoppingCart, Sparkles } from 'lucide-react';
 import { getTopsData } from '@server/board-games/get-tops-data';
 import type { GetServerSideProps } from 'next';
 import type { TopBoardGame } from '@server/board-games/get-tops-data';
@@ -115,19 +115,39 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
       <div className="min-h-screen flex flex-col">
         <ModernHeader />
         <main className="flex-1 pt-16 sm:pt-20">
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 py-12 md:py-16">
-            <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-6">
-              Top 10 mejores juegos de mesa 2026 según BoardGameGeek
-            </h1>
-            <p className="text-lg text-slate-600 mb-4">
-              <strong>BoardGameGeek</strong> es la referencia mundial para{' '}
-              <strong>juegos de mesa</strong>. Millones de jugadores valoran y
-              comentan miles de títulos. Aquí tienes el <strong>top 10 juegos de
-              mesa</strong> y los <strong>mejores juegos de mesa</strong> según su
-              ranking general, útiles como <strong>ideas de regalos</strong> o
-              para comparar con nuestras recomendaciones personalizadas.
-            </p>
-            <p className="text-slate-600 mb-8">
+          {/* Hero */}
+          <div className="bg-linear-to-br from-orange-50 to-amber-50 border-b border-orange-100">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 py-10 md:py-14">
+              <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
+                Top 10 mejores juegos de mesa 2026 según BoardGameGeek
+              </h1>
+              <p className="text-lg text-slate-600 mb-6">
+                <strong>BoardGameGeek</strong> es la referencia mundial con millones de valoraciones. Este es su ranking general actualizado, ideal como punto de partida para elegir un juego.
+              </p>
+              <div className="bg-white rounded-2xl border border-orange-200 p-5 shadow-sm">
+                <div className="flex items-start gap-3">
+                  <Sparkles className="w-5 h-5 text-orange-500 mt-0.5 shrink-0" />
+                  <div>
+                    <p className="font-semibold text-slate-800 mb-1">
+                      ¿No sabes cuál es el adecuado para ti o para regalar?
+                    </p>
+                    <p className="text-sm text-slate-600 mb-3">
+                      El top BGG son juegos para jugadores expertos. Cuéntanos a quién va el regalo, cuántos jugarán y el presupuesto — y te damos la recomendación perfecta en menos de 1 minuto.
+                    </p>
+                    <Link href={WEBSITE_NAVIGATION.CHAT}>
+                      <Button variant="orange" size="sm" className="group">
+                        <span>Usar el recomendador con IA</span>
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 md:px-12 py-10 md:py-14">
+            <p className="text-sm text-slate-500 mb-6">
               También puedes ver tops por categoría:{' '}
               <Link href="/tops/familia" className="text-orange-600 hover:text-orange-500 font-medium">familia</Link>
               ,{' '}
@@ -135,58 +155,87 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
               ,{' '}
               <Link href="/tops/party" className="text-orange-600 hover:text-orange-500 font-medium">party</Link>
               ,{' '}
-              <Link href="/tops/2-jugadores" className="text-orange-600 hover:text-orange-500 font-medium">2 jugadores</Link>
-              . Para una lista personalizada en menos de 1 minuto, usa el{' '}
-              <Link href={WEBSITE_NAVIGATION.CHAT} className="text-orange-600 hover:text-orange-500 font-medium">recomendador con IA</Link>.
+              <Link href="/tops/2-jugadores" className="text-orange-600 hover:text-orange-500 font-medium">2 jugadores</Link>.
             </p>
 
             {games.length > 0 ? (
-              <ol className="space-y-4 mb-12">
+              <ol className="space-y-3 mb-10">
                 {games.map((game, i) => (
-                  <li
-                    key={game.id}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-white/90 border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
-                  >
-                    <div
-                      className={`w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg shrink-0 ${
-                        i < 3 ? 'bg-orange-500 text-white' : 'bg-slate-200 text-slate-700'
-                      }`}
-                    >
-                      {i + 1}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-slate-900 truncate">
-                        {game.name}
-                      </p>
-                      {game.yearpublished && (
-                        <p className="text-sm text-slate-500">
-                          {game.yearpublished}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      {game.categoryRank != null && (
-                        <span className="flex items-center gap-1 text-slate-600 text-sm">
-                          <TrophyIcon className="w-4 h-4" />
-                          #{game.categoryRank}
-                        </span>
-                      )}
-                      {game.bayesaverage != null && (
-                        <span className="flex items-center gap-1 text-slate-600 text-sm font-semibold">
-                          <Star className="w-4 h-4 text-yellow-500" />
-                          {game.bayesaverage.toFixed(1)}/10
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => handleSaberMas(game)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-orange-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
+                  <React.Fragment key={game.id}>
+                    {i === 5 && (
+                      <li className="my-2">
+                        <div className="rounded-xl bg-linear-to-r from-orange-500 to-amber-500 p-4 text-white flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="flex-1">
+                            <p className="font-semibold text-sm sm:text-base">
+                              ¿Alguno te encaja pero no estás seguro?
+                            </p>
+                            <p className="text-orange-100 text-xs sm:text-sm">
+                              Nuestro recomendador adapta la lista a quién recibe el regalo.
+                            </p>
+                          </div>
+                          <Link href={WEBSITE_NAVIGATION.CHAT} className="shrink-0">
+                            <Button variant="outline" size="sm" className="bg-white text-orange-600 border-white hover:bg-orange-50 hover:text-orange-700 whitespace-nowrap">
+                              Personalizar lista
+                            </Button>
+                          </Link>
+                        </div>
+                      </li>
+                    )}
+                    <li className="flex items-center gap-3 p-4 rounded-xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                      <div
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center font-bold text-base shrink-0 ${
+                          i < 3 ? 'bg-orange-500 text-white' : 'bg-slate-100 text-slate-600'
+                        }`}
                       >
-                        <Info className="w-4 h-4" />
-                        Saber más
-                      </button>
-                    </div>
-                  </li>
+                        {i + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-slate-900 truncate text-sm sm:text-base">
+                          {game.name}
+                        </p>
+                        {game.yearpublished && (
+                          <p className="text-xs text-slate-400">{game.yearpublished}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                        {game.bayesaverage != null && (
+                          <span className="flex items-center gap-1 text-slate-500 text-xs font-semibold">
+                            <Star className="w-3.5 h-3.5 text-yellow-500" />
+                            {game.bayesaverage.toFixed(1)}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleSaberMas(game)}
+                          className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                          Info
+                        </button>
+                        {game.amazonUrl ? (
+                          <a
+                            href={game.amazonUrl}
+                            target="_blank"
+                            rel="noopener noreferrer sponsored"
+                            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            Comprar
+                          </a>
+                        ) : (
+                          <a
+                            href={`https://www.amazon.es/s?k=${encodeURIComponent(game.name)}+juego+mesa`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-orange-600 hover:text-orange-700 hover:bg-orange-50 border border-orange-200 rounded-lg transition-colors"
+                          >
+                            <ShoppingCart className="w-3.5 h-3.5" />
+                            Comprar
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  </React.Fragment>
                 ))}
               </ol>
             ) : (
@@ -196,13 +245,7 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
               </p>
             )}
 
-            <p className="text-slate-600 mb-8">
-              Si quieres <strong>comprar juegos de mesa</strong> de este top,
-              usa nuestro recomendador para ver enlaces a{' '}
-              <strong>Amazon</strong> y recomendaciones adaptadas a quien vaya el
-              regalo.
-            </p>
-            <div className="flex flex-wrap gap-4 justify-center">
+            <div className="flex flex-wrap gap-4 justify-center pt-4">
               <Link href={WEBSITE_NAVIGATION.CHAT}>
                 <Button variant="orange" size="lg" className="group">
                   <span>Encuentra tu juego ideal</span>
@@ -226,8 +269,15 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
         title={modalGame?.name ?? ''}
       >
         {infoLoading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-orange-500" />
+          <div className="flex flex-col items-center gap-4 py-10 text-center">
+            <div className="relative flex items-center justify-center w-14 h-14">
+              <div className="absolute inset-0 rounded-full border-2 border-orange-200 animate-ping opacity-60" />
+              <div className="w-10 h-10 rounded-full border-b-2 border-orange-500 animate-spin" />
+            </div>
+            <div>
+              <p className="font-semibold text-slate-800 text-sm">La IA está analizando este juego…</p>
+              <p className="text-xs text-slate-400 mt-1">Generando información personalizada</p>
+            </div>
           </div>
         ) : infoError ? (
           <p className="text-slate-600">{infoError}</p>
@@ -243,7 +293,7 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
             <div className="pt-4 border-t border-slate-200">
               <Link
                 href={WEBSITE_NAVIGATION.CHAT}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all shadow-md hover:shadow-lg"
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 bg-linear-to-r from-orange-500 to-orange-600 text-white font-semibold rounded-xl hover:from-orange-600 hover:to-orange-700 transition-all shadow-md hover:shadow-lg"
               >
                 <span>Chatea con la IA para más recomendaciones</span>
                 <ArrowRight className="w-5 h-5" />

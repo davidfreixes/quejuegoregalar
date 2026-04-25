@@ -205,12 +205,6 @@ export default function ProductCarousel({
                   {product.title}
                 </h3>
 
-                {/* Precio */}
-                {product.price && (
-                  <p className="text-lg font-bold text-orange-500 mb-1">
-                    {product.price}
-                  </p>
-                )}
 
                 {/* Información de Rankings */}
                 {product.rankingInfo && (
@@ -332,7 +326,7 @@ export default function ProductCarousel({
                       }
                     }}
                   >
-                    Ver más en Amazon
+                    Ver precio y comprar
                   </a>
                 ) : (
                   <div className="text-xs text-slate-500 text-center mb-2">
