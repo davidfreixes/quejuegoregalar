@@ -7,6 +7,8 @@ import { AuthProvider } from "@context/AuthContext";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { GoogleAnalytics } from "@client/general/components/google-analytics";
+import { ConsentProvider } from "@client/legal/components/consent-context";
+import CookieBanner from "@client/legal/components/cookie-banner";
 
 export default function App({ Component, pageProps }: AppProps) {
   // Create QueryClient instance with default options
@@ -27,12 +29,15 @@ export default function App({ Component, pageProps }: AppProps) {
       <Head>
         {generateDefaultSeo(defaultSEO)}
       </Head>
-      <GoogleAnalytics />
-      <QueryClientProvider client={queryClient}>
-        <AuthProvider>
-          <Component {...pageProps} />
-        </AuthProvider>
-      </QueryClientProvider>
+      <ConsentProvider>
+        <GoogleAnalytics />
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <Component {...pageProps} />
+          </AuthProvider>
+        </QueryClientProvider>
+        <CookieBanner />
+      </ConsentProvider>
     </>
   );
 }

@@ -37,6 +37,12 @@ export const CONTENT_ROUTES: ContentRoute[] = [
   { path: '/tops/estrategia', changefreq: 'weekly', priority: 0.85 },
   { path: '/tops/party', changefreq: 'weekly', priority: 0.85 },
   { path: '/tops/2-jugadores', changefreq: 'weekly', priority: 0.85 },
+  // Páginas legales: indexables (Google espera encontrarlas en un sitio que
+  // monetiza), pero con prioridad baja porque no son contenido de captación.
+  { path: '/legal/aviso-legal', changefreq: 'monthly', priority: 0.3 },
+  { path: '/legal/privacidad', changefreq: 'monthly', priority: 0.3 },
+  { path: '/legal/cookies', changefreq: 'monthly', priority: 0.3 },
+  { path: '/legal/terminos', changefreq: 'monthly', priority: 0.3 },
 ];
 
 // Navigation links for app pages (authenticated sections)

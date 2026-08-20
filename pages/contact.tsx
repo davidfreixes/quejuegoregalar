@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
 import PageHead from '@client/general/components/page-head';
 import { getSiteDomain } from '@lib/seo';
+import { LEGAL_ROUTES } from '@lib/legal-routes';
 import { Send } from 'lucide-react';
 
 const ContactPage: React.FC = () => {
@@ -13,7 +15,11 @@ const ContactPage: React.FC = () => {
     email: '',
     subject: '',
     message: '',
+    // Campo trampa para bots: se envía siempre y el servidor descarta la
+    // petición si llega con contenido.
+    website: '',
   });
+  const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{
     type: 'success' | 'error' | null;
@@ -71,26 +77,36 @@ const ContactPage: React.FC = () => {
       return;
     }
 
+    if (!consent) {
+      setSubmitStatus({
+        type: 'error',
+        message:
+          'Para enviarnos el mensaje necesitamos que aceptes la política de privacidad',
+      });
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitStatus({ type: null, message: '' });
 
     try {
-      const response = await fetch(
-        'https://formsubmit.co/ajax/regalarjuego@gmail.com',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            subject: formData.subject,
-            message: formData.message,
-          }),
-        }
-      );
+      // El envío pasa por nuestra propia API: así la dirección de destino no
+      // viaja en el bundle del cliente y la petición se valida y limita.
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message: formData.message,
+          website: formData.website,
+          consent,
+        }),
+      });
 
       if (response.ok) {
         setSubmitStatus({
@@ -103,15 +119,22 @@ const ContactPage: React.FC = () => {
           email: '',
           subject: '',
           message: '',
+          website: '',
         });
+        setConsent(false);
       } else {
-        throw new Error('Error al enviar el mensaje');
+        // El servidor explica qué ha fallado (campo demasiado largo, límite de
+        // envíos alcanzado); merece la pena mostrarlo en vez de un genérico.
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error || 'Error al enviar el mensaje');
       }
     } catch (error) {
       setSubmitStatus({
         type: 'error',
         message:
-          'Hubo un error al enviar tu mensaje. Por favor, inténtalo de nuevo más tarde.',
+          error instanceof Error && error.message
+            ? error.message
+            : 'Hubo un error al enviar tu mensaje. Por favor, inténtalo de nuevo más tarde.',
       });
     } finally {
       setIsSubmitting(false);
@@ -224,6 +247,46 @@ const ContactPage: React.FC = () => {
                   className="w-full px-4 py-3 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all resize-y"
                   required
                 />
+              </div>
+
+              {/* Honeypot: oculto para personas, visible para bots.
+                  aria-hidden + tabIndex lo mantienen fuera del lector de
+                  pantalla y del recorrido con teclado. */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="website">No rellenar</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
+              {/* Consentimiento */}
+              <div className="flex items-start gap-3">
+                <input
+                  type="checkbox"
+                  id="consent"
+                  name="consent"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300 text-orange-600 focus:ring-2 focus:ring-orange-500"
+                  required
+                />
+                <label htmlFor="consent" className="text-sm text-slate-600">
+                  He leído y acepto la{' '}
+                  <Link
+                    href={LEGAL_ROUTES.PRIVACY}
+                    className="text-orange-600 hover:text-orange-500 font-medium underline"
+                  >
+                    política de privacidad
+                  </Link>
+                  . Usaremos tu nombre y tu email únicamente para responder a
+                  esta consulta. *
+                </label>
               </div>
 
               {/* Status Message */}

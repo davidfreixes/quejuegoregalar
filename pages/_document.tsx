@@ -29,9 +29,10 @@ export default function Document() {
         <link rel="preconnect" href="/" />
         <link rel="dns-prefetch" href="/" />
 
-        {/* Resource hints para recursos externos */}
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
+        {/* Sin resource hints a googletagmanager: Analytics solo se carga si el
+            usuario acepta las cookies, así que preconectar de entrada abre una
+            conexión con Google incluso para quien las rechaza. next/script se
+            encarga de la conexión cuando toca. */}
 
         {/* Preconnect a _next para mejorar carga de assets optimizados */}
         <link rel="preconnect" href="/_next" />

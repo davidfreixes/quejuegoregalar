@@ -16,6 +16,7 @@ import { getProductKey, deduplicateProducts } from '@lib/utils/deduplicate-produ
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
+import { LEGAL_ROUTES } from '@lib/legal-routes';
 
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
@@ -2118,6 +2119,22 @@ export default function ChatPage() {
               <span className="hidden sm:inline">Enviar</span>
             </button>
           </div>
+
+          {/* Aviso de tratamiento: el texto del chat se envía a un modelo de
+              lenguaje externo, así que hay que informarlo en el punto de
+              recogida, no solo en la política de privacidad. */}
+          <p className="text-[11px] leading-snug text-slate-400 mt-3">
+            Guardamos las conversaciones para mejorar las recomendaciones y las
+            interpretamos con un modelo de lenguaje externo. No escribas datos
+            personales.{' '}
+            <Link
+              href={LEGAL_ROUTES.PRIVACY}
+              className="underline hover:text-slate-600 transition-colors"
+            >
+              Más información
+            </Link>
+            .
+          </p>
         </div>
       </div>
     </div>

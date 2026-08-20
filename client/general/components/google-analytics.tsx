@@ -1,36 +1,26 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Script from 'next/script';
-
-const GA_MEASUREMENT_ID = 'G-MHLP1R4JY9';
+import { GA_MEASUREMENT_ID } from '@lib/legal-config';
+import { useConsent } from '@client/legal/components/consent-context';
 
 /**
- * Carga Google Analytics solo tras la primera interacción del usuario
- * (scroll, click, keydown) o tras 4s. Reduce ~54 KiB del JS bloqueante inicial.
+ * Carga Google Analytics únicamente cuando el usuario ha aceptado las cookies
+ * analíticas.
+ *
+ * Antes se cargaba tras la primera interacción (scroll, click, mousemove) o a
+ * los 4 s, lo que en la práctica significaba cargarlo siempre y sin preguntar.
+ * El art. 22.2 de la LSSI exige consentimiento previo e informado, así que el
+ * disparador ahora es el consentimiento y no la interacción.
+ *
+ * El efecto secundario bueno es que se mantiene el ahorro de ~54 KB de JS en la
+ * carga inicial para quien no acepta.
  */
 export function GoogleAnalytics() {
-  const [loadGA, setLoadGA] = useState(false);
+  const { consent } = useConsent();
 
-  useEffect(() => {
-    if (loadGA) return;
-
-    const trigger = () => setLoadGA(true);
-
-    const events = ['scroll', 'click', 'keydown', 'mousemove', 'touchstart'];
-    const opts = { passive: true, once: true };
-
-    events.forEach((ev) => window.addEventListener(ev, trigger, opts));
-
-    const fallback = window.setTimeout(trigger, 4000);
-
-    return () => {
-      events.forEach((ev) => window.removeEventListener(ev, trigger));
-      window.clearTimeout(fallback);
-    };
-  }, [loadGA]);
-
-  if (!loadGA) return null;
+  if (consent !== 'granted') return null;
 
   return (
     <>
@@ -42,8 +32,17 @@ export function GoogleAnalytics() {
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          // Consent Mode: por defecto todo denegado. Solo se concede
+          // analytics_storage, porque este sitio no usa cookies publicitarias.
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied'
+          });
+          gtag('consent', 'update', { analytics_storage: 'granted' });
           gtag('js', new Date());
-          gtag('config', '${GA_MEASUREMENT_ID}');
+          gtag('config', '${GA_MEASUREMENT_ID}', { anonymize_ip: true });
         `}
       </Script>
     </>
