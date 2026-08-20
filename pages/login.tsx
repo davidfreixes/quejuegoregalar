@@ -111,9 +111,12 @@ export default function Login() {
 
   return (
     <>
+      {/* noindex: es el acceso al panel de administración. */}
       <PageHead
         title="Iniciar Sesión - QueJuegoRegalar"
         description="Accede al panel de administración de QueJuegoRegalar para ver estadísticas del chat."
+        noindex
+        nofollow
       />
       <div className="min-h-screen bg-white flex items-center justify-center py-12 px-4">
         <div className="max-w-md w-full space-y-8">

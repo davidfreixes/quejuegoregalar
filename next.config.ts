@@ -43,7 +43,32 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: {},
   async headers() {
-    return [{ source: '/(.*)', headers: SECURITY_HEADERS }];
+    return [
+      { source: '/(.*)', headers: SECURITY_HEADERS },
+      // Bloqueo de indexación por cabecera para las rutas no indexables.
+      //
+      // La meta `noindex` no basta en /products y /results: durante el
+      // prerenderizado `isInitializing` es true, así que esas páginas devuelven
+      // la rama de "Cargando…" / "No hay productos", que no monta PageHead. El
+      // rastreador recibía HTML sin ninguna directiva. La cabecera se envía
+      // siempre, independientemente de qué rama de React se renderice.
+      //
+      // Mantener sincronizado con NON_INDEXABLE_ROUTES en utils/navigation.ts,
+      // y con el prop noindex/nofollow de cada página: si la cabecera y la meta
+      // se contradicen, Google aplica la más restrictiva, y entonces el HTML
+      // deja de reflejar lo que realmente ocurre.
+      ...[
+        // /products y /results: noindex, pero se dejan seguir los enlaces
+        // internos hacia el resto del sitio.
+        { source: '/products', value: 'noindex' },
+        { source: '/results', value: 'noindex' },
+        // /login además nofollow: no hay nada que rastrear detrás.
+        { source: '/login', value: 'noindex, nofollow' },
+      ].map(({ source, value }) => ({
+        source,
+        headers: [{ key: 'X-Robots-Tag', value }],
+      })),
+    ];
   },
   // Redirección www ↔ no-www se hace en Vercel (canonical: quejuegoregalar.com sin www)
   // Configurar para navegadores modernos y eliminar polyfills innecesarios

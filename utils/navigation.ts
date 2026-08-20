@@ -66,12 +66,35 @@ export function controlClick(
 }
 
 /**
+ * Rutas de WEBSITE_NAVIGATION que NO deben aparecer en el sitemap ni indexarse.
+ *
+ * El sitemap se generaba a partir del menú de navegación, y eso metía en él
+ * páginas que no son contenido rastreable:
+ *  - /login es el acceso al panel de administración.
+ *  - /results y /products dependen al 100 % de sessionStorage, así que un
+ *    rastreador solo ve "No hay productos para mostrar · Redirigiendo al chat".
+ *    Además /products está huérfana: su único enlace de entrada está comentado.
+ */
+export const NON_INDEXABLE_ROUTES: string[] = [
+  '/login',
+  '/results',
+  '/products',
+];
+
+/**
  * Get all public routes for sitemap generation
  */
 export function getPublicRoutes(): string[] {
   return Object.values(WEBSITE_NAVIGATION).filter(
     (route) => typeof route === 'string'
   ) as string[];
+}
+
+/** Rutas del menú que sí deben entrar en el sitemap. */
+export function getIndexableRoutes(): string[] {
+  return getPublicRoutes().filter(
+    (route) => !NON_INDEXABLE_ROUTES.includes(route)
+  );
 }
 
 /**

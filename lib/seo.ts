@@ -41,10 +41,9 @@ export const defaultSEO: DefaultSeoProps = {
       name: 'author',
       content: SITE_NAME,
     },
-    {
-      name: 'robots',
-      content: 'index, follow',
-    },
+    // Sin meta 'robots' aquí: next-seo ya emite una por página según los props
+    // noindex/nofollow. Al declararla también como additionalMetaTags salían dos
+    // etiquetas robots en cada página, y en las marcadas noindex se contradecían.
     {
       name: 'viewport',
       content: 'width=device-width, initial-scale=1.0',

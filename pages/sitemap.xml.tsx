@@ -1,6 +1,6 @@
 import { GetServerSideProps } from 'next';
 import {
-  WEBSITE_NAVIGATION,
+  getIndexableRoutes,
   getContentRoutes,
 } from '@utils/navigation';
 import { getSiteDomain } from '@lib/seo';
@@ -24,9 +24,9 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const baseUrl = getSiteDomain();
   const currentDate = new Date().toISOString();
 
-  const staticPages = Object.values(WEBSITE_NAVIGATION).filter(
-    (route) => typeof route === 'string'
-  ) as string[];
+  // Lista explícita de rutas indexables en lugar del menú de navegación entero:
+  // /login, /results y /products no deben anunciarse a Google.
+  const staticPages = getIndexableRoutes();
 
   const urls: string[] = staticPages.map(
     (page) => {

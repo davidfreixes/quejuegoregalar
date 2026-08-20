@@ -25,6 +25,66 @@ export interface ProductFilters {
 }
 
 /**
+ * Rango acumulado de un filtro numérico. `max: null` significa "sin techo".
+ */
+interface Bound {
+  min: number;
+  max: number | null;
+}
+
+/**
+ * Ensancha un rango para que incluya otro.
+ *
+ * La clave está en `max`: `null` representa "sin límite superior" y por tanto
+ * gana siempre sobre cualquier valor concreto. La versión anterior usaba
+ * `max === null ? N : Math.max(max, N)`, de modo que una opción sin techo
+ * procesada antes de una acotada perdía el `null` y volvía a un número: marcar
+ * "Solo" y "5 o más" acababa en `{min: 1, max: 1}` y descartaba todos los juegos
+ * de grupo. Con esta función el resultado ya no depende del orden.
+ */
+function widenBound(
+  current: Bound | null,
+  min: number,
+  max: number | null
+): Bound {
+  if (!current) return { min, max };
+  return {
+    min: Math.min(current.min, min),
+    max: current.max === null || max === null ? null : Math.max(current.max, max),
+  };
+}
+
+/**
+ * Normaliza los guiones: las opciones se escriben con guion largo (–) en la UI,
+ * pero pueden llegar con guion corto (-) desde otras rutas de entrada.
+ */
+function normalizeOption(value: string): string {
+  return value.replace(/[–—]/g, '-').trim();
+}
+
+/**
+ * Cuando el usuario pasa una pregunta sin preferencia, el chat envía TODAS las
+ * opciones disponibles. Eso hay que interpretarlo como "no filtrar", no como
+ * "quedarse con la primera": leer `[0]` hacía que quien respondía "me da igual"
+ * al presupuesto viera solo juegos de menos de 20 €.
+ */
+function isNoPreference(selected: string[], allOptions: string[]): boolean {
+  if (selected.length < allOptions.length) return false;
+  const normalized = new Set(selected.map((o) => normalizeOption(o).toLowerCase()));
+  return allOptions.every((o) =>
+    normalized.has(normalizeOption(o).toLowerCase())
+  );
+}
+
+/** Opciones completas de cada pregunta, para detectar "sin preferencia". */
+const ALL_OPTIONS = {
+  players: ['Solo', '2 personas', '3–4 personas', '5 o más', 'No lo sé'],
+  duration: ['15-30 minutos', '30-60 minutos', '1-2 horas', 'Más de 2 horas'],
+  experience: ['No / casi nada', 'Un poco', 'Sí, pero no expertos', 'Expertos'],
+  budget: ['<20 €', '20–30 €', '30–45 €', '>45 €', 'Me da igual'],
+} as const;
+
+/**
  * Convierte las preferencias del chat a filtros de productos
  */
 export function convertChatPreferencesToFilters(
@@ -35,82 +95,83 @@ export function convertChatPreferencesToFilters(
   // Players - Puede haber múltiples selecciones, calcular el rango más amplio
   // "No lo sé" y otros rangos no pueden ir juntos (UI lo impide); si solo "No lo sé", no filtrar
   if (selectedOptions.players && selectedOptions.players.length > 0) {
-    const hasNoLoSe = selectedOptions.players.includes('No lo sé');
-    const others = selectedOptions.players.filter((p) => p !== 'No lo sé');
-    if (hasNoLoSe && others.length === 0) {
-      // "No lo sé" → no filtro por jugadores; se priorizarán flexibles al recomendar
-    } else if (others.length > 0) {
-      let minPlayers = Infinity;
-      let maxPlayers: number | null = 0;
+    const selected = selectedOptions.players;
+    const others = selected.filter((p) => p !== 'No lo sé');
 
+    // Sin preferencia (todas las opciones) o solo "No lo sé" → no filtrar.
+    // Con "No lo sé" se priorizan además los juegos flexibles al recomendar.
+    if (!isNoPreference(selected, [...ALL_OPTIONS.players]) && others.length > 0) {
+      const PLAYER_RANGES: Record<string, [number, number | null]> = {
+        Solo: [1, 1],
+        '2 personas': [2, 2],
+        '3-4 personas': [3, 4],
+        '5 o más': [5, null],
+      };
+
+      let bound: Bound | null = null;
       others.forEach((players) => {
-        if (players === 'Solo') {
-          minPlayers = Math.min(minPlayers, 1);
-          maxPlayers = maxPlayers === null ? 1 : Math.max(maxPlayers, 1);
-        } else if (players === '2 personas') {
-          minPlayers = Math.min(minPlayers, 2);
-          maxPlayers = maxPlayers === null ? 2 : Math.max(maxPlayers, 2);
-        } else if (players === '3–4 personas') {
-          minPlayers = Math.min(minPlayers, 3);
-          maxPlayers = maxPlayers === null ? 4 : Math.max(maxPlayers, 4);
-        } else if (players === '5 o más') {
-          minPlayers = Math.min(minPlayers, 5);
-          maxPlayers = null; // Sin límite superior
-        }
+        const range = PLAYER_RANGES[normalizeOption(players)];
+        if (range) bound = widenBound(bound, range[0], range[1]);
       });
 
-      if (minPlayers !== Infinity) {
-        filters.minPlayers = minPlayers;
-        filters.maxPlayers = maxPlayers;
+      if (bound) {
+        filters.minPlayers = bound.min;
+        filters.maxPlayers = bound.max;
       }
     }
   }
 
   // Duration
   if (selectedOptions.duration && selectedOptions.duration.length > 0) {
-    // Puede haber múltiples selecciones, tomamos el rango más amplio
-    let minDuration = Infinity;
-    let maxDuration: number | null = 0;
+    const selected = selectedOptions.duration;
 
-    selectedOptions.duration.forEach((dur) => {
-      if (dur === '15-30 minutos') {
-        minDuration = Math.min(minDuration, 15);
-        maxDuration = maxDuration === null ? 30 : Math.max(maxDuration, 30);
-      } else if (dur === '30-60 minutos') {
-        minDuration = Math.min(minDuration, 30);
-        maxDuration = maxDuration === null ? 60 : Math.max(maxDuration, 60);
-      } else if (dur === '1-2 horas') {
-        minDuration = Math.min(minDuration, 60);
-        maxDuration = maxDuration === null ? 120 : Math.max(maxDuration, 120);
-      } else if (dur === 'Más de 2 horas') {
-        minDuration = Math.min(minDuration, 120);
-        maxDuration = null; // Sin límite superior
+    if (!isNoPreference(selected, [...ALL_OPTIONS.duration])) {
+      const DURATION_RANGES: Record<string, [number, number | null]> = {
+        '15-30 minutos': [15, 30],
+        '30-60 minutos': [30, 60],
+        '1-2 horas': [60, 120],
+        'Más de 2 horas': [120, null],
+      };
+
+      let bound: Bound | null = null;
+      selected.forEach((dur) => {
+        const range = DURATION_RANGES[normalizeOption(dur)];
+        if (range) bound = widenBound(bound, range[0], range[1]);
+      });
+
+      if (bound) {
+        filters.minDuration = bound.min;
+        filters.maxDuration = bound.max;
       }
-    });
-
-    if (minDuration !== Infinity) {
-      filters.minDuration = minDuration;
-      filters.maxDuration = maxDuration;
     }
   }
 
   // Experience
+  // El servidor trata 'experience' como pregunta de selección múltiple, así que
+  // puede llegar como array (todas las opciones = sin preferencia). Se acumulan
+  // los niveles de todas las opciones marcadas en lugar de leer solo la primera.
   if (selectedOptions.experience && selectedOptions.experience.length > 0) {
-    const experience = selectedOptions.experience[0];
-    const experienceLevels: ('beginner' | 'intermediate' | 'advanced' | 'expert')[] = [];
+    const selected = selectedOptions.experience;
 
-    if (experience === 'No / casi nada') {
-      experienceLevels.push('beginner');
-    } else if (experience === 'Un poco') {
-      experienceLevels.push('beginner', 'intermediate');
-    } else if (experience === 'Sí, pero no expertos') {
-      experienceLevels.push('intermediate', 'advanced');
-    } else if (experience === 'Expertos') {
-      experienceLevels.push('advanced', 'expert');
-    }
+    if (!isNoPreference(selected, [...ALL_OPTIONS.experience])) {
+      const EXPERIENCE_LEVELS: Record<
+        string,
+        ('beginner' | 'intermediate' | 'advanced' | 'expert')[]
+      > = {
+        'No / casi nada': ['beginner'],
+        'Un poco': ['beginner', 'intermediate'],
+        'Sí, pero no expertos': ['intermediate', 'advanced'],
+        Expertos: ['advanced', 'expert'],
+      };
 
-    if (experienceLevels.length > 0) {
-      filters.experienceLevel = experienceLevels;
+      const levels = new Set<'beginner' | 'intermediate' | 'advanced' | 'expert'>();
+      selected.forEach((option) => {
+        EXPERIENCE_LEVELS[normalizeOption(option)]?.forEach((l) => levels.add(l));
+      });
+
+      if (levels.size > 0) {
+        filters.experienceLevel = Array.from(levels);
+      }
     }
   }
 
@@ -170,23 +231,30 @@ export function convertChatPreferencesToFilters(
   }
 
   // Budget
+  // El presupuesto es de selección múltiple: hay que acumular todos los rangos
+  // marcados. Leer solo `[0]` ignoraba el resto y, cuando el chat enviaba todas
+  // las opciones para indicar "me da igual", filtraba a juegos de menos de 20 €.
   if (selectedOptions.budget && selectedOptions.budget.length > 0) {
-    const budget = selectedOptions.budget[0];
-    const priceRanges: ('<20' | '20-30' | '30-45' | '45+')[] = [];
+    const selected = selectedOptions.budget;
 
-    if (budget === '<20 €') {
-      priceRanges.push('<20');
-    } else if (budget === '20–30 €') {
-      priceRanges.push('20-30');
-    } else if (budget === '30–45 €') {
-      priceRanges.push('30-45');
-    } else if (budget === '>45 €') {
-      priceRanges.push('45+');
-    }
-    // "Me da igual" no añade filtro de precio
+    if (!isNoPreference(selected, [...ALL_OPTIONS.budget])) {
+      const PRICE_RANGES: Record<string, '<20' | '20-30' | '30-45' | '45+'> = {
+        '<20 €': '<20',
+        '20-30 €': '20-30',
+        '30-45 €': '30-45',
+        '>45 €': '45+',
+      };
 
-    if (priceRanges.length > 0) {
-      filters.priceRange = priceRanges;
+      const ranges = new Set<'<20' | '20-30' | '30-45' | '45+'>();
+      selected.forEach((option) => {
+        // "Me da igual" no está en el mapa: no añade filtro.
+        const range = PRICE_RANGES[normalizeOption(option)];
+        if (range) ranges.add(range);
+      });
+
+      if (ranges.size > 0) {
+        filters.priceRange = Array.from(ranges);
+      }
     }
   }
 

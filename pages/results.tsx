@@ -14,6 +14,7 @@ import {
 } from '@lib/utils/structured-data';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
+import { getStableProductId } from '@lib/utils/deduplicate-products';
 
 export default function ResultsPage() {
   const router = useRouter();
@@ -41,7 +42,7 @@ export default function ResultsPage() {
 
       if (data.success && data.products) {
         // Validar y limpiar productos antes de establecerlos
-        const validatedProducts = data.products.map((p: any) => {
+        const validatedProducts = data.products.map((p: any, index: number) => {
           // Asegurar que amazonUrl sea válida
           let amazonUrl = p.amazonUrl;
           if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -56,7 +57,7 @@ export default function ResultsPage() {
           }
 
           return {
-            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            id: getStableProductId(p, index),
             title: p.title || p.gameName || 'Producto sin título',
             price: p.price,
             imageUrl: p.imageUrl,
@@ -139,7 +140,7 @@ export default function ResultsPage() {
           // Convertir productos al formato esperado
           // Convertir productos al formato esperado y validar URLs
           setProducts(
-            parsedProducts.map((p: any) => {
+            parsedProducts.map((p: any, index: number) => {
               // Asegurar que amazonUrl sea válida
               let amazonUrl = p.amazonUrl;
               if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -153,10 +154,7 @@ export default function ResultsPage() {
               }
 
               return {
-                id:
-                  p.asin ||
-                  p.gameName ||
-                  `product-${Date.now()}-${Math.random()}`,
+                id: getStableProductId(p, index),
                 title: p.title || p.gameName || 'Producto sin título',
                 price: p.price,
                 imageUrl: p.imageUrl,
@@ -232,6 +230,16 @@ export default function ResultsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex items-center justify-center">
+        {/* Esta página es noindex (NON_INDEXABLE_ROUTES). La directiva se repite
+            en cada rama de retorno porque el prerenderizado devuelve la rama de
+            carga: si solo estuviera en la rama principal, el rastreador
+            recibiría HTML sin ninguna directiva. La cabecera X-Robots-Tag de
+            next.config.ts lo cubre igualmente. */}
+        <PageHead
+          title="Tus recomendaciones | QueJuegoRegalar"
+          description="Recomendaciones personalizadas de juegos de mesa."
+          noindex
+        />
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
           <p className="text-lg font-semibold text-slate-900">
@@ -254,6 +262,8 @@ export default function ResultsPage() {
   const resultsPreset = getOGPreset('results');
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      {/* noindex: el contenido depende de sessionStorage, así que un rastreador
+          solo ve el estado vacío. Ver NON_INDEXABLE_ROUTES en utils/navigation. */}
       <PageHead
         title={resultsPreset.title}
         description={resultsPreset.description}
@@ -265,6 +275,7 @@ export default function ResultsPage() {
           alt: resultsPreset.alt,
         }}
         keywords="recomendaciones juegos de mesa, resultados recomendador, comprar juegos mesa"
+        noindex
       />
       <Head>
         {/* JSON-LD para ItemList (lista de recomendaciones) */}

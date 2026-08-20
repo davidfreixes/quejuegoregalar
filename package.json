@@ -8,6 +8,7 @@
     "analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "check:filters": "tsx scripts/check-chat-filters.ts",
     "db:types": "npx supabase gen types typescript --project-id \"lbesqmqviefxmghwbylb\" --schema public > lib/db/types.ts"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "cross-env": "^7.0.3",
+    "tsx": "^4.20.6",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
     "tailwindcss": "^4",

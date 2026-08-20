@@ -103,45 +103,50 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
    * Initialize auth state
    */
   useEffect(() => {
-    const initializeAuth = async () => {
-      if (!supabase) {
-        setLoading(false);
-        return;
-      }
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
 
-      // Try to load from session
-      const loaded = await loadUserFromSupabaseSession();
-      if (!loaded) {
-        setLoading(false);
-      }
+    let cancelled = false;
 
-      // Listen for auth state changes
-      // Note: onAuthStateChange provides session data from storage, but we'll verify via API
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN') {
-          // IMPORTANT: Verify user via API to get authenticated data with full app_metadata
-          // Don't trust session.user directly as it comes from storage
-          const loaded = await loadUserFromSupabaseSession();
-          if (!loaded) {
-            // If user is not admin or verification failed, sign out
-            await supabase.auth.signOut();
-            setUser(null);
-            setLoading(false);
-          }
-        } else if (event === 'SIGNED_OUT') {
+    // La suscripción se crea en el cuerpo del efecto, no dentro de la función
+    // async. Antes el `return () => subscription.unsubscribe()` estaba dentro de
+    // initializeAuth, así que React recibía una promesa en lugar de una función
+    // de limpieza y nunca la ejecutaba: el listener quedaba vivo y se duplicaba
+    // en cada remontaje del provider.
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event) => {
+      if (cancelled) return;
+
+      if (event === 'SIGNED_IN') {
+        // IMPORTANT: Verify user via API to get authenticated data with full
+        // app_metadata. Don't trust session.user directly as it comes from storage
+        const loaded = await loadUserFromSupabaseSession();
+        if (!loaded && !cancelled) {
+          // If user is not admin or verification failed, sign out
+          await supabase.auth.signOut();
           setUser(null);
           setLoading(false);
         }
-      });
+      } else if (event === 'SIGNED_OUT') {
+        setUser(null);
+        setLoading(false);
+      }
+    });
 
-      return () => {
-        subscription.unsubscribe();
-      };
+    // Carga inicial
+    loadUserFromSupabaseSession().then((loaded) => {
+      if (!loaded && !cancelled) {
+        setLoading(false);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
     };
-
-    initializeAuth();
   }, [supabase]);
 
   /**

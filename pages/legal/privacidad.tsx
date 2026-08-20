@@ -105,7 +105,9 @@ export default function PrivacidadPage() {
         Se tratan el nombre, la dirección de correo, el asunto y el mensaje que
         introduces. <strong>Finalidad:</strong> responder a tu consulta.{' '}
         <strong>Base jurídica:</strong> tu consentimiento (art. 6.1.a RGPD), que
-        prestas marcando la casilla del formulario. Puedes retirarlo en cualquier
+        prestas marcando la casilla del formulario. El envío se realiza a través
+        de un proveedor externo de entrega de correo (ver la tabla del apartado
+        4). Puedes retirarlo en cualquier
         momento respondiendo al correo con el que te contestemos, o desde el{' '}
         <Link href="/contact">formulario de contacto</Link>.
       </p>

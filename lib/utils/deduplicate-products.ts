@@ -21,6 +21,29 @@ export const getProductKey = (product: Product): string => {
 };
 
 /**
+ * Identificador estable de un producto, para usar como `key` de React y como
+ * clave de favoritos.
+ *
+ * Antes se generaba con `product-${Date.now()}-${Math.random()}` cuando faltaba
+ * el ASIN. Como el .map() que lo construía no estaba memoizado, se reevaluaba en
+ * cada render: el producto recibía una key distinta cada vez (remontándose sin
+ * parar) y los favoritos, que se identifican por ese id, no se podían quitar
+ * porque el id ya no coincidía con el guardado.
+ *
+ * Se reutiliza getProductKey, que ya define la cadena de identificadores
+ * fiables. Solo si no hay absolutamente nada se cae en un valor derivado del
+ * índice, que al menos es estable dentro de la lista.
+ */
+export const getStableProductId = (
+  product: Partial<Product> & Record<string, any>,
+  index?: number
+): string => {
+  const key = getProductKey(product as Product);
+  if (key) return key;
+  return index !== undefined ? `product-${index}` : 'product-unknown';
+};
+
+/**
  * Deduplicates an array of products based on ASIN, title+gameName, or title
  * Maintains the order of first occurrence
  */

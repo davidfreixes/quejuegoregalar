@@ -1,6 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { enforceRateLimit } from '@lib/rate-limit';
-import { LEGAL_HOLDER } from '@lib/legal-config';
 
 export const config = {
   api: {
@@ -38,8 +37,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Antes el navegador hacía POST directamente a formsubmit.co con la dirección de
  * destino en la URL, así que el email quedaba en el bundle de cliente al alcance
  * de cualquier scraper y el endpoint era scriptable sin ninguna barrera. Ahora la
- * dirección vive solo en el servidor y la petición pasa por límite de peticiones,
- * validación y honeypot.
+ * dirección vive solo en el servidor (dentro de CONTACT_FORM_ENDPOINT) y la
+ * petición pasa por límite de peticiones, validación y honeypot.
  */
 export default async function handler(
   req: NextApiRequest,
@@ -127,8 +126,6 @@ export default async function handler(
         message: message.trim(),
         _replyto: email.trim(),
         _subject: `[QueJuegoRegalar] ${subject.trim()}`,
-        // Destinatario en el servidor, nunca en el cliente.
-        _to: LEGAL_HOLDER.email,
       }),
       signal: AbortSignal.timeout(10_000),
     });

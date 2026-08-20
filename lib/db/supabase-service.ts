@@ -373,12 +373,15 @@ export class SupabaseService<T extends TableName> {
         .select(selectColumns.join(','));
       query = this.applyFilters(query, filters);
       query = this.addAuth(query, user);
-      const { data, status, error } = await query.single();
+      // maybeSingle en lugar de single: single() devuelve error (PGRST116)
+      // cuando no hay filas, así que "no encontrado" ensuciaba los logs con un
+      // error de Postgres en un caso perfectamente normal.
+      const { data, status, error } = await query.maybeSingle();
       return {
         data: data as unknown as AllColumns<T>,
         error: error?.message || null,
         status,
-        totalCount: 1,
+        totalCount: data ? 1 : 0,
       };
     } catch (e) {
       return this.handleQueryError(e as PostgrestError);

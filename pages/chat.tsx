@@ -12,7 +12,11 @@ import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
 import { Send, ArrowLeft, ArrowRight, ArrowRightIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
-import { getProductKey, deduplicateProducts } from '@lib/utils/deduplicate-products';
+import {
+  getProductKey,
+  deduplicateProducts,
+  getStableProductId,
+} from '@lib/utils/deduplicate-products';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
@@ -262,24 +266,28 @@ export default function ChatPage() {
 
     const STORAGE_KEY = 'chat_session_id';
 
-    // Try to get existing session ID from localStorage
-    const existingSessionId = localStorage.getItem(STORAGE_KEY);
+    // A través de los helpers con try/catch definidos arriba: el acceso directo
+    // a localStorage lanza en Safari privado o con cookies bloqueadas, y eso
+    // rompía el montaje del chat entero.
+    const existingSessionId = getFromLocalStorage(STORAGE_KEY);
 
     if (existingSessionId) {
       setSessionId(existingSessionId);
-    } else {
-      // Generate new session ID using crypto.randomUUID()
-      try {
-        const newSessionId = crypto.randomUUID();
-        localStorage.setItem(STORAGE_KEY, newSessionId);
-        setSessionId(newSessionId);
-      } catch (error) {
-        // Fallback if crypto.randomUUID() is not available
-        const fallbackId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-        localStorage.setItem(STORAGE_KEY, fallbackId);
-        setSessionId(fallbackId);
-      }
+      return;
     }
+
+    let newSessionId: string;
+    try {
+      newSessionId = crypto.randomUUID();
+    } catch {
+      // Fallback si crypto.randomUUID() no está disponible
+      newSessionId = `session_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    }
+
+    // Si no se puede persistir, la sesión sigue siendo válida en memoria; solo
+    // no se reutilizará al recargar.
+    saveToLocalStorage(STORAGE_KEY, newSessionId);
+    setSessionId(newSessionId);
   }, []);
 
   // Guardar estado en localStorage cuando cambie - COMENTADO: No guardamos el chat cuando el usuario se va
@@ -1090,7 +1098,7 @@ export default function ChatPage() {
               );
               // Usar productos directamente sin necesidad de buscar
               // Validar y limpiar productos antes de establecerlos
-              const validatedProducts = data.products.map((p: any) => {
+              const validatedProducts = data.products.map((p: any, index: number) => {
                 // Asegurar que amazonUrl sea válida
                 let amazonUrl = p.amazonUrl;
                 if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -1104,7 +1112,7 @@ export default function ChatPage() {
                 }
 
                 return {
-                  id: p.asin || `product-${Date.now()}-${Math.random()}`,
+                  id: getStableProductId(p, index),
                   title: p.title || p.gameName || 'Producto sin título',
                   price: p.price,
                   imageUrl: p.imageUrl,
@@ -1387,7 +1395,7 @@ export default function ChatPage() {
 
       if (data.success && data.products) {
         // Validar y limpiar productos antes de establecerlos, incluyendo rankingInfo
-        const validatedProducts = data.products.map((p: any) => {
+        const validatedProducts = data.products.map((p: any, index: number) => {
           // Asegurar que amazonUrl sea válida
           let amazonUrl = p.amazonUrl;
           if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -1401,7 +1409,7 @@ export default function ChatPage() {
           }
 
           return {
-            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            id: getStableProductId(p, index),
             title: p.title || p.gameName || 'Producto sin título',
             price: p.price,
             imageUrl: p.imageUrl,
@@ -1566,7 +1574,7 @@ export default function ChatPage() {
 
       if (data.success && data.products && data.products.length > 0) {
         // Validate and clean new products
-        const validatedProducts = data.products.map((p: any) => {
+        const validatedProducts = data.products.map((p: any, index: number) => {
           let amazonUrl = p.amazonUrl;
           if (!amazonUrl || !amazonUrl.startsWith('http')) {
             if (p.asin) {
@@ -1579,7 +1587,7 @@ export default function ChatPage() {
           }
 
           return {
-            id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+            id: getStableProductId(p, index),
             title: p.title || p.gameName || 'Producto sin título',
             price: p.price,
             imageUrl: p.imageUrl,

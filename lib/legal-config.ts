@@ -136,6 +136,16 @@ export const PROCESSORS: Processor[] = [
     privacyUrl: 'https://policies.google.com/privacy',
   },
   {
+    // ⚠️ VERIFICAR: ajustar al proveedor que quede configurado en
+    // CONTACT_FORM_ENDPOINT. Si se cambia a Resend, Brevo o SMTP propio, hay que
+    // actualizar el nombre, la ubicación y el enlace a su política.
+    name: 'FormSubmit',
+    purpose: 'Entrega por correo de los mensajes del formulario de contacto',
+    data: 'Nombre, email, asunto y mensaje que introduces en el formulario',
+    transfer: 'Estados Unidos',
+    privacyUrl: 'https://formsubmit.co/privacy',
+  },
+  {
     name: HOSTING_PROVIDER.name,
     purpose: 'Alojamiento del sitio web y registros técnicos de servidor',
     data: 'Dirección IP, cabeceras de la petición, marca de tiempo',

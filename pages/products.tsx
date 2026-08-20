@@ -12,7 +12,10 @@ import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-
 import { ExtendedProductFilters } from '@lib/utils/product-filters';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { useGetFilteredProducts } from '@client/products/hooks/use-get-filtered-products';
-import { mergeProductsWithoutDuplicates } from '@lib/utils/deduplicate-products';
+import {
+  mergeProductsWithoutDuplicates,
+  getStableProductId,
+} from '@lib/utils/deduplicate-products';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
 
@@ -104,7 +107,7 @@ export default function ProductsPage() {
         const parsedProducts = JSON.parse(savedProducts);
         if (Array.isArray(parsedProducts) && parsedProducts.length > 0) {
           // Validar y limpiar productos
-          const validatedProducts = parsedProducts.map((p: any) => {
+          const validatedProducts = parsedProducts.map((p: any, index: number) => {
             let amazonUrl = p.amazonUrl;
             if (!amazonUrl || !amazonUrl.startsWith('http')) {
               if (p.asin) {
@@ -117,7 +120,9 @@ export default function ProductsPage() {
             }
 
             return {
-              id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+              // Id derivado del producto, no aleatorio: si no es estable entre
+              // recargas, los favoritos guardados dejan de coincidir.
+              id: getStableProductId(p, index),
               title: p.title || p.gameName || 'Producto sin título',
               price: p.price,
               imageUrl: p.imageUrl,
@@ -165,11 +170,14 @@ export default function ProductsPage() {
 
     setIsInitializing(false);
 
-    // Si no hay productos, redirigir al chat
+    // Si no hay productos, redirigir al chat.
+    // El timeout se limpia al desmontar: sin esto, navegar a otra página en esos
+    // dos segundos expulsaba al usuario de la página nueva.
     if (!savedProducts) {
-      setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         router.push('/chat');
       }, 2000);
+      return () => clearTimeout(timeoutId);
     }
   }, [router]);
 
@@ -252,6 +260,17 @@ export default function ProductsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex items-center justify-center">
+      {/* Estas páginas son noindex (NON_INDEXABLE_ROUTES). La directiva se
+          repite en cada rama de retorno porque el prerenderizado devuelve la
+          rama de carga: si solo estuviera en la rama principal, el rastreador
+          recibiría HTML sin ninguna directiva. La cabecera X-Robots-Tag de
+          next.config.ts lo cubre igualmente. */}
+      <PageHead
+        title="Explorar juegos de mesa | QueJuegoRegalar"
+        description="Catálogo de juegos de mesa recomendados."
+        noindex
+      />
+
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mx-auto mb-4"></div>
           <p className="text-lg font-semibold text-slate-900">
@@ -265,6 +284,17 @@ export default function ProductsPage() {
   if (initialProducts.length === 0 && allProducts.length === 0) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex items-center justify-center">
+      {/* Estas páginas son noindex (NON_INDEXABLE_ROUTES). La directiva se
+          repite en cada rama de retorno porque el prerenderizado devuelve la
+          rama de carga: si solo estuviera en la rama principal, el rastreador
+          recibiría HTML sin ninguna directiva. La cabecera X-Robots-Tag de
+          next.config.ts lo cubre igualmente. */}
+      <PageHead
+        title="Explorar juegos de mesa | QueJuegoRegalar"
+        description="Catálogo de juegos de mesa recomendados."
+        noindex
+      />
+
         <div className="text-center">
           <p className="text-lg font-semibold text-slate-900 mb-2">
             No hay productos para mostrar
@@ -278,6 +308,8 @@ export default function ProductsPage() {
   const productsPreset = getOGPreset('products');
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      {/* noindex: el contenido depende de sessionStorage, así que un rastreador
+          solo ve el estado vacío. Ver NON_INDEXABLE_ROUTES en utils/navigation. */}
       <PageHead
         title={productsPreset.title}
         description={productsPreset.description}
@@ -289,6 +321,7 @@ export default function ProductsPage() {
           alt: productsPreset.alt,
         }}
         keywords="catálogo juegos de mesa, explorar juegos mesa, filtros juegos mesa"
+        noindex
       />
       <ChatHeader
         onGoBack={handleGoBackToHome}

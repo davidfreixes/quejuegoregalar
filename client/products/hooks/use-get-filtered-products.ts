@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import axios, { AxiosError } from 'axios';
 import { Product } from '@client/chat/components/product-carousel';
 import { ExtendedProductFilters } from '@lib/utils/product-filters';
@@ -6,7 +7,10 @@ import {
     FilteredProductsRequest,
     FilteredProductsResponse,
 } from '@pages/api/products/filtered';
-import { deduplicateProducts } from '@lib/utils/deduplicate-products';
+import {
+    deduplicateProducts,
+    getStableProductId,
+} from '@lib/utils/deduplicate-products';
 
 interface UseGetFilteredProductsParams {
     chatPreferences?: Record<string, string[]>;
@@ -128,11 +132,13 @@ export const useGetFilteredProducts = (
         staleTime: 5 * 60 * 1000, // 5 minutes
     });
 
-    // Flatten all pages into a single products array and deduplicate
-    const allProductsRaw =
+    // Flatten all pages into a single products array and deduplicate.
+    // Memoizado: sin useMemo este .map() se reevaluaba en cada render y devolvía
+    // objetos nuevos, forzando a React a remontar todas las tarjetas.
+    const allProductsRaw = useMemo(() =>
         data?.pages
             .flatMap((page) => page.products || [])
-            .map((p: any) => {
+            .map((p: any, index: number) => {
                 // Ensure amazonUrl is valid
                 let amazonUrl = p.amazonUrl;
                 if (!amazonUrl || !amazonUrl.startsWith('http')) {
@@ -146,7 +152,7 @@ export const useGetFilteredProducts = (
                 }
 
                 return {
-                    id: p.asin || p.id || `product-${Date.now()}-${Math.random()}`,
+                    id: getStableProductId(p, index),
                     title: p.title || p.gameName || 'Producto sin título',
                     price: p.price,
                     imageUrl: p.imageUrl,
@@ -156,10 +162,13 @@ export const useGetFilteredProducts = (
                     gameName: p.gameName,
                     rankingInfo: p.rankingInfo,
                 };
-            }) || [];
+            }) || [], [data?.pages]);
 
     // Deduplicate products to avoid showing the same product multiple times
-    const products: Product[] = deduplicateProducts(allProductsRaw);
+    const products: Product[] = useMemo(
+        () => deduplicateProducts(allProductsRaw),
+        [allProductsRaw]
+    );
 
     // Check if there are actually more products available
     // This considers both the API response and whether we have duplicates

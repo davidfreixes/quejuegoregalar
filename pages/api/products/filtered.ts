@@ -193,7 +193,9 @@ export default async function handler(
     // Convertir a formato Product para el frontend
     const formattedProducts = enrichedProducts.map((product): any => {
       return {
-        id: product.asin || `product-${Date.now()}-${Math.random()}`,
+        // Estable: un id aleatorio rompe la key de React en el cliente y la
+        // identificación de favoritos entre recargas.
+        id: product.asin || product.gameName || product.title,
         title: product.title || product.gameName || 'Producto sin título',
         price: product.price,
         imageUrl: product.imageUrl,

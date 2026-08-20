@@ -12,6 +12,32 @@ import {
 } from '../domain/chat-data-dto';
 
 /**
+ * Firmas de las funciones RPC de la base de datos.
+ *
+ * lib/db/types.ts se genera con `yarn db:types` y ahora mismo tiene
+ * `Functions: {}`, así que supabase-js tipa `.rpc()` como `never`. Tras aplicar
+ * la migración 20260820000002_atomic_chat_session.sql conviene regenerar los
+ * tipos y entonces estas firmas y el cast de abajo se pueden borrar.
+ */
+interface ChatRpcs {
+  upsert_chat_session: {
+    Args: { p_session_id: string; p_context: string | null };
+    Returns: void;
+  };
+  increment_chat_message_count: {
+    Args: { p_session_id: string; p_delta: number };
+    Returns: number;
+  };
+}
+
+type RpcCaller = {
+  rpc<K extends keyof ChatRpcs>(
+    name: K,
+    args: ChatRpcs[K]['Args']
+  ): Promise<{ data: ChatRpcs[K]['Returns'] | null; error: { message: string } | null }>;
+};
+
+/**
  * Service for managing chat sessions
  * Extends SupabaseService for chat_sessions table operations
  */
@@ -21,34 +47,26 @@ export class ChatSessionsService extends SupabaseService<'chat_sessions'> {
   }
 
   /**
-   * Create or update a chat session
-   * If session exists, it updates updated_at; if not, creates new one
+   * Create or update a chat session.
+   *
+   * Usa la RPC upsert_chat_session en lugar de SELECT-then-INSERT: dos
+   * peticiones simultáneas con el mismo session_id veían ambas "no existe" e
+   * intentaban insertar, y la segunda chocaba con el índice único.
    */
   async createOrUpdateSession(sessionId: string, context?: string | null) {
-    // First, try to get existing session
-    const existing = await this.get({
-      filters: [{ column: 'session_id', operator: 'eq', value: sessionId }],
+    const { error } = await (
+      this.supabaseClient as unknown as RpcCaller
+    ).rpc('upsert_chat_session', {
+      p_session_id: sessionId,
+      p_context: context ?? null,
     });
 
-    if (existing.data) {
-      // Session exists, update it
-      return this.update(
-        {
-          context: context ?? undefined,
-          updated_at: new Date().toISOString(),
-        },
-        {
-          filters: [{ column: 'session_id', operator: 'eq', value: sessionId }],
-        }
-      );
-    } else {
-      // Create new session
-      return this.create({
-        session_id: sessionId,
-        context: context ?? null,
-        message_count: 0,
-      });
+    if (error) {
+      console.error('Error en upsert_chat_session:', error.message);
+      return { data: null, error: error.message, status: 500, totalCount: 0 };
     }
+
+    return { data: null, error: null, status: 200, totalCount: 1 };
   }
 
   /**
@@ -78,24 +96,26 @@ export class ChatSessionsService extends SupabaseService<'chat_sessions'> {
   }
 
   /**
-   * Increment message count for a session
+   * Increment message count for a session.
+   *
+   * Usa la RPC increment_chat_message_count: el read-modify-write anterior
+   * perdía incrementos cuando llegaban mensajes concurrentes, y eso falseaba
+   * las estadísticas del panel.
    */
-  async incrementMessageCount(sessionId: string) {
-    // Get current count
-    const session = await this.get({
-      filters: [{ column: 'session_id', operator: 'eq', value: sessionId }],
+  async incrementMessageCount(sessionId: string, delta = 1) {
+    const { data, error } = await (
+      this.supabaseClient as unknown as RpcCaller
+    ).rpc('increment_chat_message_count', {
+      p_session_id: sessionId,
+      p_delta: delta,
     });
 
-    const currentCount = (session.data?.message_count as number) || 0;
+    if (error) {
+      console.error('Error en increment_chat_message_count:', error.message);
+      return { data: null, error: error.message, status: 500, totalCount: 0 };
+    }
 
-    return this.update(
-      {
-        message_count: currentCount + 1,
-      },
-      {
-        filters: [{ column: 'session_id', operator: 'eq', value: sessionId }],
-      }
-    );
+    return { data, error: null, status: 200, totalCount: 1 };
   }
 }
 
