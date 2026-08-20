@@ -131,10 +131,25 @@ const MULTIPLE_SELECTION_QUESTIONS: Array<
   'duration' | 'feeling' | 'players' | 'theme' | 'budget'
 > = ['duration', 'feeling', 'players', 'theme', 'budget'];
 
+// El resultado de formatMessageContent se inyecta con dangerouslySetInnerHTML,
+// así que el contenido debe escaparse ANTES de añadir cualquier etiqueta. Sin
+// esto, un mensaje (del usuario o devuelto por la IA) que contenga HTML se
+// ejecuta en el navegador.
+const escapeHtml = (text: string): string =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 // Función para formatear el contenido del mensaje (convertir markdown básico y mejorar formato)
 const formatMessageContent = (content: string): string => {
+  // Escapar primero: a partir de aquí las únicas etiquetas son las que añadimos nosotros
+  let formatted = escapeHtml(content);
+
   // Normalizar múltiples saltos de línea consecutivos (máximo 2 saltos = 1 párrafo)
-  let formatted = content.replace(/\n{3,}/g, '\n\n');
+  formatted = formatted.replace(/\n{3,}/g, '\n\n');
 
   // Convertir **texto** a <strong>texto</strong> (negrita)
   formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>');
@@ -147,7 +162,7 @@ const formatMessageContent = (content: string): string => {
 
   const flushParagraph = () => {
     if (pendingParagraph.length > 0) {
-      result.push(`<p">${pendingParagraph.join(' ')}</p>`);
+      result.push(`<p>${pendingParagraph.join(' ')}</p>`);
       pendingParagraph = [];
     }
   };

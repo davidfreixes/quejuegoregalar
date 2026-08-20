@@ -19,6 +19,20 @@ import {
 import { ENV_CONFIG } from '@lib/env.config';
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { ChatDataService } from '@server/chat-data/application/chat-data-service';
+import { enforceRateLimit } from '@lib/rate-limit';
+
+// El cuerpo de una conversación son unos pocos KB. Un tope explícito evita que
+// se pueda enviar un payload grande para forzar trabajo en el servidor.
+export const config = {
+  api: {
+    bodyParser: { sizeLimit: '64kb' },
+  },
+};
+
+// Cada turno del chat puede acabar en varias llamadas al LLM, así que el límite
+// es por conversación real, no por rendimiento del endpoint.
+const MAX_MESSAGES = 30;
+const MAX_MESSAGE_LENGTH = 500;
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
@@ -867,6 +881,10 @@ export default async function handler(
       .json({ success: false, error: 'Method not allowed' });
   }
 
+  if (!enforceRateLimit(req, res, { name: 'chat', limit: 20, windowMs: 60_000 })) {
+    return;
+  }
+
   try {
     const { messages, lastQuestionType, session_id, context } = req.body as ChatRequest;
 
@@ -874,6 +892,27 @@ export default async function handler(
       return res.status(400).json({
         success: false,
         error: 'Messages array is required',
+      });
+    }
+
+    if (messages.length > MAX_MESSAGES) {
+      return res.status(400).json({
+        success: false,
+        error: 'La conversación es demasiado larga. Empieza una nueva.',
+      });
+    }
+
+    const hasInvalidMessage = messages.some(
+      (m) =>
+        typeof m?.content !== 'string' ||
+        m.content.length > MAX_MESSAGE_LENGTH ||
+        (m.role !== 'user' && m.role !== 'assistant' && m.role !== 'system')
+    );
+
+    if (hasInvalidMessage) {
+      return res.status(400).json({
+        success: false,
+        error: `Cada mensaje debe ser texto de como máximo ${MAX_MESSAGE_LENGTH} caracteres.`,
       });
     }
 

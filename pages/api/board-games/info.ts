@@ -4,6 +4,17 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { getNvidiaAIService } from '@server/ai/nvidia-service';
+import { enforceRateLimit } from '@lib/rate-limit';
+
+export const config = {
+  api: {
+    bodyParser: { sizeLimit: '4kb' },
+  },
+};
+
+// `name` se interpola en el prompt, así que además del límite de peticiones
+// acotamos su longitud: ningún juego de mesa necesita más que esto.
+const MAX_NAME_LENGTH = 120;
 
 export interface GameInfoRequest {
   name: string;
@@ -26,6 +37,16 @@ export default async function handler(
       .json({ success: false, error: 'Method not allowed' });
   }
 
+  if (
+    !enforceRateLimit(req, res, {
+      name: 'game-info',
+      limit: 10,
+      windowMs: 60_000,
+    })
+  ) {
+    return;
+  }
+
   try {
     const { name } = req.body as GameInfoRequest;
 
@@ -33,6 +54,13 @@ export default async function handler(
       return res.status(400).json({
         success: false,
         error: 'El nombre del juego es requerido',
+      });
+    }
+
+    if (name.length > MAX_NAME_LENGTH) {
+      return res.status(400).json({
+        success: false,
+        error: 'El nombre del juego es demasiado largo',
       });
     }
 

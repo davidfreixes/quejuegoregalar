@@ -12,6 +12,23 @@ export async function getServerSideProps() {
   };
 }
 
+const DEFAULT_REDIRECT = '/app/dashboard';
+
+/**
+ * Solo se acepta una ruta interna. Sin esta comprobación,
+ * /login?redirect=https://sitio-atacante lleva al admin fuera del dominio justo
+ * después de autenticarse. Se rechaza también "//host", que el navegador
+ * interpreta como URL protocol-relative.
+ */
+function safeRedirect(target: string | string[] | undefined): string {
+  if (typeof target !== 'string') return DEFAULT_REDIRECT;
+  if (!target.startsWith('/')) return DEFAULT_REDIRECT;
+  if (target.startsWith('//')) return DEFAULT_REDIRECT;
+  // "/\evil.com" también lo tratan algunos navegadores como protocol-relative
+  if (target.startsWith('/\\')) return DEFAULT_REDIRECT;
+  return target;
+}
+
 export default function Login() {
   const router = useRouter();
   const { login, isAuthenticated } = useAuth();
@@ -78,9 +95,7 @@ export default function Login() {
 
       if (result.success) {
         // Redirigir al dashboard después del login exitoso
-        const redirectTo =
-          (router.query.redirect as string) || '/app/dashboard';
-        router.push(redirectTo);
+        router.push(safeRedirect(router.query.redirect));
       } else {
         setErrors({ general: result.error });
       }

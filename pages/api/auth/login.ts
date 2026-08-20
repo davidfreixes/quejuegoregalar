@@ -2,6 +2,18 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { createClient } from '@utils/supabase/server';
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { Auth } from '@entities/auth/auth.service';
+import { enforceRateLimit } from '@lib/rate-limit';
+
+export const config = {
+  api: {
+    bodyParser: { sizeLimit: '4kb' },
+  },
+};
+
+// Mensaje único para credenciales incorrectas y para usuario sin permisos: si se
+// distinguen, el 403 confirma que ese email existe como usuario no admin.
+const GENERIC_AUTH_ERROR =
+  'No has podido iniciar sesión. Revisa tus credenciales.';
 
 export default async function handler(
   req: NextApiRequest,
@@ -11,8 +23,36 @@ export default async function handler(
     return res.status(405).json({ message: 'Method not allowed' });
   }
 
+  // Por IP: frena el barrido de contraseñas desde un origen.
+  if (
+    !enforceRateLimit(req, res, {
+      name: 'login-ip',
+      limit: 10,
+      windowMs: 15 * 60_000,
+    })
+  ) {
+    return;
+  }
+
   try {
     const { email, password } = req.body;
+
+    // Por email, sin la IP en la clave: así también frena un ataque distribuido
+    // contra una cuenta concreta. El límite es holgado a propósito, porque una
+    // clave puramente por email permite dejar fuera al admin legítimo durante
+    // la ventana; 20 intentos fallidos en 15 min no son un uso normal.
+    if (typeof email === 'string' && email.length > 0) {
+      if (
+        !enforceRateLimit(req, res, {
+          name: 'login-email',
+          limit: 20,
+          windowMs: 15 * 60_000,
+          id: email.toLowerCase(),
+        })
+      ) {
+        return;
+      }
+    }
 
     // Validate credentials
     if (!email || !password) {
@@ -44,7 +84,7 @@ export default async function handler(
     if (authError || !authData.user) {
       return res.status(401).json({
         success: false,
-        message: 'Credenciales incorrectas. Verifica tu email y contraseña.',
+        message: GENERIC_AUTH_ERROR,
       });
     }
 
@@ -86,7 +126,7 @@ export default async function handler(
       await supabase.auth.signOut();
       return res.status(403).json({
         success: false,
-        message: 'No tienes permisos para acceder. Solo administradores pueden iniciar sesión.',
+        message: GENERIC_AUTH_ERROR,
       });
     }
 
