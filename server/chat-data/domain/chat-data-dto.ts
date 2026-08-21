@@ -7,14 +7,14 @@ export const createSessionSchema = yup.object({
   context: yup.string().nullable().optional(),
 });
 
-export interface CreateSessionDTO extends yup.InferType<typeof createSessionSchema> {}
+export type CreateSessionDTO = yup.InferType<typeof createSessionSchema>;
 
 export const updateSessionSchema = yup.object({
   completed_at: yup.string().nullable().optional(),
   message_count: yup.number().min(0).optional(),
 });
 
-export interface UpdateSessionDTO extends yup.InferType<typeof updateSessionSchema> {}
+export type UpdateSessionDTO = yup.InferType<typeof updateSessionSchema>;
 
 // Message DTOs
 export const saveMessageSchema = yup.object({
@@ -25,7 +25,7 @@ export const saveMessageSchema = yup.object({
   message_order: yup.number().integer().min(0).required(),
 });
 
-export interface SaveMessageDTO extends yup.InferType<typeof saveMessageSchema> {}
+export type SaveMessageDTO = yup.InferType<typeof saveMessageSchema>;
 
 export const saveManyMessagesSchema = yup.object({
   session_id: yup.string().required(),
@@ -42,7 +42,7 @@ export const saveManyMessagesSchema = yup.object({
     .required(),
 });
 
-export interface SaveManyMessagesDTO extends yup.InferType<typeof saveManyMessagesSchema> {}
+export type SaveManyMessagesDTO = yup.InferType<typeof saveManyMessagesSchema>;
 
 // Preferences DTOs
 export interface ChatPreferences {
@@ -72,7 +72,7 @@ export const savePreferencesSchema = yup.object({
   additional: yup.string().nullable().optional(),
 });
 
-export interface SavePreferencesDTO extends yup.InferType<typeof savePreferencesSchema> {}
+export type SavePreferencesDTO = yup.InferType<typeof savePreferencesSchema>;
 
 // Recommendations DTOs
 export const saveRecommendationsSchema = yup.object({
@@ -81,4 +81,4 @@ export const saveRecommendationsSchema = yup.object({
   products: yup.array().of(yup.object()).required(),
 });
 
-export interface SaveRecommendationsDTO extends yup.InferType<typeof saveRecommendationsSchema> {}
+export type SaveRecommendationsDTO = yup.InferType<typeof saveRecommendationsSchema>;

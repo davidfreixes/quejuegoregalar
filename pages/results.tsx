@@ -217,7 +217,6 @@ export default function ResultsPage() {
     if (!savedProducts && !savedGames) {
       router.push('/');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const handleStartOver = () => {

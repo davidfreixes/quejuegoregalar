@@ -127,7 +127,7 @@ export class SupabaseService<T extends TableName> {
   }
 
   protected addAuth(query: any, user?: User) {
-    let authUser = user || this.caller;
+    const authUser = user || this.caller;
     if (protectedTables.includes(this.tableName)) {
       if (authUser) {
         // Add auth logic here if needed
@@ -205,7 +205,9 @@ export class SupabaseService<T extends TableName> {
     try {
       let query = this.supabaseClient.from(this.tableName).insert(insertData);
       if (selectColumns !== null) {
-        // @ts-ignore
+        // @ts-expect-error el tipo de retorno cambia al encadenar select().single()
+        // sobre un insert(); PostgREST lo admite pero los tipos generados no lo
+        // modelan.
         query = query.select(selectColumns.join(',')).single();
       }
       const { data, status } = await query.throwOnError();
@@ -418,7 +420,9 @@ export class SupabaseService<T extends TableName> {
       query = this.applyFilters(query, filters);
       query = this.addAuth(query, user);
       if (orderBy && orderBy.column) {
-        //@ts-ignore
+        // @ts-expect-error orderBy.column es AnyColumnSelection, que admite
+        // referencias a relaciones ("tabla(campo)"); order() solo acepta columnas
+        // literales de la tabla.
         query = query.order(orderBy.column, { ascending: orderBy.ascending });
       }
       const { data, error, status } = await query.range(

@@ -2043,7 +2043,7 @@ export function filterProductsByPreferences(preferences: {
       '12+ años': ['12+'],
       Familia: ['2-4', '5-7', '8-11', '12+', 'familia'],
     };
-    let targetAges: string[] =
+    const targetAges: string[] =
       preferences.recipient === 'Para un adolescente'
         ? ['12+', 'familia'] // excluir infantiles; permitir familiares y adultos suaves
         : ageMapping[preferences.age] || [];

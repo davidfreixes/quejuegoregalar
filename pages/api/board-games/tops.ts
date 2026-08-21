@@ -11,7 +11,13 @@ export default async function handler(
     return res.status(405).json({ success: false, error: 'Method not allowed' });
   }
 
-  const limit = parseInt((req.query.limit as string) || '10', 10);
+  // parseInt sin validar propagaba NaN hasta .range(), y sin techo un
+  // ?limit=999999 pedía la tabla entera nueve veces.
+  const parsed = Number.parseInt((req.query.limit as string) || '10', 10);
+  const limit = Number.isFinite(parsed)
+    ? Math.min(Math.max(parsed, 1), 100)
+    : 10;
+
   const data = await getTopsData(limit);
 
   if (!data.success) {

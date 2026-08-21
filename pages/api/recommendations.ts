@@ -104,7 +104,8 @@ export default async function handler(
     console.error('Error generating recommendations:', error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Error desconocido',
+      // Sin error.message: podía contener el mensaje de error de la API de NVIDIA.
+      error: 'No se pudieron generar las recomendaciones. Inténtalo más tarde.',
     });
   }
 }

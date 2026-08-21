@@ -135,9 +135,19 @@ function extractPrice(priceString?: string): number | null {
 /**
  * Ordena productos según un criterio
  */
+/**
+ * Criterios de ordenación realmente implementados.
+ *
+ * Antes el tipo admitía también 'rank' y 'year': 'rank' ordenaba por nombre y
+ * 'year' devolvía 0, así que la API aceptaba un orden que se ignoraba en
+ * silencio. Para reintroducirlos hay que ordenar por rankingInfo, que se calcula
+ * unas líneas más arriba en la ruta de API.
+ */
+export type ProductSortBy = 'rating' | 'price';
+
 export function sortProducts(
   products: ProductData[],
-  sortBy: 'rank' | 'rating' | 'price' | 'year',
+  sortBy: ProductSortBy,
   sortOrder: 'asc' | 'desc' = 'asc'
 ): ProductData[] {
   const sorted = [...products];
@@ -146,10 +156,6 @@ export function sortProducts(
     let comparison = 0;
 
     switch (sortBy) {
-      case 'rank':
-        // Necesitaríamos rankingInfo para esto, por ahora ordenamos por nombre
-        comparison = a.gameName.localeCompare(b.gameName);
-        break;
       case 'rating':
         comparison = (a.rating || 0) - (b.rating || 0);
         break;
@@ -157,10 +163,6 @@ export function sortProducts(
         const priceA = extractPrice(a.price) || 0;
         const priceB = extractPrice(b.price) || 0;
         comparison = priceA - priceB;
-        break;
-      case 'year':
-        // Necesitaríamos yearpublished para esto
-        comparison = 0;
         break;
     }
 

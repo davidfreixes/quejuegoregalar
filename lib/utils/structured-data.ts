@@ -37,7 +37,7 @@ export function generateProductJsonLd(
 
   // Extraer precio numérico si está disponible
   let priceValue: number | undefined;
-  let priceCurrency = 'EUR';
+  const priceCurrency = 'EUR';
 
   if (product.price) {
     // Intentar extraer el precio numérico (ej: "25,99 €" -> 25.99)

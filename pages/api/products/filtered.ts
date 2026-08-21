@@ -12,6 +12,7 @@ import {
   applyProductFilters,
   ExtendedProductFilters,
   sortProducts,
+  type ProductSortBy,
 } from '@lib/utils/product-filters';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
 
@@ -20,7 +21,9 @@ export interface FilteredProductsRequest {
   limit?: number;
   filters?: ExtendedProductFilters;
   chatPreferences?: Record<string, string[]>;
-  sortBy?: 'rank' | 'rating' | 'price' | 'year';
+  // Solo los criterios realmente implementados en sortProducts: 'rank' y
+  // 'year' se aceptaban y se ignoraban en silencio.
+  sortBy?: ProductSortBy;
   sortOrder?: 'asc' | 'desc';
 }
 
@@ -87,7 +90,7 @@ export default async function handler(
     };
 
     // Obtener todos los productos de la base de datos
-    let allProducts: ProductData[] = [...PRODUCTS_DATABASE];
+    const allProducts: ProductData[] = [...PRODUCTS_DATABASE];
 
     // Aplicar filtros
     const filteredProducts = applyProductFilters(allProducts, combinedFilters);

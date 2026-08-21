@@ -1750,7 +1750,7 @@ export default async function handler(
 
         // Detectar cambios específicos en las preferencias del usuario
         const updatedPreferences = { ...preferences };
-        let specificChanges: string[] = [];
+        const specificChanges: string[] = [];
 
         // Detectar cambios en presupuesto
         if (
@@ -1941,7 +1941,7 @@ Sé breve (máximo 2 frases) y amigable.`;
         const confirmationMessage = response.content;
 
         // Filtrar productos con las preferencias actualizadas
-        let filteredProducts = filterProductsByPreferences(updatedPreferences);
+        const filteredProducts = filterProductsByPreferences(updatedPreferences);
 
         let toShuffle: ProductData[];
         if (shouldPrioritizeFlexiblePlayers(updatedPreferences)) {

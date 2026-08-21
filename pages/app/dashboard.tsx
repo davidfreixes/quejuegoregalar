@@ -90,17 +90,12 @@ export default function Dashboard() {
     }
   };
 
-  useEffect(() => {
-    if (isAdmin()) {
-      fetchStats();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin]);
-
-  // Auto-filter when dates change (with debounce to avoid too many requests)
+  // Un solo efecto: el debounce ya cubre la carga inicial. Antes había dos, y
+  // ambos llamaban a fetchStats() al montar, así que se veían dos peticiones a
+  // /api/chat/stats en cada apertura del panel.
   useEffect(() => {
     if (!isAdmin()) return;
-    
+
     // Debounce: wait 500ms after user stops typing/selecting
     const timeoutId = setTimeout(() => {
       fetchStats();
@@ -108,7 +103,7 @@ export default function Dashboard() {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startDate, endDate]);
+  }, [startDate, endDate, isAdmin]);
 
   const handleResetDates = () => {
     setStartDate(undefined);

@@ -25,6 +25,5 @@ export const getBoardGamesQuerySchema = yup.object({
   ).optional(),
 });
 
-export interface GetBoardGamesQueryDTO
-  extends yup.InferType<typeof getBoardGamesQuerySchema> {}
+export type GetBoardGamesQueryDTO = yup.InferType<typeof getBoardGamesQuerySchema>;
 
