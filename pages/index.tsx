@@ -2,6 +2,7 @@
 
 import React from 'react';
 import NextImage from 'next/image';
+import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
@@ -102,12 +103,39 @@ export async function getStaticProps() {
     if (topsResult.cgs?.length) topsData.cgs = topsResult.cgs;
     if (topsResult.wargames?.length) topsData.wargames = topsResult.wargames;
   }
-  return { props: { pageSchema, topsData } };
+  return {
+    props: { pageSchema, topsData },
+    // Sin revalidate, los tops quedaban fijados en el build para siempre. Y si
+    // getTopsData fallaba durante el despliegue (pasa: un error transitorio de
+    // Supabase), la portada se quedaba sin tops hasta el siguiente deploy. Con
+    // una ventana corta cuando no hay datos, se recupera sola.
+    revalidate: topsResult.success ? 3600 : 60,
+  };
 }
 
 export default function Home({ pageSchema, topsData }: HomePageProps) {
   return (
     <>
+      {/* Preload del hero: solo en la portada, que es la única página donde
+          existe. Los parámetros deben coincidir con el <Image> de abajo
+          (w según el breakpoint, q=40) o el navegador descarga la imagen dos
+          veces. */}
+      <Head>
+        <link
+          rel="preload"
+          as="image"
+          href="/_next/image?url=%2Fimg%2Fhero.webp&w=640&q=40"
+          fetchPriority="high"
+          media="(max-width: 640px)"
+        />
+        <link
+          rel="preload"
+          as="image"
+          href="/_next/image?url=%2Fimg%2Fhero.webp&w=1024&q=40"
+          fetchPriority="high"
+          media="(min-width: 641px)"
+        />
+      </Head>
       <PageHead
         title={getOGPreset('home').title}
         description={getOGPreset('home').description}
@@ -141,7 +169,6 @@ export default function Home({ pageSchema, topsData }: HomePageProps) {
               className="object-cover object-center"
               quality={40}
               loading="eager"
-              unoptimized={false}
               placeholder="blur"
               blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAhEAACAQMDBQAAAAAAAAAAAAABAgMABAUGIWGRkqGx0f/EABUBAQEAAAAAAAAAAAAAAAAAAAMF/8QAGhEAAgIDAAAAAAAAAAAAAAAAAAECEgMRkf/aAAwDAQACEQMRAD8AltJagyeH0AthI5xdrLcNM91BF5pX2HaH9bcfaSXWGaRmknyJckliyjqTzSlT54b6bk+h0R//2Q=="
             />

@@ -90,6 +90,13 @@ export type SupabaseOptions<T extends TableName> = {
   filters?: SupabaseFilter<T>[];
   page?: number;
   limit?: number;
+  /**
+   * Si es false, getMany no lanza la consulta extra de count y totalCount vale
+   * el número de filas devueltas. Por defecto true por compatibilidad, pero
+   * conviene desactivarlo cuando nadie usa el total: duplicaba los viajes a la
+   * base de datos en todas las llamadas.
+   */
+  withCount?: boolean;
   orderBy?: {
     column: AnyColumnSelection<T>;
     ascending: boolean;
@@ -396,6 +403,7 @@ export class SupabaseService<T extends TableName> {
       limit = 10000,
       orderBy,
       user,
+      withCount = true,
     }: SupabaseOptions<T> = {
       filters: [],
       selectColumns: ['*'],
@@ -417,12 +425,15 @@ export class SupabaseService<T extends TableName> {
         page * limit,
         (page + 1) * limit - 1
       );
-      const count = await this.count({ filters, user, selectColumns });
+      // La consulta de count solo si alguien la va a usar.
+      const totalCount = withCount
+        ? (await this.count({ filters, user, selectColumns })).data || 0
+        : data?.length || 0;
       return {
         data: data as unknown as AllColumns<T>[],
         error: error?.message || null,
         status,
-        totalCount: count.data || 0,
+        totalCount,
       };
     } catch (e) {
       return this.handleQueryError(e as PostgrestError);

@@ -11,8 +11,8 @@ import { getOGPreset } from '@lib/og-presets';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
 import { ArrowRight, Star, Info, ShoppingCart, Sparkles } from 'lucide-react';
-import { getTopsData } from '@server/board-games/get-tops-data';
-import type { GetServerSideProps } from 'next';
+import { getTopsGeneral } from '@server/board-games/get-tops-data';
+import type { GetStaticProps } from 'next';
 import type { TopBoardGame } from '@server/board-games/get-tops-data';
 
 const preset = getOGPreset('top10');
@@ -41,10 +41,19 @@ export interface Top10JuegosMesa2026PageProps {
   games: TopBoardGame[];
 }
 
-export const getServerSideProps: GetServerSideProps<Top10JuegosMesa2026PageProps> = async () => {
-  const data = await getTopsData(10);
-  const games = data.success && data.general?.length ? data.general : [];
-  return { props: { games } };
+/**
+ * ISR en lugar de SSR: los tops de BGG cambian a lo sumo semanalmente, así que
+ * no tiene sentido consultar la base de datos en cada visita y en cada rastreo.
+ * Antes, además, se pedían las nueve categorías para usar solo la general.
+ */
+export const getStaticProps: GetStaticProps<Top10JuegosMesa2026PageProps> = async () => {
+  const games = await getTopsGeneral(10);
+  return {
+    props: { games },
+    // Si la consulta falla, se reintenta en la siguiente revalidación en lugar
+    // de quedar congelada hasta el próximo despliegue.
+    revalidate: games.length > 0 ? 3600 : 60,
+  };
 };
 
 export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2026PageProps) {

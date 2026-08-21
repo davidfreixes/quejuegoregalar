@@ -9,7 +9,7 @@ import ProductGrid from '@client/products/components/product-grid';
 // import ProductFiltersComponent from '@client/products/components/product-filters';
 import { Product } from '@client/chat/components/product-carousel';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
-import { ExtendedProductFilters } from '@lib/utils/product-filters';
+import type { ExtendedProductFilters } from '@lib/utils/product-filters';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { useGetFilteredProducts } from '@client/products/hooks/use-get-filtered-products';
 import {

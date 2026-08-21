@@ -13,7 +13,7 @@ import {
   BoardGameRankingInfo,
   hasMeaningfulBGGData,
   isMeaningfulBGGNumber,
-} from '@lib/utils/enrich-products';
+} from '@lib/utils/bgg-numbers';
 import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
@@ -170,13 +170,16 @@ export default function ProductCarousel({
               {/* Imagen del producto */}
               <div className="w-full h-48 bg-slate-100 flex items-center justify-center overflow-hidden relative">
                 {product.imageUrl && !failedImages.has(productId) ? (
+                  // Las 76 imágenes del catálogo son locales, así que Next las
+                  // sirve redimensionadas y en WebP. Antes llevaban
+                  // unoptimized={true} y se enviaba el JPEG original —hasta
+                  // 1433×1415 px y 360 KB— para un hueco de 256×192.
                   <Image
                     src={product.imageUrl}
                     alt={product.title}
                     width={256}
                     height={192}
                     className="w-auto h-auto max-w-full max-h-full object-cover"
-                    unoptimized={true}
                     priority={index < 3} // Priorizar las primeras 3 imágenes
                     onError={(e) => {
                       console.error(

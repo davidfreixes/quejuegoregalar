@@ -9,33 +9,19 @@ export default function Document() {
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/favicon.ico" />
 
-        {/* Preload imagen hero crítica para mejorar LCP - optimizado por tamaño */}
-        <link
-          rel="preload"
-          as="image"
-          href="/_next/image?url=%2Fimg%2Fhero.webp&w=640&q=40"
-          fetchPriority="high"
-          media="(max-width: 640px)"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="/_next/image?url=%2Fimg%2Fhero.webp&w=1024&q=40"
-          fetchPriority="high"
-          media="(min-width: 641px)"
-        />
-
-        {/* Preconnect a dominio propio para mejorar carga de imágenes */}
-        <link rel="preconnect" href="/" />
-        <link rel="dns-prefetch" href="/" />
+        {/* El preload del hero vive en pages/index.tsx, no aquí: _document se
+            aplica a TODAS las páginas y el hero solo existe en la portada, así
+            que precargarlo globalmente descargaba ~300 KB inútiles en cada guía,
+            en /faq y en /contact, compitiendo con el LCP real de esas páginas. */}
 
         {/* Sin resource hints a googletagmanager: Analytics solo se carga si el
             usuario acepta las cookies, así que preconectar de entrada abre una
             conexión con Google incluso para quien las rechaza. next/script se
             encarga de la conexión cuando toca. */}
 
-        {/* Preconnect a _next para mejorar carga de assets optimizados */}
-        <link rel="preconnect" href="/_next" />
+        {/* Tampoco hay preconnect/dns-prefetch al propio dominio: ambos exigen un
+            origen absoluto y distinto del actual, así que <link rel="preconnect"
+            href="/"> y href="/_next" no hacían nada. */}
       </Head>
       <body className="antialiased">
         <Main />

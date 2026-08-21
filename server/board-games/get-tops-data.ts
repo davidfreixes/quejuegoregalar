@@ -85,8 +85,83 @@ const validateGeneralTop = (games: Record<string, unknown>[]): TopBoardGame[] =>
     });
 };
 
+/** Columna de ranking de cada categoría. */
+const CATEGORY_COLUMNS = {
+  family: 'familygames_rank',
+  strategy: 'strategygames_rank',
+  party: 'partygames_rank',
+  thematic: 'thematic_rank',
+  abstracts: 'abstracts_rank',
+  children: 'childrensgames_rank',
+  cgs: 'cgs_rank',
+  wargames: 'wargames_rank',
+} as const;
+
+export type TopsCategory = keyof typeof CATEGORY_COLUMNS;
+
 /**
- * Fetches all BGG tops data (general + category rankings). Used by API route and getServerSideProps/getStaticProps.
+ * Trae UNA categoría de tops.
+ *
+ * getTopsData lanza nueve consultas (más su count cada una: 18 viajes a la base
+ * de datos). Las páginas /tops/[slug] y /top-10-juegos-mesa-2026 lo llamaban
+ * para quedarse con una sola categoría, y al ser getServerSideProps eso se
+ * repetía en cada visita y en cada rastreo.
+ */
+export async function getTopsCategory(
+  category: TopsCategory,
+  limit: number = 10
+): Promise<TopBoardGame[]> {
+  try {
+    const supabaseAdmin = getSupabaseAdminClient();
+    const boardGamesService = new BoardGamesService(supabaseAdmin);
+    const column = CATEGORY_COLUMNS[category];
+
+    const { data } = await boardGamesService.getMany({
+      filters: [
+        { column, operator: 'not.is', value: null },
+        { column: 'is_expansion', operator: 'eq', value: false },
+      ],
+      limit,
+      orderBy: { column, ascending: true },
+      withCount: false,
+    });
+
+    return mapWithCategoryRank((data || []) as Record<string, unknown>[], column);
+  } catch (error) {
+    console.error(`Error en getTopsCategory(${category}):`, error);
+    return [];
+  }
+}
+
+/**
+ * Trae el top general (por ranking global de BGG).
+ */
+export async function getTopsGeneral(
+  limit: number = 10
+): Promise<TopBoardGame[]> {
+  try {
+    const supabaseAdmin = getSupabaseAdminClient();
+    const boardGamesService = new BoardGamesService(supabaseAdmin);
+
+    const { data } = await boardGamesService.getMany({
+      filters: [
+        { column: 'rank', operator: 'not.is', value: null },
+        { column: 'is_expansion', operator: 'neq', value: true },
+      ],
+      limit,
+      orderBy: { column: 'rank', ascending: true },
+      withCount: false,
+    });
+
+    return validateGeneralTop((data || []) as Record<string, unknown>[]);
+  } catch (error) {
+    console.error('Error en getTopsGeneral:', error);
+    return [];
+  }
+}
+
+/**
+ * Fetches all BGG tops data (general + category rankings). Used by API route and getStaticProps.
  */
 export async function getTopsData(
   limit: number = 10
@@ -113,6 +188,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -121,6 +197,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'familygames_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -129,6 +206,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'strategygames_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -137,6 +215,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'partygames_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -145,6 +224,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'thematic_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -153,6 +233,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'abstracts_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -161,6 +242,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'childrensgames_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -169,6 +251,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'cgs_rank', ascending: true },
+        withCount: false,
       }),
       boardGamesService.getMany({
         filters: [
@@ -177,6 +260,7 @@ export async function getTopsData(
         ],
         limit,
         orderBy: { column: 'wargames_rank', ascending: true },
+        withCount: false,
       }),
     ]);
 

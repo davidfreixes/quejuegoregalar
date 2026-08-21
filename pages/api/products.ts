@@ -12,7 +12,7 @@ import {
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
 
-import { BoardGameRankingInfo } from '@lib/utils/enrich-products';
+import type { BoardGameRankingInfo } from '@lib/utils/bgg-numbers';
 
 export interface AmazonProduct {
   asin: string;

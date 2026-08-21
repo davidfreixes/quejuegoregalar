@@ -36,6 +36,75 @@ export class ChatStatsService {
    * 
    * IMPORTANT: Uses UTC explicitly to avoid timezone issues
    */
+  /**
+   * Traduce los parámetros de filtro a los límites [inicio, fin) que esperan las
+   * funciones de agregación. Replica exactamente la lógica anterior: endDate es
+   * inclusivo, así que el límite superior es el día siguiente.
+   */
+  private resolveRange(
+    days?: number,
+    startDate?: string,
+    endDate?: string
+  ): { start: string | null; end: string | null } {
+    let start: string | null = null;
+    if (startDate) {
+      start = this.normalizeDate(startDate, false);
+    } else if (days !== undefined) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      d.setHours(0, 0, 0, 0);
+      start = d.toISOString();
+    }
+
+    let end: string | null = null;
+    if (endDate) {
+      const normalized = new Date(this.normalizeDate(endDate, true));
+      normalized.setDate(normalized.getDate() + 1);
+      end = normalized.toISOString();
+    }
+
+    return { start, end };
+  }
+
+  /**
+   * Llama a una de las funciones de agregación por fecha.
+   *
+   * Los tipos generados en lib/db/types.ts tienen `Functions: {}`, así que
+   * supabase-js tipa .rpc() como never. Tras aplicar la migración
+   * 20260820000003 y regenerar con `yarn db:types`, este cast se puede quitar.
+   */
+  private async fetchCountsByDate(
+    fn: 'chat_sessions_by_date' | 'chat_messages_by_date',
+    days?: number,
+    startDate?: string,
+    endDate?: string
+  ): Promise<Array<{ date: string; count: number }>> {
+    const { start, end } = this.resolveRange(days, startDate, endDate);
+
+    const { data, error } = await (
+      this.supabaseClient as unknown as {
+        rpc(
+          name: string,
+          args: Record<string, unknown>
+        ): Promise<{
+          data: Array<{ date: string; count: number }> | null;
+          error: { message: string } | null;
+        }>;
+      }
+    ).rpc(fn, { p_start: start, p_end: end });
+
+    if (error) {
+      console.error(`[ChatStatsService] Error en ${fn}:`, error.message);
+      return [];
+    }
+
+    // count llega como bigint, que supabase-js serializa a string.
+    return (data || []).map((row) => ({
+      date: row.date,
+      count: Number(row.count),
+    }));
+  }
+
   private normalizeDate(dateString: string, isEndDate: boolean = false): string {
     // If already in ISO format with time, return as is
     if (dateString.includes('T')) {
@@ -236,56 +305,15 @@ export class ChatStatsService {
     startDate?: string,
     endDate?: string
   ): Promise<Array<{ date: string; count: number }>> {
-    console.log('[ChatStatsService] 📅 getSessionsByDateRange - Parámetros:', { days, startDate, endDate });
-    
-    let query = this.supabaseClient
-      .from('chat_sessions')
-      .select('created_at');
-
-    // Use provided dates or calculate from days
-    if (startDate) {
-      const normalizedStart = this.normalizeDate(startDate, false);
-      query = query.gte('created_at', normalizedStart);
-      console.log('[ChatStatsService] 📅 Usando startDate proporcionado:', normalizedStart, '(normalizado desde', startDate, ')');
-    } else if (days !== undefined) {
-      const calculatedStartDate = new Date();
-      calculatedStartDate.setDate(calculatedStartDate.getDate() - days);
-      calculatedStartDate.setHours(0, 0, 0, 0);
-      query = query.gte('created_at', calculatedStartDate.toISOString());
-      console.log('[ChatStatsService] 📅 Calculando startDate desde días:', { days, calculatedStartDate: calculatedStartDate.toISOString() });
-    }
-
-    if (endDate) {
-      const normalizedEnd = this.normalizeDate(endDate, true);
-      const endDateInclusive = new Date(normalizedEnd);
-      endDateInclusive.setDate(endDateInclusive.getDate() + 1);
-      query = query.lt('created_at', endDateInclusive.toISOString());
-      console.log('[ChatStatsService] 📅 Usando endDate proporcionado:', { endDate, normalizedEnd, endDateInclusive: endDateInclusive.toISOString() });
-    }
-
-    query = query.order('created_at', { ascending: true });
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('[ChatStatsService] ❌ Error getting sessions by date:', error);
-      return [];
-    }
-
-    console.log('[ChatStatsService] 📊 Sesiones obtenidas de BD:', data?.length || 0, 'registros');
-
-    // Group by date
-    const grouped = (data || []).reduce((acc, session) => {
-      const date = new Date(session.created_at).toISOString().split('T')[0];
-      acc[date] = (acc[date] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const result = Object.entries(grouped).map(([date, count]) => ({ date, count }));
-    console.log('[ChatStatsService] ✅ Sesiones agrupadas por fecha:', result.length, 'fechas únicas');
-    console.log('[ChatStatsService] 📋 Detalle sesiones por fecha:', result);
-
-    return result;
+    // Agregación en SQL. Antes se traían todas las filas del rango y se
+    // agrupaban en JS, y PostgREST corta a 1.000 filas por defecto: pasado ese
+    // punto el panel mostraba cifras incompletas sin dar ningún error.
+    return this.fetchCountsByDate(
+      'chat_sessions_by_date',
+      days,
+      startDate,
+      endDate
+    );
   }
 
   /**
@@ -296,56 +324,12 @@ export class ChatStatsService {
     startDate?: string,
     endDate?: string
   ): Promise<Array<{ date: string; count: number }>> {
-    console.log('[ChatStatsService] 💬 getMessagesByDateRange - Parámetros:', { days, startDate, endDate });
-    
-    let query = this.supabaseClient
-      .from('chat_messages')
-      .select('created_at');
-
-    // Use provided dates or calculate from days
-    if (startDate) {
-      const normalizedStart = this.normalizeDate(startDate, false);
-      query = query.gte('created_at', normalizedStart);
-      console.log('[ChatStatsService] 📅 Usando startDate proporcionado:', normalizedStart, '(normalizado desde', startDate, ')');
-    } else if (days !== undefined) {
-      const calculatedStartDate = new Date();
-      calculatedStartDate.setDate(calculatedStartDate.getDate() - days);
-      calculatedStartDate.setHours(0, 0, 0, 0);
-      query = query.gte('created_at', calculatedStartDate.toISOString());
-      console.log('[ChatStatsService] 📅 Calculando startDate desde días:', { days, calculatedStartDate: calculatedStartDate.toISOString() });
-    }
-
-    if (endDate) {
-      const normalizedEnd = this.normalizeDate(endDate, true);
-      const endDateInclusive = new Date(normalizedEnd);
-      endDateInclusive.setDate(endDateInclusive.getDate() + 1);
-      query = query.lt('created_at', endDateInclusive.toISOString());
-      console.log('[ChatStatsService] 📅 Usando endDate proporcionado:', { endDate, normalizedEnd, endDateInclusive: endDateInclusive.toISOString() });
-    }
-
-    query = query.order('created_at', { ascending: true });
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error('[ChatStatsService] ❌ Error getting messages by date:', error);
-      return [];
-    }
-
-    console.log('[ChatStatsService] 📊 Mensajes obtenidos de BD:', data?.length || 0, 'registros');
-
-    // Group by date
-    const grouped = (data || []).reduce((acc, message) => {
-      const date = new Date(message.created_at).toISOString().split('T')[0];
-      acc[date] = (acc[date] || 0) + 1;
-      return acc;
-    }, {} as Record<string, number>);
-
-    const result = Object.entries(grouped).map(([date, count]) => ({ date, count }));
-    console.log('[ChatStatsService] ✅ Mensajes agrupados por fecha:', result.length, 'fechas únicas');
-    console.log('[ChatStatsService] 📋 Detalle mensajes por fecha:', result);
-
-    return result;
+    return this.fetchCountsByDate(
+      'chat_messages_by_date',
+      days,
+      startDate,
+      endDate
+    );
   }
 
   /**

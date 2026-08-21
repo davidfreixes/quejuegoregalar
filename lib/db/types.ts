@@ -238,7 +238,29 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      chat_messages_by_date: {
+        Args: { p_end?: string; p_start?: string }
+        Returns: {
+          count: number
+          date: string
+        }[]
+      }
+      chat_sessions_by_date: {
+        Args: { p_end?: string; p_start?: string }
+        Returns: {
+          count: number
+          date: string
+        }[]
+      }
+      increment_chat_message_count: {
+        Args: { p_delta?: number; p_session_id: string }
+        Returns: number
+      }
+      purge_expired_chat_sessions: { Args: never; Returns: number }
+      upsert_chat_session: {
+        Args: { p_context?: string; p_session_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

@@ -1,56 +1,34 @@
 /**
- * Funciones para enriquecer productos con información de rankings de board_games
+ * Enriquecimiento de productos con los rankings de board_games.
+ *
+ * OJO: este módulo importa el cliente admin de Supabase, así que NO debe
+ * importarse desde componentes de cliente. Las utilidades puras que antes vivían
+ * aquí (isMeaningfulBGGNumber, hasMeaningfulBGGData) están en
+ * lib/utils/bgg-numbers.ts precisamente por eso.
  */
 
 import { ProductData } from '../products-database';
-import { Tables } from '../db/types';
-import {
-  BoardGameCategoryRankings,
-  getActiveCategoryRankings,
-} from '../types/board-game-rankings';
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { BoardGamesService } from '@server/board-games/application/board-games-service';
+import { normalizeGameName } from './game-name-matcher';
 
-export type BoardGameRankingInfo = {
-  rank: number | null;
-  bayesaverage: number | null;
-  average: number | null;
-  usersrated: number | null;
-  yearpublished: number | null;
-  categoryRankings: BoardGameCategoryRankings;
-};
+/**
+ * Cuántos productos sin coincidencia exacta se resuelven con búsqueda difusa.
+ * Por encima de este número se devuelven sin rankings, para no reintroducir el
+ * N+1 que esta función vino a eliminar.
+ */
+const FUZZY_FALLBACK_LIMIT = 5;
+
+// Se re-exportan para no romper a los consumidores de servidor que ya los
+// importaban desde aquí.
+export type { BoardGameRankingInfo } from './bgg-numbers';
+export { isMeaningfulBGGNumber, hasMeaningfulBGGData } from './bgg-numbers';
+
+import type { BoardGameRankingInfo } from './bgg-numbers';
 
 export type ProductDataWithRankings = ProductData & {
   rankingInfo?: BoardGameRankingInfo;
 };
-
-/**
- * Comprueba si un valor numérico de BGG es válido para mostrar.
- * Considera inválidos: null, undefined, 0, "0", "00", NaN.
- */
-export function isMeaningfulBGGNumber(
-  value: number | string | null | undefined
-): boolean {
-  if (value === null || value === undefined) return false;
-  const n = typeof value === 'string' ? parseFloat(value) : value;
-  if (isNaN(n)) return false;
-  return n > 0;
-}
-
-/**
- * Comprueba si hay datos útiles de BGG para mostrar.
- * Si todo son 0 / "00" / null, no hay información real del juego en BGG.
- */
-export function hasMeaningfulBGGData(
-  info: BoardGameRankingInfo | null | undefined
-): boolean {
-  if (!info) return false;
-  if (isMeaningfulBGGNumber(info.rank)) return true;
-  if (isMeaningfulBGGNumber(info.bayesaverage)) return true;
-  if (isMeaningfulBGGNumber(info.yearpublished)) return true;
-  const cats = getActiveCategoryRankings(info.categoryRankings);
-  return cats.some((c) => isMeaningfulBGGNumber(c.rank));
-}
 
 /**
  * Enriquece un producto con información de rankings de board_games
@@ -132,38 +110,111 @@ export async function enrichProductWithRankings(
 }
 
 /**
- * Enriquece múltiples productos con información de rankings
- * Optimizado para hacer búsquedas en batch
+ * Enriquece múltiples productos con información de rankings.
+ *
+ * Una sola consulta para todo el lote.
+ *
+ * Antes esta función iteraba los productos llamando a
+ * enrichProductWithRankings, y cada llamada ejecutaba findBoardGameByName, que
+ * hace hasta 2 + N_keywords consultas de matching difuso. Y cada getMany del
+ * servicio lanzaba además su propio count. Para una página de 20 productos eran
+ * fácilmente más de 100 viajes a la base de datos en una única petición HTTP.
+ *
+ * Ahora se traen de golpe todos los juegos cuyo nombre normalizado coincide con
+ * alguno de los productos, y el emparejamiento se hace en memoria. El coste pasa
+ * de O(productos × consultas) a una consulta constante.
  */
 export async function enrichProductsWithRankings(
   products: ProductData[]
 ): Promise<ProductDataWithRankings[]> {
-  console.log(`🚀 [enrich-products] Starting batch enrichment for ${products.length} products`);
-  
-  const supabaseAdmin = getSupabaseAdminClient();
-  const boardGamesService = new BoardGamesService(supabaseAdmin);
+  if (products.length === 0) return [];
 
-  // Procesar en paralelo con límite de concurrencia
-  const BATCH_SIZE = 10;
-  const enrichedProducts: ProductDataWithRankings[] = [];
+  try {
+    const supabaseAdmin = getSupabaseAdminClient();
+    const boardGamesService = new BoardGamesService(supabaseAdmin);
 
-  for (let i = 0; i < products.length; i += BATCH_SIZE) {
-    const batch = products.slice(i, i + BATCH_SIZE);
-    console.log(`📦 [enrich-products] Processing batch ${Math.floor(i / BATCH_SIZE) + 1} (${batch.length} products)`);
-    
-    const batchPromises = batch.map((product) =>
-      enrichProductWithRankings(product)
+    // Una consulta: todos los juegos cuyo nombre coincida exactamente
+    // (case-insensitive) con alguno de los productos del lote.
+    const names = Array.from(
+      new Set(products.map((p) => p.gameName.trim()).filter(Boolean))
     );
-    const batchResults = await Promise.all(batchPromises);
-    enrichedProducts.push(...batchResults);
-    
-    console.log(`✅ [enrich-products] Completed batch ${Math.floor(i / BATCH_SIZE) + 1}`);
+
+    const { data } = await boardGamesService.getMany({
+      filters: [{ column: 'name', operator: 'in', value: names }],
+      limit: Math.max(names.length * 4, 50),
+      withCount: false,
+    });
+
+    const rows = (data || []) as Array<Record<string, any>>;
+
+    // Índice por nombre normalizado para emparejar en memoria.
+    const byNormalizedName = new Map<string, Record<string, any>>();
+    for (const row of rows) {
+      if (!row?.name) continue;
+      const key = normalizeGameName(row.name);
+      // Si dos filas normalizan igual, gana la de mejor ranking.
+      const existing = byNormalizedName.get(key);
+      if (!existing || (row.rank != null && (existing.rank == null || row.rank < existing.rank))) {
+        byNormalizedName.set(key, row);
+      }
+    }
+
+    const toRankingInfo = (row: Record<string, any>): BoardGameRankingInfo => ({
+      rank: row.rank,
+      bayesaverage: row.bayesaverage,
+      average: row.average,
+      usersrated: row.usersrated,
+      yearpublished: row.yearpublished,
+      categoryRankings: {
+        abstracts_rank: row.abstracts_rank,
+        cgs_rank: row.cgs_rank,
+        childrensgames_rank: row.childrensgames_rank,
+        familygames_rank: row.familygames_rank,
+        partygames_rank: row.partygames_rank,
+        strategygames_rank: row.strategygames_rank,
+        thematic_rank: row.thematic_rank,
+        wargames_rank: row.wargames_rank,
+      },
+    });
+
+    const enriched: ProductDataWithRankings[] = products.map((product) => {
+      const row = byNormalizedName.get(normalizeGameName(product.gameName));
+      return row ? { ...product, rankingInfo: toRankingInfo(row) } : product;
+    });
+
+    // Los que no han encajado por nombre exacto se resuelven con la búsqueda
+    // difusa, pero solo esos: en la práctica son pocos, así que el N+1 queda
+    // acotado en lugar de aplicarse a todo el lote.
+    const unmatched = enriched.filter((p) => !p.rankingInfo);
+    if (unmatched.length > 0 && unmatched.length <= FUZZY_FALLBACK_LIMIT) {
+      const resolved = await Promise.all(
+        unmatched.map(async (product) => {
+          const boardGame = await boardGamesService.findBoardGameByName(
+            product.gameName
+          );
+          return boardGame
+            ? { gameName: product.gameName, info: toRankingInfo(boardGame as any) }
+            : null;
+        })
+      );
+
+      const fuzzy = new Map(
+        resolved.filter(Boolean).map((r) => [r!.gameName, r!.info])
+      );
+
+      return enriched.map((p) =>
+        p.rankingInfo || !fuzzy.has(p.gameName)
+          ? p
+          : { ...p, rankingInfo: fuzzy.get(p.gameName) }
+      );
+    }
+
+    return enriched;
+  } catch (error) {
+    console.error('[enrich-products] Error enriqueciendo el lote:', error);
+    // Sin rankings el producto sigue siendo utilizable, así que se devuelve tal cual.
+    return products;
   }
-
-  const enrichedCount = enrichedProducts.filter((p) => p.rankingInfo).length;
-  console.log(`🎉 [enrich-products] Batch enrichment complete: ${enrichedCount}/${products.length} products enriched`);
-
-  return enrichedProducts;
 }
 
 /**

@@ -7,7 +7,7 @@ import { Product } from '@client/chat/components/product-carousel';
 import {
   hasMeaningfulBGGData,
   isMeaningfulBGGNumber,
-} from '@lib/utils/enrich-products';
+} from '@lib/utils/bgg-numbers';
 import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
@@ -128,7 +128,6 @@ export default function ProductGrid({
                       width={256}
                       height={192}
                       className="w-auto h-auto max-w-full max-h-full object-cover"
-                      unoptimized={true}
                       priority={index < 4}
                     />
                   ) : (
@@ -295,7 +294,6 @@ export default function ProductGrid({
                       width={256}
                       height={192}
                       className="w-auto h-auto max-w-full max-h-full object-cover"
-                      unoptimized={true}
                       priority={index < 4}
                     />
                   ) : (

@@ -2,7 +2,7 @@ import { useAuth } from '@context/AuthContext';
 import PageHead from '@client/general/components/page-head';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { ChatStats } from '@server/chat-stats/application/chat-stats-service';
+import type { ChatStats } from '@server/chat-stats/application/chat-stats-service';
 import {
   MessageCircle,
   CheckCircle,
@@ -47,7 +47,6 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-import { ChatDataService } from '@server/chat-data/application/chat-data-service';
 
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();

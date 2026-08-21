@@ -1,6 +1,6 @@
 import { Product } from '@client/chat/components/product-carousel';
 import { getSiteDomain } from '@lib/seo';
-import { isMeaningfulBGGNumber } from '@lib/utils/enrich-products';
+import { isMeaningfulBGGNumber } from '@lib/utils/bgg-numbers';
 
 /**
  * Genera JSON-LD estructurado para una lista de productos recomendados (ItemList)

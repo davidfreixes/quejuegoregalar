@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/router';
 import Link from 'next/link';
 import ModernHeader from '@client/landing/components/modern-header';
 import Footer from '@client/landing/components/footer';
@@ -10,11 +9,13 @@ import { getSiteDomain } from '@lib/seo';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import { Button } from '@tailwind/components/ui/button';
 import { ArrowRight, Star, TrophyIcon } from 'lucide-react';
-import { getTopsData } from '@server/board-games/get-tops-data';
-import type { GetServerSideProps } from 'next';
+import { getTopsCategory } from '@server/board-games/get-tops-data';
+import type { GetStaticPaths, GetStaticProps } from 'next';
 import type { TopBoardGame } from '@server/board-games/get-tops-data';
 
-const SLUG_TO_API_KEY: Record<string, string> = {
+import type { TopsCategory } from '@server/board-games/get-tops-data';
+
+const SLUG_TO_API_KEY: Record<string, TopsCategory> = {
   familia: 'family',
   estrategia: 'strategy',
   party: 'party',
@@ -98,51 +99,60 @@ export interface TopsSlugPageProps {
   games: TopBoardGame[];
 }
 
-export const getServerSideProps: GetServerSideProps<TopsSlugPageProps> = async (context) => {
-  const slug = typeof context.query.slug === 'string' ? context.query.slug : '';
-  const meta = SLUG_META[slug];
+/**
+ * Todas las rutas con metadatos definidos. Incluye /tops/2-jugadores, que no
+ * tiene una categoría de BGG detrás pero sí su propio contenido: intro, texto y
+ * una llamada al recomendador con contexto de pareja.
+ */
+export const getStaticPaths: GetStaticPaths = async () => ({
+  paths: Object.keys(SLUG_META).map((slug) => ({ params: { slug } })),
+  fallback: false,
+});
 
-  if (!meta) {
+/**
+ * ISR en lugar de SSR: los tops de BGG cambian a lo sumo semanalmente. Antes se
+ * llamaba a getTopsData, que trae las NUEVE categorías (18 viajes a la base de
+ * datos con sus counts) para quedarse con una sola, y encima en cada visita.
+ */
+export const getStaticProps: GetStaticProps<TopsSlugPageProps> = async (
+  context
+) => {
+  const slug = typeof context.params?.slug === 'string' ? context.params.slug : '';
+
+  if (!SLUG_META[slug]) {
     return { notFound: true };
   }
 
-  if (slug === '2-jugadores') {
-    return { props: { slug, games: [] } };
+  // 2-jugadores no mapea a una categoría de BGG: su contenido no es un ranking,
+  // así que se sirve sin juegos y la página muestra su propia rama.
+  const category = SLUG_TO_API_KEY[slug];
+  if (!category) {
+    return { props: { slug, games: [] }, revalidate: 86400 };
   }
 
-  const apiKey = SLUG_TO_API_KEY[slug];
-  if (!apiKey) {
-    return { props: { slug, games: [] } };
-  }
+  const games = await getTopsCategory(category, 10);
 
-  const data = await getTopsData(10);
-  const categoryData = data.success ? data[apiKey as keyof typeof data] : undefined;
-  const games = Array.isArray(categoryData) ? (categoryData as TopBoardGame[]) : [];
-
-  return { props: { slug, games } };
+  return {
+    props: { slug, games },
+    revalidate: games.length > 0 ? 3600 : 60,
+  };
 };
 
-export default function TopsSlugPage({ slug: slugProp = '', games = [] }: TopsSlugPageProps) {
-  const router = useRouter();
-  const slugFromQuery = router.query.slug;
-  const s = typeof slugFromQuery === 'string' ? slugFromQuery : slugProp;
+export default function TopsSlugPage({ slug = '', games = [] }: TopsSlugPageProps) {
+  // El slug viene de getStaticProps, así que está disponible en el primer
+  // render, también durante el prerenderizado.
+  //
+  // Antes esto leía router.query.slug y devolvía un spinner mientras
+  // !router.isReady. Como router.isReady es false durante el renderizado en
+  // servidor, el HTML estático de las cuatro páginas /tops/* era un spinner: sin
+  // h1, sin la lista de juegos y sin el texto. Justo lo que ve un rastreador, en
+  // páginas declaradas en el sitemap con prioridad 0,85.
+  const meta = SLUG_META[slug];
+  const isTwoPlayers = slug === '2-jugadores';
 
-  const meta = SLUG_META[s];
-  const isTwoPlayers = s === '2-jugadores';
-  const unknownSlug = router.isReady && !meta;
-  const pending = !router.isReady;
-
-  if (pending) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <ModernHeader />
-        <main className="flex-1 pt-16 flex items-center justify-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500" />
-        </main>
-        <Footer />
-      </div>
-    );
-  }
+  // Con getStaticPaths + fallback: false, un slug desconocido devuelve 404 antes
+  // de llegar aquí. Este guarda queda solo por seguridad de tipos.
+  const unknownSlug = !meta;
 
   if (unknownSlug) {
     return (
@@ -171,7 +181,7 @@ export default function TopsSlugPage({ slug: slugProp = '', games = [] }: TopsSl
   }
 
   const siteDomain = getSiteDomain();
-  const canonicalPath = `/tops/${s}`;
+  const canonicalPath = `/tops/${slug}`;
   const fullUrl = `${siteDomain}${canonicalPath}`;
 
   return (

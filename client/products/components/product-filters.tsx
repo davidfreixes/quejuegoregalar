@@ -3,7 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Filter, FunnelIcon, X } from 'lucide-react';
 import { ProductFilters } from '@lib/utils/chat-preferences-to-filters';
-import { ExtendedProductFilters } from '@lib/utils/product-filters';
+// import type: product-filters importa products-database, que a su vez
+// re-exporta enrich-products (y con él el cliente admin de Supabase). Como aquí
+// solo se usa el tipo, `import type` corta la cadena en tiempo de compilación.
+import type { ExtendedProductFilters } from '@lib/utils/product-filters';
 
 interface ProductFiltersProps {
   chatFilters?: ProductFilters;

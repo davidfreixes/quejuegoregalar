@@ -2,8 +2,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import axios, { AxiosError } from 'axios';
 import { Product } from '@client/chat/components/product-carousel';
-import { ExtendedProductFilters } from '@lib/utils/product-filters';
-import {
+import type { ExtendedProductFilters } from '@lib/utils/product-filters';
+// import type: sin él, este hook de cliente importaría el handler de la API
+// route completo, con Supabase y el catálogo dentro.
+import type {
     FilteredProductsRequest,
     FilteredProductsResponse,
 } from '@pages/api/products/filtered';
