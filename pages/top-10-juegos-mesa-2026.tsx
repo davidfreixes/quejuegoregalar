@@ -225,7 +225,7 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
                           <a
                             href={game.amazonUrl}
                             target="_blank"
-                            rel="noopener noreferrer sponsored"
+                            rel="sponsored noopener noreferrer"
                             className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors"
                           >
                             <ShoppingCart className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
                           <a
                             href={`https://www.amazon.es/s?k=${encodeURIComponent(game.name)}+juego+mesa`}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="sponsored noopener noreferrer"
                             className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-orange-600 hover:text-orange-700 hover:bg-orange-50 border border-orange-200 rounded-lg transition-colors"
                           >
                             <ShoppingCart className="w-3.5 h-3.5" />

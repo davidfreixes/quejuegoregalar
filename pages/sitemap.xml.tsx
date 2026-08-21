@@ -2,6 +2,7 @@ import { GetServerSideProps } from 'next';
 import {
   getIndexableRoutes,
   getContentRoutes,
+  STATIC_ROUTE_LASTMOD,
 } from '@utils/navigation';
 import { getSiteDomain } from '@lib/seo';
 
@@ -22,7 +23,10 @@ const Sitemap = () => {
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const baseUrl = getSiteDomain();
-  const currentDate = new Date().toISOString();
+  // Sin new Date(): usar la fecha de generación para todas las URLs equivale a
+  // decirle a Google que las 21 páginas cambian en cada rastreo, y lastmod deja
+  // de valer como señal. Las fechas reales viven en utils/navigation.ts.
+  const FALLBACK_LASTMOD = '2026-08-21';
 
   // Lista explícita de rutas indexables en lugar del menú de navegación entero:
   // /login, /results y /products no deben anunciarse a Google.
@@ -31,9 +35,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const urls: string[] = staticPages.map(
     (page) => {
       const loc = page === '/' ? baseUrl : `${baseUrl}${page}`;
+      const lastmod = STATIC_ROUTE_LASTMOD[page] ?? FALLBACK_LASTMOD;
       return `<url>
 <loc>${loc}</loc>
-<lastmod>${currentDate}</lastmod>
+<lastmod>${lastmod}</lastmod>
 <changefreq>${getChangeFreq(page)}</changefreq>
 <priority>${getPriority(page)}</priority>
 ${getImageForPage(page, baseUrl)}
@@ -45,7 +50,7 @@ ${getImageForPage(page, baseUrl)}
     contentRoutes.forEach((r) => {
       urls.push(`<url>
 <loc>${baseUrl}${r.path}</loc>
-<lastmod>${currentDate}</lastmod>
+<lastmod>${r.lastmod}</lastmod>
 <changefreq>${r.changefreq}</changefreq>
 <priority>${r.priority.toFixed(2)}</priority>
 ${getImageForPage(r.path, baseUrl)}

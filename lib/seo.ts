@@ -4,7 +4,6 @@ const SITE_NAME = 'QueJuegoRegalar';
 // Normalizar: sin espacios y sin barra final para canonical y URLs consistentes
 const SITE_DOMAIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://quejuegoregalar.com').trim().replace(/\/$/, '');
 const DEFAULT_DESCRIPTION = 'Encuentra el juego de mesa perfecto para regalar usando inteligencia artificial. Recomendaciones personalizadas basadas en edad, gustos y preferencias.';
-const DEFAULT_KEYWORDS = 'juegos de mesa, regalos, recomendaciones, IA, inteligencia artificial, board games, juegos familiares, juegos para niños, juegos para adultos';
 
 export const defaultSEO: DefaultSeoProps = {
   title: `${SITE_NAME} - Encuentra el Juego de Mesa Perfecto con IA`,
@@ -33,10 +32,10 @@ export const defaultSEO: DefaultSeoProps = {
     cardType: 'summary_large_image',
   },
   additionalMetaTags: [
-    {
-      name: 'keywords',
-      content: DEFAULT_KEYWORDS,
-    },
+    // Sin meta 'keywords': ningún buscador la usa desde 2009. Eran bytes y
+    // mantenimiento a cambio de nada, y daban una falsa sensación de trabajo
+    // hecho de SEO on-page. El esfuerzo rinde en title y description, que ya
+    // están trabajados en lib/og-presets.ts.
     {
       name: 'author',
       content: SITE_NAME,

@@ -105,12 +105,10 @@ const PageHead = ({
                     site: '@quejuegoregalar',
                     cardType: 'summary_large_image',
                 },
-                additionalMetaTags: keywords ? [
-                    {
-                        name: 'keywords',
-                        content: keywords,
-                    },
-                ] : [],
+                // La prop `keywords` se acepta todavía para no tocar las 20
+                // llamadas que la pasan, pero ya no se emite: la meta keywords
+                // no la usa ningún buscador.
+                additionalMetaTags: [],
             })}
 
             {/* Structured Data: un solo script con @graph por página */}

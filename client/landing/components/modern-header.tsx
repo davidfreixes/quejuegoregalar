@@ -37,12 +37,15 @@ const ModernHeader: React.FC = () => {
         <div className="flex items-center justify-between h-14 sm:h-16 md:h-20">
           {/* Logo */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* El logo era un <h2>, así que en cada página aparecía antes del
+                encabezado real y rompía la jerarquía (h2 logo -> h2 título). Un
+                logo no es una sección de contenido: va en un <span>. */}
             <Link href={WEBSITE_NAVIGATION.HOME}>
-              <h2
-                className={`font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 text-lg sm:text-xl md:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
+              <span
+                className={`block font-extrabold transition-all duration-300 cursor-pointer hover:opacity-80 text-lg sm:text-xl md:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600`}
               >
                 QueJuegoRegalar
-              </h2>
+              </span>
             </Link>
           </div>
 

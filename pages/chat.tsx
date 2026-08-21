@@ -1786,6 +1786,15 @@ export default function ChatPage() {
 
       {/* Chat Container */}
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
+        {/* h1 accesible: la página no tenía ninguno (su encabezado superior era
+            el logo del header). Se oculta visualmente porque el diseño del chat
+            no tiene hueco para un título, pero lo leen los rastreadores y los
+            lectores de pantalla. */}
+        <h1 className="sr-only">
+          Recomendador de juegos de mesa con IA: responde unas preguntas y
+          encuentra el juego ideal para regalar
+        </h1>
+
         {/* Messages */}
         <div className="flex-1 overflow-y-auto space-y-6 mb-6">
           {messages.map((message, index) => {

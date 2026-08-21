@@ -5,9 +5,24 @@ import { faqs } from './faq-section-data';
 
 interface FAQSectionProps {
   className?: string;
+  /**
+   * Nivel del encabezado de la sección.
+   *
+   * En la home hay un h1 propio, así que aquí toca h2. Pero /faq reutilizaba
+   * este mismo componente y se quedaba sin h1: su encabezado superior era este
+   * h2. Con la prop, cada página usa el nivel que le corresponde.
+   */
+  headingLevel?: 'h1' | 'h2';
+  /** Título alternativo, para que /faq no repita el de la home. */
+  heading?: string;
 }
 
-const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
+const FAQSection: React.FC<FAQSectionProps> = ({
+  className = '',
+  headingLevel = 'h2',
+  heading = 'Preguntas frecuentes sobre regalar juegos de mesa',
+}) => {
+  const Heading = headingLevel;
   const [openIndex, setOpenIndex] = useState<number | null>(0); // Primer FAQ abierto por defecto
 
   const toggleFAQ = (index: number) => {
@@ -20,9 +35,9 @@ const FAQSection: React.FC<FAQSectionProps> = ({ className = '' }) => {
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12">
         <div className="text-center mb-12 md:mb-16">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-            Preguntas frecuentes sobre regalar juegos de mesa
-          </h2>
+          <Heading className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+            {heading}
+          </Heading>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             Resolvemos tus dudas: qué juego de mesa regalar, dónde comprar juegos de mesa, cómo elegir y más.{' '}
             <Link href="/faq" className="text-orange-600 hover:text-orange-500 font-medium">

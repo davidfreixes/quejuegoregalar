@@ -99,7 +99,10 @@ export function getBreadcrumbNode(pageUrl: string, items: BreadcrumbItem[]) {
       '@type': 'ListItem' as const,
       position: index + 1,
       name: item.name,
+      // Google espera en `item` o una URL en string, o un objeto con @type.
+      // Sin el @type el rich result de migas de pan puede no validar.
       item: {
+        '@type': 'WebPage' as const,
         '@id': item.url,
         name: item.name,
       },
@@ -172,9 +175,13 @@ export function buildHomePageSchemaGraph(params: BuildHomePageSchemaGraphParams)
     getHowToNode(baseUrl),
   ];
 
-  if (params.faqItems?.length) {
-    graph.push(getFAQPageNode(params.faqItems, baseUrl));
-  }
+  // El nodo FAQPage NO se añade aquí a propósito: /faq emite su propio FAQPage
+  // con las mismas preguntas, y publicar el mismo bloque en dos URLs hace que
+  // Google elija una y descarte la otra. La home conserva el resto del grafo
+  // (SoftwareApplication, HowTo), que sí le es propio.
+  //
+  // params.faqItems se mantiene en la firma para no romper la llamada desde
+  // index.tsx y para poder revertir esta decisión en un solo sitio.
 
   return {
     '@context': 'https://schema.org',

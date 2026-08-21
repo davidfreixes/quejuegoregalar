@@ -116,7 +116,7 @@ const FavoritesSidebar: React.FC<FavoritesSidebarProps> = ({
                               <a
                                 href={product.amazonUrl}
                                 target="_blank"
-                                rel="noopener noreferrer"
+                                rel="sponsored noopener noreferrer"
                                 className="flex-1 text-center px-3 py-1.5 text-xs font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200"
                                 onClick={(e) => {
                                   if (!product.amazonUrl || !product.amazonUrl.startsWith('http')) {

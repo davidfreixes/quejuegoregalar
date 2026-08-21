@@ -20,30 +20,39 @@ export interface ContentRoute {
   path: string;
   changefreq: 'weekly' | 'monthly';
   priority: number;
+  /**
+   * Fecha de última modificación real (YYYY-MM-DD).
+   *
+   * El sitemap usaba new Date() para todas las URLs, y al generarse en cada
+   * petición eso significaba anunciar a Google que las 21 páginas se modifican
+   * en cada rastreo: lastmod dejaba de valer como señal. Actualizar a mano al
+   * cambiar el contenido de una página.
+   */
+  lastmod: string;
 }
 
 // Solo rutas con página existente en pages/guia/ o pages/tops/[slug].tsx
 export const CONTENT_ROUTES: ContentRoute[] = [
-  { path: '/guia/regalos-juegos-mesa', changefreq: 'weekly', priority: 0.9 },
-  { path: '/guia/como-elegir-juego-mesa', changefreq: 'weekly', priority: 0.85 },
-  { path: '/guia/juegos-mesa-navidad', changefreq: 'weekly', priority: 0.85 },
-  { path: '/guia/donde-comprar-juegos-mesa', changefreq: 'monthly', priority: 0.8 },
-  { path: '/guia/juegos-mesa-adultos', changefreq: 'weekly', priority: 0.85 },
-  { path: '/guia/juegos-mesa-familia', changefreq: 'weekly', priority: 0.85 },
-  { path: '/guia/juegos-mesa-parejas', changefreq: 'weekly', priority: 0.85 },
-  { path: '/guia/juegos-mesa-ninos', changefreq: 'weekly', priority: 0.85 },
-  { path: '/top-10-juegos-mesa-2026', changefreq: 'weekly', priority: 0.9 },
-  { path: '/tops/familia', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tops/estrategia', changefreq: 'weekly', priority: 0.85 },
-  { path: '/tops/party', changefreq: 'weekly', priority: 0.85 },
+  { path: '/guia/regalos-juegos-mesa', changefreq: 'weekly', priority: 0.9 , lastmod: '2026-02-28' },
+  { path: '/guia/como-elegir-juego-mesa', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/guia/juegos-mesa-navidad', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/guia/donde-comprar-juegos-mesa', changefreq: 'monthly', priority: 0.8 , lastmod: '2026-02-28' },
+  { path: '/guia/juegos-mesa-adultos', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/guia/juegos-mesa-familia', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/guia/juegos-mesa-parejas', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/guia/juegos-mesa-ninos', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-02-28' },
+  { path: '/top-10-juegos-mesa-2026', changefreq: 'weekly', priority: 0.9 , lastmod: '2026-08-21' },
+  { path: '/tops/familia', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-08-21' },
+  { path: '/tops/estrategia', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-08-21' },
+  { path: '/tops/party', changefreq: 'weekly', priority: 0.85 , lastmod: '2026-08-21' },
   // 2-jugadores no es un ranking de BGG, pero tiene su propio contenido y CTA.
-  { path: '/tops/2-jugadores', changefreq: 'monthly', priority: 0.8 },
+  { path: '/tops/2-jugadores', changefreq: 'monthly', priority: 0.8 , lastmod: '2026-08-21' },
   // Páginas legales: indexables (Google espera encontrarlas en un sitio que
   // monetiza), pero con prioridad baja porque no son contenido de captación.
-  { path: '/legal/aviso-legal', changefreq: 'monthly', priority: 0.3 },
-  { path: '/legal/privacidad', changefreq: 'monthly', priority: 0.3 },
-  { path: '/legal/cookies', changefreq: 'monthly', priority: 0.3 },
-  { path: '/legal/terminos', changefreq: 'monthly', priority: 0.3 },
+  { path: '/legal/aviso-legal', changefreq: 'monthly', priority: 0.3 , lastmod: '2026-08-21' },
+  { path: '/legal/privacidad', changefreq: 'monthly', priority: 0.3 , lastmod: '2026-08-21' },
+  { path: '/legal/cookies', changefreq: 'monthly', priority: 0.3 , lastmod: '2026-08-21' },
+  { path: '/legal/terminos', changefreq: 'monthly', priority: 0.3 , lastmod: '2026-08-21' },
 ];
 
 // Navigation links for app pages (authenticated sections)
@@ -90,6 +99,17 @@ export function getPublicRoutes(): string[] {
     (route) => typeof route === 'string'
   ) as string[];
 }
+
+/**
+ * Fecha de última modificación de las páginas estáticas del menú.
+ * Mismo criterio que ContentRoute.lastmod: valores reales, no new Date().
+ */
+export const STATIC_ROUTE_LASTMOD: Record<string, string> = {
+  '/': '2026-08-21',
+  '/chat': '2026-08-21',
+  '/faq': '2026-02-28',
+  '/contact': '2026-08-21',
+};
 
 /** Rutas del menú que sí deben entrar en el sitemap. */
 export function getIndexableRoutes(): string[] {
