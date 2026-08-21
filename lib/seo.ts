@@ -1,8 +1,29 @@
 import { DefaultSeoProps } from 'next-seo/pages';
 
 const SITE_NAME = 'QueJuegoRegalar';
-// Normalizar: sin espacios y sin barra final para canonical y URLs consistentes
-const SITE_DOMAIN = (process.env.NEXT_PUBLIC_SITE_URL || 'https://quejuegoregalar.com').trim().replace(/\/$/, '');
+/**
+ * Host canónico del sitio.
+ *
+ * Se normaliza a propósito, y en particular se quita el `www.`: Vercel redirige
+ * www -> sin www con un 308, así que el host canónico es quejuegoregalar.com. Si
+ * NEXT_PUBLIC_SITE_URL llega con www (pasa: estaba así en la configuración de
+ * secretos), todas las canónicas, los og:url, el sitemap y los @id del JSON-LD
+ * apuntarían a URLs que redirigen. Google las sigue, pero es un lío de señales
+ * autoinfligido y Search Console lo reporta como aviso en el sitemap.
+ *
+ * Normalizar aquí evita que un valor mal puesto en el entorno se propague a las
+ * ~60 URLs que se derivan de esta constante.
+ */
+function normalizeSiteDomain(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/^(https?:\/\/)www\./i, '$1');
+}
+
+const SITE_DOMAIN = normalizeSiteDomain(
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://quejuegoregalar.com'
+);
 const DEFAULT_DESCRIPTION = 'Encuentra el juego de mesa perfecto para regalar usando inteligencia artificial. Recomendaciones personalizadas basadas en edad, gustos y preferencias.';
 
 export const defaultSEO: DefaultSeoProps = {
