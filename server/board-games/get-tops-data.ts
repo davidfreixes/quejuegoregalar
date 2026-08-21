@@ -144,8 +144,13 @@ export async function getTopsGeneral(
     const boardGamesService = new BoardGamesService(supabaseAdmin);
 
     const { data } = await boardGamesService.getMany({
+      // rank > 0, no "not null": BoardGameGeek marca los juegos sin clasificar
+      // con rank = 0, y en esta tabla son 142.532 de 172.431 filas. Con el
+      // filtro anterior la consulta traía justo esas —el orden ascendente pone
+      // los ceros primero— y validateGeneralTop las descartaba todas, así que el
+      // top general salía vacío.
       filters: [
-        { column: 'rank', operator: 'not.is', value: null },
+        { column: 'rank', operator: 'gt', value: 0 },
         { column: 'is_expansion', operator: 'neq', value: true },
       ],
       limit,
@@ -182,8 +187,9 @@ export async function getTopsData(
       wargamesTop,
     ] = await Promise.all([
       boardGamesService.getMany({
+        // Ver getTopsGeneral: rank = 0 significa "sin clasificar" en BGG.
         filters: [
-          { column: 'rank', operator: 'not.is', value: null },
+          { column: 'rank', operator: 'gt', value: 0 },
           { column: 'is_expansion', operator: 'neq', value: true },
         ],
         limit,
@@ -264,22 +270,15 @@ export async function getTopsData(
       }),
     ]);
 
-    let validatedGeneral = generalTop.data
+    // Antes, si el top general salía vacío se rellenaba con el de estrategia.
+    // Eso enmascaraba el bug del rank = 0: la portada y /top-10-juegos-mesa-2026
+    // llevaban tiempo mostrando juegos de estrategia etiquetados como el Top 10
+    // general de BoardGameGeek. Con el filtro corregido el fallback ya no hace
+    // falta, y sustituir un ranking por otro distinto sin avisar es peor que no
+    // mostrar nada.
+    const validatedGeneral = generalTop.data
       ? validateGeneralTop(generalTop.data as Record<string, unknown>[])
       : [];
-
-    if (validatedGeneral.length === 0 && strategyTop.data?.length) {
-      const strategyData = mapWithCategoryRank(
-        strategyTop.data as Record<string, unknown>[],
-        'strategygames_rank'
-      );
-      if (strategyData.length > 0) {
-        validatedGeneral = strategyData.slice(0, limit).map((g) => ({
-          ...g,
-          categoryRank: g.rank,
-        }));
-      }
-    }
 
     return {
       success: true,

@@ -2,16 +2,16 @@ import { useAuth } from '@context/AuthContext';
 import PageHead from '@client/general/components/page-head';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import type { ChatStats } from '@server/chat-stats/application/chat-stats-service';
+import type {
+  ChatStats,
+} from '@server/chat-stats/application/chat-stats-service';
 import {
   MessageCircle,
   CheckCircle,
-  Clock,
   Users,
   CalendarDays,
   Trophy,
   CalendarIcon,
-  TrendingUp,
   Activity,
   Target,
 } from 'lucide-react';
@@ -29,10 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@tailwind/components/ui/card';
-import {
-  ChartContainer,
-  ChartTooltip,
-} from '@tailwind/components/ui/chart';
+import { ChartContainer, ChartTooltip } from '@tailwind/components/ui/chart';
 import { format } from 'date-fns';
 import { cn } from '@tailwind/lib/utils';
 import {
@@ -47,7 +44,6 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
   const [stats, setStats] = useState<ChatStats | null>(null);
@@ -90,17 +86,12 @@ export default function Dashboard() {
     }
   };
 
-  useEffect(() => {
-    if (isAdmin()) {
-      fetchStats();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAdmin]);
-
-  // Auto-filter when dates change (with debounce to avoid too many requests)
+  // Un solo efecto: el debounce ya cubre la carga inicial. Antes había dos, y
+  // ambos llamaban a fetchStats() al montar, así que se veían dos peticiones a
+  // /api/chat/stats en cada apertura del panel.
   useEffect(() => {
     if (!isAdmin()) return;
-    
+
     // Debounce: wait 500ms after user stops typing/selecting
     const timeoutId = setTimeout(() => {
       fetchStats();
@@ -108,7 +99,7 @@ export default function Dashboard() {
 
     return () => clearTimeout(timeoutId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [startDate, endDate]);
+  }, [startDate, endDate, isAdmin]);
 
   const handleResetDates = () => {
     setStartDate(undefined);

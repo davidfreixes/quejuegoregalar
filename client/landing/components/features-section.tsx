@@ -1,6 +1,5 @@
 import React from 'react';
-import { Star, Users, Clock, StarIcon } from 'lucide-react';
-
+import { Users, Clock, StarIcon } from 'lucide-react';
 interface FeaturesSectionProps {
   className?: string;
 }

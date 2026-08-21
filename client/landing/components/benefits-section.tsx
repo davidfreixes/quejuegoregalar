@@ -1,15 +1,12 @@
 import React from "react";
 import {
-  Star,
   Clock,
   ShieldCheck,
   BarChart3,
-  Sparkles,
   Users,
   StarIcon,
   SparklesIcon,
 } from "lucide-react";
-
 interface BenefitsSectionProps {
   className?: string;
 }

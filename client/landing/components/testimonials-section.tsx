@@ -63,7 +63,7 @@ const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
 
               {/* Content */}
               <p className="text-slate-700 mb-6 leading-relaxed">
-                "{testimonial.content}"
+                &laquo;{testimonial.content}&raquo;
               </p>
 
               {/* Author */}

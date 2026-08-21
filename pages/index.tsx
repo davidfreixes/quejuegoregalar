@@ -42,9 +42,13 @@ const ModernHeroSection = dynamic(
 );
 
 // Below-the-fold: cargar en chunks separados para reducir JS inicial
+// ssr: true. Son cuatro enlaces internos al recomendador (niño, adolescente,
+// adulto, familia) situados above the fold: con ssr: false no existían en el HTML
+// servido, así que no se rastreaban como enlaces internos y provocaban CLS en la
+// zona más visible de la portada. El ahorro de JS de cuatro botones no compensa.
 const AudienceButtons = dynamic(
   () => import('@client/landing/components/audience-buttons'),
-  { ssr: false }
+  { ssr: true }
 );
 const HowItWorksSection = dynamic(
   () => import('@client/landing/components/how-it-works-section'),
@@ -87,7 +91,7 @@ export async function getStaticProps() {
     pageUrl: siteDomain,
     title: preset.title,
     description: preset.description,
-    primaryImageUrl: `${siteDomain}/img/hero.jpg`,
+    primaryImageUrl: `${siteDomain}/img/hero.webp`,
     faqItems: faqs,
   });
   const topsResult = await getTopsData(10);
@@ -146,8 +150,7 @@ export default function Home({ pageSchema, topsData }: HomePageProps) {
           height: 630,
           alt: getOGPreset('home').alt,
         }}
-        primaryImageUrl={`${getSiteDomain()}/img/hero.jpg`}
-        keywords="juegos de mesa, qué juego de mesa regalar, mejores juegos de mesa, regalar juegos de mesa, ideas regalo juegos mesa, juegos de mesa para adultos, juegos de mesa para niños, juegos de mesa para parejas, juegos de mesa familia, juegos de mesa para dos, comprar juegos de mesa, ofertas juegos de mesa, cómo elegir juego de mesa, dónde comprar juegos mesa, Amazon juegos mesa, recomendaciones IA"
+        primaryImageUrl={`${getSiteDomain()}/img/hero.webp`}
         pageSchema={pageSchema}
       />
       <div className="md:min-h-screen">

@@ -10,18 +10,17 @@ import ProductCarousel, {
 } from '@client/chat/components/product-carousel';
 import ConfirmationModal from '@client/chat/components/confirmation-modal';
 import FavoritesSidebar from '@client/chat/components/favorites-sidebar';
-import { Send, ArrowLeft, ArrowRight, ArrowRightIcon } from 'lucide-react';
-import { WEBSITE_NAVIGATION } from '@utils/navigation';
+import { Send, ArrowLeft, ArrowRightIcon } from 'lucide-react';
 import {
   getProductKey,
-  deduplicateProducts,
   getStableProductId,
 } from '@lib/utils/deduplicate-products';
-import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
+import {
+  convertChatPreferencesToFilters,
+} from '@lib/utils/chat-preferences-to-filters';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
 import { LEGAL_ROUTES } from '@lib/legal-routes';
-
 const CHAT_STORAGE_KEY = 'chatSession';
 const CHAT_SHOULD_RESTORE_KEY = 'chatShouldRestore';
 const FAVORITES_STORAGE_KEY = 'favoriteProducts';
@@ -935,12 +934,6 @@ export default function ChatPage() {
       const data = await response.json();
 
       if (data.success) {
-        // Obtener la última respuesta del usuario para generar feedback contextual
-        const lastUserMessage = currentMessages
-          .filter((m) => m.role === 'user')
-          .pop();
-        const userResponse = lastUserMessage?.content || '';
-
         // Si hay una siguiente pregunta, añadir un mensaje de feedback corto primero
         // NO mostrar feedback después de la pregunta del presupuesto ni de la pregunta adicional
         if (
@@ -1523,6 +1516,9 @@ export default function ChatPage() {
     }
   };
 
+  // Feature a medio conectar: no hay ningún control que llame a esto todavía.
+  // Se conserva en lugar de borrarla porque es funcionalidad pensada, no residuo.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleRegenerateRecommendations = () => {
     setRecommendedProducts([]);
     // El usuario puede seguir hablando para modificar la petición
@@ -1746,7 +1742,6 @@ export default function ChatPage() {
           height: 630,
           alt: chatPreset.alt,
         }}
-        keywords="recomendador juegos de mesa, chat IA juegos mesa, encontrar juego mesa"
       />
       <ChatHeader
         onNewChat={handleNewChat}
@@ -1786,6 +1781,15 @@ export default function ChatPage() {
 
       {/* Chat Container */}
       <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 pt-24 pb-8">
+        {/* h1 accesible: la página no tenía ninguno (su encabezado superior era
+            el logo del header). Se oculta visualmente porque el diseño del chat
+            no tiene hueco para un título, pero lo leen los rastreadores y los
+            lectores de pantalla. */}
+        <h1 className="sr-only">
+          Recomendador de juegos de mesa con IA: responde unas preguntas y
+          encuentra el juego ideal para regalar
+        </h1>
+
         {/* Messages */}
         <div className="flex-1 overflow-y-auto space-y-6 mb-6">
           {messages.map((message, index) => {
@@ -1980,8 +1984,8 @@ export default function ChatPage() {
                           <ProductCarousel
                             products={message.products}
                             onFavorite={handleAddFavorite}
-                            onShare={(product) => {
-                              // Producto compartido
+                            onShare={() => {
+                              // Compartir se gestiona dentro del propio componente
                             }}
                             favoriteProductIds={favoriteProductIds}
                             onLoadMore={() => handleLoadMoreProducts(message.id)}

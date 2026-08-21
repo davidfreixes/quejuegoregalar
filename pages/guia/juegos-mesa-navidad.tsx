@@ -29,7 +29,6 @@ export default function GuiaJuegosMesaNavidadPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa para navidad, juegos de mesa navidad, regalos navidad juegos, qué juego regalar navidad, juegos mesa reyes, ideas regalos juegos mesa navidad"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

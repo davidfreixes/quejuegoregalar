@@ -80,7 +80,7 @@ export default function ProductGrid({
               <a
                 href={product.amazonUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="sponsored noopener noreferrer"
                 className="flex flex-col h-full cursor-pointer relative"
               >
                 {/* Botones de acción - esquina superior derecha */}

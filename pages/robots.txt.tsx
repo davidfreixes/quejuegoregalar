@@ -4,61 +4,31 @@ import { getSiteDomain } from '@lib/seo';
 function generateRobotsTxt() {
   const baseUrl = getSiteDomain();
 
-  return `User-agent: ia_archiver
-Disallow: /
-User-agent: UbiCrawler
-Disallow: /
-User-agent: DOC
-Disallow: /
-User-agent: Zao
-Disallow: /
-User-agent: sitecheck.internetseer.com
-Disallow: /
-User-agent: Zealbot
-Disallow: /
-User-agent: MSIECrawler
-Disallow: /
-User-agent: SiteSnagger
-Disallow: /
-User-agent: WebStripper
-Disallow: /
-User-agent: WebCopier
-Disallow: /
-User-agent: Fetch
-Disallow: /
-User-agent: Offline Explorer
-Disallow: /
-User-agent: Teleport
-Disallow: /
-User-agent: TeleportPro
-Disallow: /
-User-agent: WebZIP
-Disallow: /
-User-agent: linko
-Disallow: /
-User-agent: HTTrack
-Disallow: /
-User-agent: Microsoft.URL.Control
-Disallow: /
-User-agent: Xenu
-Disallow: /
-User-agent: larbin
-Disallow: /
-User-agent: libwww
-Disallow: /
-User-agent: ZyBORG
-Disallow: /
-User-agent: Download Ninja
-Disallow: /
-User-agent: Maxthon
-Disallow: /
-User-agent: CNCDialer
-Disallow: /
+  return `# https://quejuegoregalar.com/robots.txt
+#
+# Se ha eliminado la lista de crawlers obsoletos (Teleport, WebZIP, MSIECrawler,
+# CNCDialer...): eran 50 líneas bloqueando agentes de hace veinte años, mientras
+# no había ningún Disallow para las rutas que sí conviene excluir.
 
 User-agent: *
 Allow: /
 
-# Sitemap
+# Endpoints de API: no son contenido.
+Disallow: /api/
+
+# Panel de administración y su acceso.
+Disallow: /app/
+Disallow: /login
+
+# Páginas que dependen de sessionStorage: un rastreador solo vería el estado
+# vacío. Se refuerza con la cabecera X-Robots-Tag en next.config.ts.
+Disallow: /products
+Disallow: /results
+
+# No hay parámetros de URL que generen contenido distinto, así que se evita que
+# se rastreen variantes con query string del recomendador.
+Disallow: /chat?
+
 Sitemap: ${baseUrl}/sitemap.xml
 `;
 }

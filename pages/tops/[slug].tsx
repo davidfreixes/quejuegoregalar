@@ -190,7 +190,6 @@ export default function TopsSlugPage({ slug = '', games = [] }: TopsSlugPageProp
         title={meta.title}
         description={meta.description}
         fullUrl={fullUrl}
-        keywords="juegos de mesa, BoardGameGeek, mejores juegos, regalar, Amazon"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Tops', url: `${siteDomain}/tops` },

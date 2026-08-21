@@ -17,7 +17,7 @@ import {
 interface UseGetFilteredProductsParams {
     chatPreferences?: Record<string, string[]>;
     filters?: ExtendedProductFilters;
-    sortBy?: 'rank' | 'rating' | 'price' | 'year';
+    sortBy?: 'rating' | 'price';
     sortOrder?: 'asc' | 'desc';
     enabled?: boolean;
     initialLimit?: number; // First page size (default: 10)

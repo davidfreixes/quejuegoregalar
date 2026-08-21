@@ -1,13 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Share2,
-  Heart,
-  Star,
-} from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Share2, Heart, Star } from 'lucide-react';
 import Image from 'next/image';
 import {
   BoardGameRankingInfo,
@@ -18,7 +12,6 @@ import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
 } from '@lib/types/board-game-rankings';
-
 export interface Product {
   id?: string;
   title: string;
@@ -53,7 +46,6 @@ export default function ProductCarousel({
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isLoadingMoreRef = useRef(false);
 
 
@@ -63,7 +55,6 @@ export default function ProductCarousel({
     const scrollAmount = 400; // Pixels to scroll
     const container = scrollContainerRef.current;
     const currentScroll = container.scrollLeft;
-    const { scrollWidth, clientWidth } = container;
 
     const newScroll =
       direction === 'left'
@@ -315,7 +306,7 @@ export default function ProductCarousel({
                   <a
                     href={product.amazonUrl}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="sponsored noopener noreferrer"
                     className="block w-full text-center px-3 py-2 text-xs font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 mb-2"
                     onClick={(e) => {
                       // Verificar que la URL sea válida antes de abrir

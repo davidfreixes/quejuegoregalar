@@ -29,7 +29,6 @@ export default function GuiaJuegosMesaNinosPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa para niños, juegos de mesa infantiles, juegos mesa niños, regalar juegos mesa niños"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

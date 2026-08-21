@@ -5,10 +5,8 @@ import Link from 'next/link';
 import {
   Smile,
   User,
-  Heart,
   Users,
   CalendarDays,
-  Sparkles,
   ArrowRight,
   HeartIcon,
   SparklesIcon,

@@ -87,41 +87,14 @@ const nextConfig: NextConfig = {
     // Configurar calidades permitidas para optimización de imágenes
     qualities: [40, 45, 50, 55, 60, 65, 75],
   },
-  webpack: (config, { isServer }) => {
-    // Optimizar tree-shaking y code splitting para el cliente
-    if (!isServer) {
-      // Mejorar code splitting separando librerías grandes en chunks individuales
-      config.optimization = {
-        ...config.optimization,
-        splitChunks: {
-          ...config.optimization.splitChunks,
-          cacheGroups: {
-            ...config.optimization.splitChunks?.cacheGroups,
-            // Separar vendor libraries grandes en chunks individuales para mejor caching
-            lucide: {
-              name: 'lucide-react',
-              test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
-              priority: 20,
-              reuseExistingChunk: true,
-            },
-            radix: {
-              name: 'radix-ui',
-              test: /[\\/]node_modules[\\/]@radix-ui[\\/]/,
-              priority: 20,
-              reuseExistingChunk: true,
-            },
-            recharts: {
-              name: 'recharts',
-              test: /[\\/]node_modules[\\/]recharts[\\/]/,
-              priority: 20,
-              reuseExistingChunk: true,
-            },
-          },
-        },
-      };
-    }
-    return config;
-  },
+  // Aquí había un bloque webpack() con cacheGroups para lucide, radix y recharts.
+  // Era código muerto: Next 16 construye con Turbopack por defecto ("▲ Next.js
+  // 16.1.1 (Turbopack)" en la salida del build), así que esa configuración solo
+  // se aplicaba con `yarn analyze`, que pasa --webpack. Razonar sobre una
+  // separación de chunks que no existe en producción es peor que no tenerla.
+  //
+  // Si hiciera falta recuperar el control manual del code splitting, lo indicado
+  // hoy es turbopack.rules / experimental, no volver a webpack.
 };
 
 export default withBundleAnalyzer(nextConfig);

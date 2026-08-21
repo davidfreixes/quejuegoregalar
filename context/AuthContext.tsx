@@ -1,5 +1,4 @@
 import { createClient } from '@utils/supabase/component';
-import { Auth } from '@entities/auth/auth.service';
 import axios, { AxiosError } from 'axios';
 import { useRouter } from 'next/router';
 import React, {
@@ -9,8 +8,6 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { User } from '@supabase/supabase-js';
-
 // Type definitions
 export interface AuthUser {
   id: string;
@@ -51,7 +48,6 @@ export const useAuth = (): AuthContextType => {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
 
   // Crear cliente de Supabase solo si las variables de entorno están disponibles
@@ -65,10 +61,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     try {
       return createClient();
-    } catch (error) {
+    } catch {
       return null;
     }
   }, []);
+
+  // El estado inicial se deriva de si hay cliente: sin Supabase configurado no
+  // hay nada que cargar, así que arranca en false. Antes se arrancaba en true y
+  // se hacía setLoading(false) sincrónicamente dentro del efecto, lo que provoca
+  // un render en cascada (y lo marca react-hooks/set-state-in-effect).
+  const [loading, setLoading] = useState<boolean>(() => Boolean(supabase));
 
   /**
    * Loads user from Supabase session
@@ -103,10 +105,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
    * Initialize auth state
    */
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     let cancelled = false;
 

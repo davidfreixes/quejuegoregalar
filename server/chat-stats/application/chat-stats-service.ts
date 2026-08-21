@@ -68,10 +68,6 @@ export class ChatStatsService {
 
   /**
    * Llama a una de las funciones de agregación por fecha.
-   *
-   * Los tipos generados en lib/db/types.ts tienen `Functions: {}`, así que
-   * supabase-js tipa .rpc() como never. Tras aplicar la migración
-   * 20260820000003 y regenerar con `yarn db:types`, este cast se puede quitar.
    */
   private async fetchCountsByDate(
     fn: 'chat_sessions_by_date' | 'chat_messages_by_date',
@@ -81,24 +77,18 @@ export class ChatStatsService {
   ): Promise<Array<{ date: string; count: number }>> {
     const { start, end } = this.resolveRange(days, startDate, endDate);
 
-    const { data, error } = await (
-      this.supabaseClient as unknown as {
-        rpc(
-          name: string,
-          args: Record<string, unknown>
-        ): Promise<{
-          data: Array<{ date: string; count: number }> | null;
-          error: { message: string } | null;
-        }>;
-      }
-    ).rpc(fn, { p_start: start, p_end: end });
+    const { data, error } = await this.supabaseClient.rpc(fn, {
+      p_start: start ?? undefined,
+      p_end: end ?? undefined,
+    });
 
     if (error) {
       console.error(`[ChatStatsService] Error en ${fn}:`, error.message);
       return [];
     }
 
-    // count llega como bigint, que supabase-js serializa a string.
+    // count viene de un COUNT(*) (bigint), que supabase-js puede serializar
+    // como string según el driver, así que se normaliza a número.
     return (data || []).map((row) => ({
       date: row.date,
       count: Number(row.count),
@@ -724,7 +714,6 @@ export class ChatStatsService {
       return acc;
     }, {} as Record<string, number>);
 
-    const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
     return Object.entries(counts)
       .map(([name, count]) => ({ name, value: count }))
       .sort((a, b) => b.value - a.value);

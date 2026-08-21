@@ -18,8 +18,9 @@ import { getStableProductId } from '@lib/utils/deduplicate-products';
 
 export default function ResultsPage() {
   const router = useRouter();
-  const [games, setGames] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  // Aquí había estado `games` y `answers`: se parseaban desde sessionStorage y
+  // se guardaban, pero no se leían en ningún sitio del render. Eran re-renders
+  // para nada. Los productos, que sí se muestran, siguen en `products`.
   const [isLoading, setIsLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
@@ -130,7 +131,6 @@ export default function ResultsPage() {
     // Obtener datos del sessionStorage
     const savedProducts = sessionStorage.getItem('recommendedProducts');
     const savedGames = sessionStorage.getItem('recommendedGames');
-    const savedAnswers = sessionStorage.getItem('chatAnswers');
 
     // Prioridad 1: Usar productos completos si están disponibles
     if (savedProducts) {
@@ -167,19 +167,7 @@ export default function ResultsPage() {
           );
 
           // También guardar nombres de juegos para compatibilidad
-          if (parsedProducts[0]?.gameName) {
-            setGames(parsedProducts.map((p: any) => p.gameName));
-          }
-
           setIsLoading(false);
-
-          if (savedAnswers) {
-            try {
-              setAnswers(JSON.parse(savedAnswers));
-            } catch (error) {
-              console.error('Error parsing answers:', error);
-            }
-          }
 
           return; // Salir temprano si tenemos productos
         }
@@ -192,7 +180,6 @@ export default function ResultsPage() {
     if (savedGames) {
       try {
         const parsedGames = JSON.parse(savedGames);
-        setGames(parsedGames);
 
         // Cargar productos de Amazon para los juegos recomendados
         if (Array.isArray(parsedGames) && parsedGames.length > 0) {
@@ -203,21 +190,12 @@ export default function ResultsPage() {
       }
     }
 
-    if (savedAnswers) {
-      try {
-        setAnswers(JSON.parse(savedAnswers));
-      } catch (error) {
-        console.error('Error parsing answers:', error);
-      }
-    }
-
     setIsLoading(false);
 
     // Si no hay datos, redirigir al inicio
     if (!savedProducts && !savedGames) {
       router.push('/');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   const handleStartOver = () => {
@@ -274,7 +252,6 @@ export default function ResultsPage() {
           height: 630,
           alt: resultsPreset.alt,
         }}
-        keywords="recomendaciones juegos de mesa, resultados recomendador, comprar juegos mesa"
         noindex
       />
       <Head>

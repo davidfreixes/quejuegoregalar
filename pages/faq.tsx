@@ -31,7 +31,6 @@ export default function FAQPage() {
           height: 630,
           alt: faqPreset.alt,
         }}
-        keywords="juegos de mesa, regalar, FAQ, preguntas frecuentes, qué juego regalar, dónde comprar juegos mesa, cómo elegir juego mesa"
       />
       <Head>
         <script
@@ -42,7 +41,11 @@ export default function FAQPage() {
       <div className="min-h-screen flex flex-col">
         <ModernHeader />
         <main className="flex-1 pt-16 sm:pt-20">
-          <FAQSection className="bg-white/70" />
+          <FAQSection
+            className="bg-white/70"
+            headingLevel="h1"
+            heading="Preguntas frecuentes sobre qué juego de mesa regalar"
+          />
           <section className="max-w-4xl mx-auto px-4 sm:px-6 md:px-12 pb-16 text-center">
             <p className="text-slate-600 mb-4">
               Sobre <strong>comprar</strong> y <strong>Amazon</strong>: todas las

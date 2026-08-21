@@ -110,35 +110,6 @@ const QUESTION_SEQUENCE: Array<
     // 'additional', // Comentado temporalmente - no se implementará por ahora
   ];
 
-const QUESTION_KEYWORDS = {
-  players: ['jugadores', 'personas', 'cuántos', 'cuántas', 'número'],
-  duration: [
-    'duración',
-    'tiempo',
-    'minutos',
-    'horas',
-    'cuánto dura',
-    'ronda',
-    'partida',
-  ],
-  experience: ['experiencia', 'jugado', 'conocen', 'saben', 'nivel'],
-  feeling: ['sensación', 'gustaría', 'quieres', 'prefieres', 'tipo'],
-  theme: [
-    'mundo',
-    'historia',
-    'tema',
-    'temática',
-    'ambientación',
-    'fantasía',
-    'espacio',
-    'aventura',
-    'misterio',
-    'naturaleza',
-    'histórica',
-    'deportes',
-  ],
-  budget: ['presupuesto', 'precio', 'coste', 'cuánto', 'euros', '€'],
-};
 
 // Opciones predefinidas para cada tipo de pregunta
 const QUESTION_OPTIONS = {
@@ -1750,7 +1721,7 @@ export default async function handler(
 
         // Detectar cambios específicos en las preferencias del usuario
         const updatedPreferences = { ...preferences };
-        let specificChanges: string[] = [];
+        const specificChanges: string[] = [];
 
         // Detectar cambios en presupuesto
         if (
@@ -1941,7 +1912,7 @@ Sé breve (máximo 2 frases) y amigable.`;
         const confirmationMessage = response.content;
 
         // Filtrar productos con las preferencias actualizadas
-        let filteredProducts = filterProductsByPreferences(updatedPreferences);
+        const filteredProducts = filterProductsByPreferences(updatedPreferences);
 
         let toShuffle: ProductData[];
         if (shouldPrioritizeFlexiblePlayers(updatedPreferences)) {
@@ -2015,7 +1986,6 @@ Sé breve (máximo 2 frases) y amigable.`;
         // Save messages and recommendations (when recommendations are confirmed)
         if (session_id && chatDataService) {
           try {
-            const allMessages = messages.filter((m) => m.role !== 'system');
             const lastUserMessage = userMessages[userMessages.length - 1];
 
             // Get current message count from session (more efficient than COUNT query)
@@ -2197,7 +2167,6 @@ Preferencias del usuario (para contexto):
       // Save messages to database (general question response)
       if (session_id && chatDataService) {
         try {
-          const allMessages = messages.filter((m) => m.role !== 'system');
           const lastUserMessage = userMessages[userMessages.length - 1];
 
           // Get current message count from session (more efficient than COUNT query)
@@ -2360,9 +2329,6 @@ Preferencias del usuario (para contexto):
         }
       }
 
-      // Obtener nombres de juegos de los productos filtrados
-      const filteredGameNames = filteredProducts.map((p) => p.gameName);
-
       // Si hay productos filtrados, usarlos como base
       let games: string[] = [];
       let selectedProducts: ProductData[] = [];
@@ -2485,7 +2451,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
               if (Array.isArray(fullJson)) {
                 aiGames = fullJson;
               }
-            } catch (error) {
+            } catch {
               // No es JSON completo, está bien
             }
           }

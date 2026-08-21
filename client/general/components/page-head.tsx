@@ -33,7 +33,6 @@ interface PageHeadProps {
     domain?: string;
     noindex?: boolean;
     nofollow?: boolean;
-    keywords?: string;
     /** Schema ya construido (ej. home con SoftwareApplication, FAQ, HowTo). Si se pasa, se usa este y no se construye por defecto. */
     pageSchema?: PageSchemaGraph;
     /** Items para BreadcrumbList en el graph (guías, top-10, etc.). */
@@ -49,7 +48,6 @@ const PageHead = ({
     domain,
     noindex = false,
     nofollow = false,
-    keywords,
     pageSchema,
     breadcrumbItems,
 }: PageHeadProps) => {
@@ -105,12 +103,7 @@ const PageHead = ({
                     site: '@quejuegoregalar',
                     cardType: 'summary_large_image',
                 },
-                additionalMetaTags: keywords ? [
-                    {
-                        name: 'keywords',
-                        content: keywords,
-                    },
-                ] : [],
+                additionalMetaTags: [],
             })}
 
             {/* Structured Data: un solo script con @graph por página */}

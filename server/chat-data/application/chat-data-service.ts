@@ -2,41 +2,11 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { Database } from '@lib/db/types';
 import { SupabaseService } from '@lib/db/supabase-service';
 import {
-  CreateSessionDTO,
-  UpdateSessionDTO,
   SaveMessageDTO,
   SaveManyMessagesDTO,
   SavePreferencesDTO,
   SaveRecommendationsDTO,
-  ChatPreferences,
 } from '../domain/chat-data-dto';
-
-/**
- * Firmas de las funciones RPC de la base de datos.
- *
- * lib/db/types.ts se genera con `yarn db:types` y ahora mismo tiene
- * `Functions: {}`, así que supabase-js tipa `.rpc()` como `never`. Tras aplicar
- * la migración 20260820000002_atomic_chat_session.sql conviene regenerar los
- * tipos y entonces estas firmas y el cast de abajo se pueden borrar.
- */
-interface ChatRpcs {
-  upsert_chat_session: {
-    Args: { p_session_id: string; p_context: string | null };
-    Returns: void;
-  };
-  increment_chat_message_count: {
-    Args: { p_session_id: string; p_delta: number };
-    Returns: number;
-  };
-}
-
-type RpcCaller = {
-  rpc<K extends keyof ChatRpcs>(
-    name: K,
-    args: ChatRpcs[K]['Args']
-  ): Promise<{ data: ChatRpcs[K]['Returns'] | null; error: { message: string } | null }>;
-};
-
 /**
  * Service for managing chat sessions
  * Extends SupabaseService for chat_sessions table operations
@@ -54,11 +24,9 @@ export class ChatSessionsService extends SupabaseService<'chat_sessions'> {
    * intentaban insertar, y la segunda chocaba con el índice único.
    */
   async createOrUpdateSession(sessionId: string, context?: string | null) {
-    const { error } = await (
-      this.supabaseClient as unknown as RpcCaller
-    ).rpc('upsert_chat_session', {
+    const { error } = await this.supabaseClient.rpc('upsert_chat_session', {
       p_session_id: sessionId,
-      p_context: context ?? null,
+      p_context: context ?? undefined,
     });
 
     if (error) {
@@ -103,12 +71,10 @@ export class ChatSessionsService extends SupabaseService<'chat_sessions'> {
    * las estadísticas del panel.
    */
   async incrementMessageCount(sessionId: string, delta = 1) {
-    const { data, error } = await (
-      this.supabaseClient as unknown as RpcCaller
-    ).rpc('increment_chat_message_count', {
-      p_session_id: sessionId,
-      p_delta: delta,
-    });
+    const { data, error } = await this.supabaseClient.rpc(
+      'increment_chat_message_count',
+      { p_session_id: sessionId, p_delta: delta }
+    );
 
     if (error) {
       console.error('Error en increment_chat_message_count:', error.message);

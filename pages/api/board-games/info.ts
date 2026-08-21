@@ -96,8 +96,8 @@ Escribe el nombre del juego sin comillas (nunca uses "" ni comillas alrededor de
     console.error('Error fetching game info:', error);
     return res.status(500).json({
       success: false,
-      error:
-        error instanceof Error ? error.message : 'Error al obtener la información',
+      // Sin error.message: podía contener el mensaje de error de la API de NVIDIA.
+      error: 'No se pudo cargar la información. Inténtalo más tarde.',
     });
   }
 }

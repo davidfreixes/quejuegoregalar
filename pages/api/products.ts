@@ -7,13 +7,10 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import {
   findProductsByGameName,
   getRandomProducts,
-  addAffiliateTag,
   enrichProductsWithRankings,
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
-
 import type { BoardGameRankingInfo } from '@lib/utils/bgg-numbers';
-
 export interface AmazonProduct {
   asin: string;
   title: string;
@@ -147,8 +144,8 @@ async function searchAmazonProducts(
       });
     }
 
-    // Fallback a datos mock con tag de afiliado
-    return getMockProducts(searchTerm, AMAZON_CONFIG.partnerTag);
+    // Sin coincidencias: lista vacía en lugar de productos inventados.
+    return [];
   }
 
   try {
@@ -157,6 +154,10 @@ async function searchAmazonProducts(
     // O hacer las llamadas HTTP directamente
 
     // Ejemplo de estructura de request para PA-API 5.0:
+    // Esqueleto de la petición a PA-API 5.0, conservado como referencia de los
+    // Resources que habría que pedir cuando se implemente. Hoy no se usa: la
+    // rama devuelve [] más abajo.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const requestBody = {
       Keywords: searchTerm,
       SearchIndex: 'ToysAndGames', // Para juegos de mesa
@@ -198,52 +199,23 @@ async function searchAmazonProducts(
       ],
     };
 
-    // Aquí iría la implementación real de la llamada a PA-API
-    // Por ahora retornamos datos mock con tag de afiliado
-    return getMockProducts(searchTerm, AMAZON_CONFIG.partnerTag);
+    // La llamada real a PA-API sigue pendiente; hasta entonces, sin resultados.
+    return [];
   } catch (error) {
     console.error('Error searching Amazon products:', error);
-    return getMockProducts(searchTerm, AMAZON_CONFIG.partnerTag);
+    return [];
   }
 }
 
 /**
- * Función auxiliar que retorna datos mock cuando no hay API configurada
- * Incluye el tag de afiliado en los enlaces
+ * Antes había aquí un getMockProducts() que devolvía dos productos inventados
+ * ("<término> - Edición Especial") con imágenes de via.placeholder.com, un
+ * servicio que ya no existe: si se llegaba a esa rama, el usuario veía productos
+ * falsos con las imágenes rotas.
+ *
+ * Se ha eliminado. Cuando no hay coincidencias, la respuesta va vacía y el
+ * frontend muestra su estado sin resultados, que es honesto.
  */
-function getMockProducts(
-  searchTerm: string,
-  affiliateTag: string
-): AmazonProduct[] {
-  const baseUrl = `https://www.amazon.es/s?k=${encodeURIComponent(
-    searchTerm + ' juego de mesa'
-  )}`;
-  const amazonUrl = addAffiliateTag(baseUrl, affiliateTag);
-
-  // Datos de ejemplo basados en la imagen proporcionada
-  return [
-    {
-      asin: 'MOCK001',
-      title: `${searchTerm} - Juego de Mesa Premium`,
-      price: '29.99€',
-      imageUrl: 'https://via.placeholder.com/300x300?text=Producto+1',
-      amazonUrl: amazonUrl,
-      delivery: 'Entrega rápida',
-      rating: 4.5,
-      reviewsCount: 123,
-    },
-    {
-      asin: 'MOCK002',
-      title: `${searchTerm} - Edición Especial`,
-      price: '34.99€',
-      imageUrl: 'https://via.placeholder.com/300x300?text=Producto+2',
-      amazonUrl: amazonUrl,
-      delivery: 'Entrega rápida',
-      rating: 4.7,
-      reviewsCount: 89,
-    },
-  ];
-}
 
 export default async function handler(
   req: NextApiRequest,
@@ -256,7 +228,10 @@ export default async function handler(
   }
 
   try {
-    const { searchTerms, marketplace } = req.body as ProductsRequest;
+    // marketplace se sigue aceptando en el cuerpo (chat.tsx y results.tsx lo
+    // envían) pero hoy no se usa: todo el catálogo es de amazon.es. Cuando entre
+    // PA-API habrá que tenerlo en cuenta aquí.
+    const { searchTerms } = req.body as ProductsRequest;
 
     if (
       !searchTerms ||
@@ -293,7 +268,8 @@ export default async function handler(
     console.error('Error fetching products:', error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Error desconocido',
+      // Sin error.message: podía contener texto de PostgREST o del proveedor.
+      error: 'No se pudieron obtener los productos. Inténtalo más tarde.',
     });
   }
 }
