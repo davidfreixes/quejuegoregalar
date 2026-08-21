@@ -230,6 +230,11 @@ export class SupabaseService<T extends TableName> {
       // Sin `error`: throwOnError() lanza, así que el error se maneja en el catch.
       const { data, status } = await this.supabaseClient
         .from(this.tableName)
+        // @ts-expect-error supabase-js 2.112 introdujo RejectExcessProperties para
+        // rechazar campos que no existen en la tabla. Ese tipo no puede resolverse
+        // contra la genérica T de este wrapper, que por diseño no se concreta
+        // hasta la instanciación. El tipado de cara al llamante lo dan DbInsert<T>
+        // y DbUpdate<T>, que sí son estrictos.
         .insert(insertData)
         .select(selectColumns.join(','))
         .throwOnError();
@@ -271,6 +276,8 @@ export class SupabaseService<T extends TableName> {
     }
   ): Promise<SupabaseResponse<Nullable<AllColumns<T>>>> => {
     try {
+      // @ts-expect-error ver la nota de createMany: RejectExcessProperties no se
+      // resuelve contra la genérica T de este wrapper.
       let query = this.supabaseClient.from(this.tableName).update(updateData);
       query = this.applyFilters(query, filters);
       query = this.addAuth(query);
@@ -297,6 +304,8 @@ export class SupabaseService<T extends TableName> {
     }
   ): Promise<SupabaseResponse<Nullable<AllColumns<T>[]>>> => {
     try {
+      // @ts-expect-error ver la nota de createMany: RejectExcessProperties no se
+      // resuelve contra la genérica T de este wrapper.
       let query = this.supabaseClient.from(this.tableName).update(updateData);
       query = this.applyFilters(query, filters);
       query = this.addAuth(query);
