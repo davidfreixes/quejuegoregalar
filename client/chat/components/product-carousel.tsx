@@ -1,13 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Share2,
-  Heart,
-  Star,
-} from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, Share2, Heart, Star } from 'lucide-react';
 import Image from 'next/image';
 import {
   BoardGameRankingInfo,
@@ -18,7 +12,6 @@ import {
   getActiveCategoryRankings,
   getCategoryDisplayName,
 } from '@lib/types/board-game-rankings';
-
 export interface Product {
   id?: string;
   title: string;
@@ -53,7 +46,6 @@ export default function ProductCarousel({
 }: ProductCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
-  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isLoadingMoreRef = useRef(false);
 
 
@@ -63,7 +55,6 @@ export default function ProductCarousel({
     const scrollAmount = 400; // Pixels to scroll
     const container = scrollContainerRef.current;
     const currentScroll = container.scrollLeft;
-    const { scrollWidth, clientWidth } = container;
 
     const newScroll =
       direction === 'left'

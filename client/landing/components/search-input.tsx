@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, SparklesIcon } from 'lucide-react';
-
+import { ArrowRight, SparklesIcon } from 'lucide-react';
 interface SearchInputProps {
   onSearch?: (query: string) => void;
   onStart?: () => void;

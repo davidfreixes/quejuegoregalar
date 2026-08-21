@@ -2,15 +2,11 @@ import { SupabaseClient } from '@supabase/supabase-js';
 import { Database } from '@lib/db/types';
 import { SupabaseService } from '@lib/db/supabase-service';
 import {
-  CreateSessionDTO,
-  UpdateSessionDTO,
   SaveMessageDTO,
   SaveManyMessagesDTO,
   SavePreferencesDTO,
   SaveRecommendationsDTO,
-  ChatPreferences,
 } from '../domain/chat-data-dto';
-
 /**
  * Service for managing chat sessions
  * Extends SupabaseService for chat_sessions table operations

@@ -1,5 +1,4 @@
 import { createClient } from '@utils/supabase/component';
-import { Auth } from '@entities/auth/auth.service';
 import axios, { AxiosError } from 'axios';
 import { useRouter } from 'next/router';
 import React, {
@@ -9,8 +8,6 @@ import React, {
   useEffect,
   useState,
 } from 'react';
-import { User } from '@supabase/supabase-js';
-
 // Type definitions
 export interface AuthUser {
   id: string;

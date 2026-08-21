@@ -2,16 +2,16 @@ import { useAuth } from '@context/AuthContext';
 import PageHead from '@client/general/components/page-head';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import type { ChatStats } from '@server/chat-stats/application/chat-stats-service';
+import type {
+  ChatStats,
+} from '@server/chat-stats/application/chat-stats-service';
 import {
   MessageCircle,
   CheckCircle,
-  Clock,
   Users,
   CalendarDays,
   Trophy,
   CalendarIcon,
-  TrendingUp,
   Activity,
   Target,
 } from 'lucide-react';
@@ -29,10 +29,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@tailwind/components/ui/card';
-import {
-  ChartContainer,
-  ChartTooltip,
-} from '@tailwind/components/ui/chart';
+import { ChartContainer, ChartTooltip } from '@tailwind/components/ui/chart';
 import { format } from 'date-fns';
 import { cn } from '@tailwind/lib/utils';
 import {
@@ -47,7 +44,6 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-
 export default function Dashboard() {
   const { user, logout, isAdmin } = useAuth();
   const [stats, setStats] = useState<ChatStats | null>(null);

@@ -31,7 +31,6 @@ export default function FAQPage() {
           height: 630,
           alt: faqPreset.alt,
         }}
-        keywords="juegos de mesa, regalar, FAQ, preguntas frecuentes, qué juego regalar, dónde comprar juegos mesa, cómo elegir juego mesa"
       />
       <Head>
         <script

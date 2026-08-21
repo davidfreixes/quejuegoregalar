@@ -1,11 +1,9 @@
 import { getSiteDomain, getSiteName } from '@lib/seo';
 import {
   getSoftwareApplicationNode,
-  getFAQPageNode,
   getHowToNode,
   type FAQItem,
 } from '@lib/utils/structured-data';
-
 const SITE_NAME = getSiteName();
 const BASE_URL = getSiteDomain().replace(/\/$/, '');
 
@@ -116,7 +114,6 @@ export function getBreadcrumbNode(pageUrl: string, items: BreadcrumbItem[]) {
  */
 export function buildPageSchemaGraph(params: BuildPageSchemaGraphParams) {
   const baseUrl = params.baseUrl ?? BASE_URL;
-  const siteName = params.siteName ?? SITE_NAME;
   const pageUrl = params.pageUrl.replace(/\/$/, '') || baseUrl;
   const hasBreadcrumb = Boolean(params.breadcrumbItems?.length);
 

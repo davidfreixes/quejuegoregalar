@@ -1,6 +1,4 @@
 import * as yup from 'yup';
-import { BoardGameCategory } from '@lib/types/board-game-rankings';
-
 export const getBoardGamesQuerySchema = yup.object({
   page: yup.number().min(0).optional(),
   limit: yup.number().min(1).max(1000).optional(),

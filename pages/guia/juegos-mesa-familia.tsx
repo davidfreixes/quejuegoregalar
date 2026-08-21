@@ -29,7 +29,6 @@ export default function GuiaJuegosMesaFamiliaPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa en familia, juegos familiares, juegos de mesa para familia, juegos de mesa para jugar en familia"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

@@ -67,6 +67,10 @@ export default function ProductsPage() {
   const [chatPreferences, setChatPreferences] = useState<
     Record<string, string[]>
   >({});
+  // baseFilters y handleFiltersChange (más abajo) solo se referencian dentro del
+  // bloque de <ProductFiltersComponent /> que está comentado, así que ESLint los
+  // ve sin usar. Se conservan para poder reactivar los filtros sin rehacerlos.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [baseFilters, setBaseFilters] = useState<ExtendedProductFilters>({});
   const [filters, setFilters] = useState<ExtendedProductFilters>({});
   const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([]);
@@ -231,6 +235,8 @@ export default function ProductsPage() {
   );
 
   // Manejar cambios en filtros
+  // Ver la nota de baseFilters: pertenece al componente de filtros comentado.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleFiltersChange = useCallback(
     (newFilters: ExtendedProductFilters) => {
       setFilters(newFilters);
@@ -320,7 +326,6 @@ export default function ProductsPage() {
           height: 630,
           alt: productsPreset.alt,
         }}
-        keywords="catálogo juegos de mesa, explorar juegos mesa, filtros juegos mesa"
         noindex
       />
       <ChatHeader
@@ -358,8 +363,8 @@ export default function ProductsPage() {
           products={allProducts}
           isLoading={isLoadingMore}
           onFavorite={handleAddFavorite}
-          onShare={(product) => {
-            // Producto compartido - la funcionalidad está en el componente
+          onShare={() => {
+            // Compartir se gestiona dentro del propio componente
           }}
           favoriteProductIds={favoriteProductIds}
         />

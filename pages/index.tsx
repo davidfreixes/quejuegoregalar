@@ -151,7 +151,6 @@ export default function Home({ pageSchema, topsData }: HomePageProps) {
           alt: getOGPreset('home').alt,
         }}
         primaryImageUrl={`${getSiteDomain()}/img/hero.webp`}
-        keywords="juegos de mesa, qué juego de mesa regalar, mejores juegos de mesa, regalar juegos de mesa, ideas regalo juegos mesa, juegos de mesa para adultos, juegos de mesa para niños, juegos de mesa para parejas, juegos de mesa familia, juegos de mesa para dos, comprar juegos de mesa, ofertas juegos de mesa, cómo elegir juego de mesa, dónde comprar juegos mesa, Amazon juegos mesa, recomendaciones IA"
         pageSchema={pageSchema}
       />
       <div className="md:min-h-screen">

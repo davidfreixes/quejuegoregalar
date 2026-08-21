@@ -1,11 +1,10 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, Plus, Heart, ArrowLeftIcon } from 'lucide-react';
+import { Plus, Heart, ArrowLeftIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
-
 interface ChatHeaderProps {
   onNewChat?: () => void;
   onGoBack?: () => void;

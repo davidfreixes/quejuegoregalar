@@ -29,7 +29,6 @@ export default function GuiaJuegosMesaAdultosPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa adultos, juegos de mesa para adultos, mejores juegos mesa adultos, estrategia, party, cooperativos"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

@@ -1,13 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-  MessageCircle,
-  Sparkles,
-  Gift,
-  ShoppingCart,
-  GiftIcon,
-} from 'lucide-react';
-
+import { MessageCircle, Sparkles, ShoppingCart, GiftIcon } from 'lucide-react';
 interface HowItWorksSectionProps {
   className?: string;
 }

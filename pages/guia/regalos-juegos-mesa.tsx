@@ -29,7 +29,6 @@ export default function GuiaRegalosJuegosMesaPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa, regalar, qué juego regalar, mejores juegos de mesa, ideas regalo juegos mesa, juegos mesa navidad, comprar juegos mesa, Amazon"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

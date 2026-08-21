@@ -7,13 +7,10 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import {
   findProductsByGameName,
   getRandomProducts,
-  addAffiliateTag,
   enrichProductsWithRankings,
 } from '@lib/products-database';
 import { ENV_CONFIG } from '@lib/env.config';
-
 import type { BoardGameRankingInfo } from '@lib/utils/bgg-numbers';
-
 export interface AmazonProduct {
   asin: string;
   title: string;
@@ -157,6 +154,10 @@ async function searchAmazonProducts(
     // O hacer las llamadas HTTP directamente
 
     // Ejemplo de estructura de request para PA-API 5.0:
+    // Esqueleto de la petición a PA-API 5.0, conservado como referencia de los
+    // Resources que habría que pedir cuando se implemente. Hoy no se usa: la
+    // rama devuelve [] más abajo.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const requestBody = {
       Keywords: searchTerm,
       SearchIndex: 'ToysAndGames', // Para juegos de mesa
@@ -227,7 +228,10 @@ export default async function handler(
   }
 
   try {
-    const { searchTerms, marketplace } = req.body as ProductsRequest;
+    // marketplace se sigue aceptando en el cuerpo (chat.tsx y results.tsx lo
+    // envían) pero hoy no se usa: todo el catálogo es de amazon.es. Cuando entre
+    // PA-API habrá que tenerlo en cuenta aquí.
+    const { searchTerms } = req.body as ProductsRequest;
 
     if (
       !searchTerms ||

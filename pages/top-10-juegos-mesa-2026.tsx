@@ -114,7 +114,6 @@ export default function Top10JuegosMesa2026Page({ games = [] }: Top10JuegosMesa2
           height: 630,
           alt: preset.alt,
         }}
-        keywords="mejores juegos mesa 2026, top 10 juegos mesa, BoardGameGeek, juegos de mesa, regalar, Amazon"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Top 10', url: `${siteDomain}${preset.path}` },

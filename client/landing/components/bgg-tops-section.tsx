@@ -145,7 +145,6 @@ const BGGTopsSection: React.FC<BGGTopsSectionProps> = ({ className = '', initial
   }, [initialTops]);
 
   const activeTops = tops[activeCategory] || [];
-  const activeConfig = categoryConfig.find((cat) => cat.key === activeCategory);
 
   const colorClasses: Record<string, string> = {
     yellow: 'bg-yellow-100 text-yellow-600',

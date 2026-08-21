@@ -1,6 +1,4 @@
 import * as yup from 'yup';
-import { Json } from '@lib/db/types';
-
 // Session DTOs
 export const createSessionSchema = yup.object({
   session_id: yup.string().required(),

@@ -714,7 +714,6 @@ export class ChatStatsService {
       return acc;
     }, {} as Record<string, number>);
 
-    const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
     return Object.entries(counts)
       .map(([name, count]) => ({ name, value: count }))
       .sort((a, b) => b.value - a.value);

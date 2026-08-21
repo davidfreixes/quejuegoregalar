@@ -33,7 +33,6 @@ interface PageHeadProps {
     domain?: string;
     noindex?: boolean;
     nofollow?: boolean;
-    keywords?: string;
     /** Schema ya construido (ej. home con SoftwareApplication, FAQ, HowTo). Si se pasa, se usa este y no se construye por defecto. */
     pageSchema?: PageSchemaGraph;
     /** Items para BreadcrumbList en el graph (guías, top-10, etc.). */
@@ -49,7 +48,6 @@ const PageHead = ({
     domain,
     noindex = false,
     nofollow = false,
-    keywords,
     pageSchema,
     breadcrumbItems,
 }: PageHeadProps) => {
@@ -105,9 +103,6 @@ const PageHead = ({
                     site: '@quejuegoregalar',
                     cardType: 'summary_large_image',
                 },
-                // La prop `keywords` se acepta todavía para no tocar las 20
-                // llamadas que la pasan, pero ya no se emite: la meta keywords
-                // no la usa ningún buscador.
                 additionalMetaTags: [],
             })}
 

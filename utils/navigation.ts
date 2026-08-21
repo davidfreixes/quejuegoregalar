@@ -72,7 +72,13 @@ export function controlClick(
   router: NextRouter,
   e: MouseEvent<any>
 ) {
-  e.ctrlKey ? window.open(url, '_blank') : router.push(url);
+  // if/else en lugar de un ternario como sentencia: un ternario evalúa a un
+  // valor que aquí se descarta, y eso es justo lo que marca no-unused-expressions.
+  if (e.ctrlKey) {
+    window.open(url, '_blank');
+  } else {
+    router.push(url);
+  }
 }
 
 /**

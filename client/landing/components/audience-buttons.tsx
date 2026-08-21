@@ -1,13 +1,10 @@
 'use client';
 
 import React from 'react';
-import { useRouter } from 'next/router';
-import { useQueryParams } from '@client/hooks/useQueryParams';
-import { User, Users, Smile, UserIcon } from 'lucide-react';
+import { Users, Smile, UserIcon } from 'lucide-react';
 import { WEBSITE_NAVIGATION } from '@utils/navigation';
 import Link from 'next/link';
 import { Button } from '@tailwind/components/ui/button';
-
 export type AudienceType = 'child' | 'teenager' | 'adult' | 'family';
 
 interface AudienceButtonsProps {

@@ -29,7 +29,6 @@ export default function GuiaComoElegirJuegoMesaPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="cómo elegir juego de mesa, elegir juego mesa regalar, juegos de mesa, regalar, BoardGameGeek, Amazon"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

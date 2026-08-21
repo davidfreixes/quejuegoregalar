@@ -29,7 +29,6 @@ export default function GuiaDondeComprarJuegosMesaPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="dónde comprar juegos de mesa, amazon juegos de mesa, juegos de mesa amazon, ofertas juegos de mesa, juegos de mesa baratos, comprar juegos de mesa"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

@@ -29,7 +29,6 @@ export default function GuiaJuegosMesaParejasPage() {
           height: 630,
           alt: preset.alt,
         }}
-        keywords="juegos de mesa para dos, juegos de mesa para parejas, mejores juegos de mesa para dos, juegos de mesa para dos personas"
         breadcrumbItems={[
           { name: 'Inicio', url: siteDomain },
           { name: 'Guía', url: `${siteDomain}/guia/regalos-juegos-mesa` },

@@ -227,7 +227,8 @@ export class SupabaseService<T extends TableName> {
     { selectColumns = ['*'] }: SupabaseOptions<T> = { selectColumns: ['*'] }
   ): Promise<SupabaseResponse<Nullable<AllColumns<T>[]>>> => {
     try {
-      const { data, error, status } = await this.supabaseClient
+      // Sin `error`: throwOnError() lanza, así que el error se maneja en el catch.
+      const { data, status } = await this.supabaseClient
         .from(this.tableName)
         .insert(insertData)
         .select(selectColumns.join(','))

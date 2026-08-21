@@ -1,6 +1,5 @@
 import { Tables } from '@lib/db/types';
-import { BoardGameCategoryRankings, BoardGameCategory } from '@lib/types/board-game-rankings';
-
+import { BoardGameCategory } from '@lib/types/board-game-rankings';
 export type BoardGame = Tables<'board_games'>;
 
 export interface BoardGamesFilters {
