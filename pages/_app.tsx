@@ -1,7 +1,6 @@
 import "@styles/globals.css";
 import type { AppProps } from "next/app";
 import Head from "next/head";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { generateDefaultSeo } from "next-seo/pages";
 import { defaultSEO } from "@lib/seo";
@@ -9,26 +8,29 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { GoogleAnalytics } from "@client/general/components/google-analytics";
 import { ConsentProvider } from "@client/legal/components/consent-context";
+import { AuthProvider } from "@context/AuthContext";
 import CookieBanner from "@client/legal/components/cookie-banner";
 
 /**
- * AuthProvider se carga de forma diferida y solo en las rutas que lo usan.
+ * AuthProvider se importa de forma ESTÁTICA. No convertirlo en next/dynamic.
  *
- * useAuth() únicamente se consume en /login y /app/*, pero el provider envolvía
- * toda la aplicación: eso metía @supabase/supabase-js (~216 KB sin comprimir) en
- * el bundle de _app, es decir, en todas las páginas del sitio, incluidas las
- * guías estáticas que no tienen nada que autenticar.
+ * Estuvo diferido con dynamic(..., { ssr: true }) para sacar @supabase/supabase-js
+ * del bundle de _app, y eso dejó /login y /app/* sin hidratar durante semanas:
+ * next/dynamic es un React.lazy, y este provider envuelve la página entera. Al
+ * hidratar, el chunk todavía no ha resuelto y React suspende; como el HTML del
+ * Pages Router no lleva marcadores de Suspense (no hay streaming), no hay
+ * frontera contra la que casar, así que React abandona el HTML del servidor y
+ * monta una segunda copia al lado. Quedaban dos formularios: el de arriba, el
+ * del servidor, sin ningún handler.
  *
- * Se mantiene ssr: true para que /login y el panel sigan renderizándose en el
- * servidor: con ssr: false el provider no monta en el primer render y sus hijos
- * —el formulario de login— no llegarían en el HTML. next/dynamic añade el chunk
- * solo a las páginas que realmente renderizan el componente, así que el ahorro
- * en el resto del sitio es el mismo.
+ * El síntoma era mudo -no hay mismatch, así que no se registra ningún error en
+ * consola- y caro: al enviar el formulario muerto, el navegador hacía el submit
+ * nativo por GET y la contraseña acababa en la barra de direcciones.
+ *
+ * Si hay que recuperar el ahorro de bundle, el camino es diferir el cliente de
+ * Supabase DENTRO de AuthContext (un import() dinámico en el efecto), nunca el
+ * provider que envuelve a la página.
  */
-const AuthProvider = dynamic(
-  () => import("@context/AuthContext").then((m) => m.AuthProvider),
-  { ssr: true }
-);
 
 /** Rutas que necesitan el contexto de autenticación. */
 function needsAuth(pathname: string): boolean {

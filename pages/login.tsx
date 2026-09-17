@@ -26,6 +26,12 @@ function safeRedirect(target: string | string[] | undefined): string {
   if (target.startsWith('//')) return DEFAULT_REDIRECT;
   // "/\evil.com" también lo tratan algunos navegadores como protocol-relative
   if (target.startsWith('/\\')) return DEFAULT_REDIRECT;
+  // Tampoco /login: redirigir al propio formulario tras autenticarse deja un
+  // destino sin salida. Y ahora duele más que antes, porque el botón ya no se
+  // rehabilita cuando el login va bien: quedaría con el spinner puesto.
+  if (target === '/login' || target.startsWith('/login?')) {
+    return DEFAULT_REDIRECT;
+  }
   return target;
 }
 
@@ -40,10 +46,19 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Redirigir si ya está autenticado
+  /**
+   * Único punto de navegación de la página, a propósito.
+   *
+   * Cubre los dos casos: llegar a /login con una sesión ya válida, y acabar de
+   * autenticarse (login() hace setUser, que enciende isAuthenticated). Antes
+   * handleSubmit hacía además su propio router.push, así que en el camino de
+   * éxito competían dos navegaciones y ganaba esta, que iba fija a
+   * /app/dashboard: safeRedirect y el parámetro ?redirect= no se aplicaban
+   * nunca.
+   */
   useEffect(() => {
     if (isAuthenticated) {
-      router.push('/app/dashboard');
+      router.push(safeRedirect(router.query.redirect));
     }
   }, [isAuthenticated, router]);
 
@@ -83,6 +98,14 @@ export default function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // `disabled` en el botón no basta: con el foco en un input, Enter envía el
+    // formulario aunque el botón de submit esté deshabilitado. Sin esta guarda
+    // se pueden encadenar peticiones a /api/auth/login y gastar la cuota del
+    // rate limit (10 por IP cada 15 min) hasta autobloquearse.
+    if (isLoading) {
+      return;
+    }
+
     if (!validateForm()) {
       return;
     }
@@ -94,19 +117,32 @@ export default function Login() {
       const result = await login(formData.email, formData.password);
 
       if (result.success) {
-        // Redirigir al dashboard después del login exitoso
-        router.push(safeRedirect(router.query.redirect));
-      } else {
-        setErrors({ general: result.error });
+        // Aquí NO se apaga isLoading, y no es un olvido.
+        //
+        // La navegación la dispara el efecto de arriba, y /app/dashboard tarda
+        // en aparecer: es la ruta más pesada del sitio (~1,3 MB de JS en la
+        // primera carga) y además pasa por el proxy, que valida la sesión
+        // contra Supabase. Durante toda esa ventana este componente sigue
+        // montado. Si se apagase el loading, el botón volvería a estar activo
+        // con el formulario todavía relleno, invitando a reenviar un login que
+        // ya ha funcionado.
+        //
+        // El estado se limpia solo: al completarse la navegación, /login se
+        // desmonta y con él este estado.
+        return;
       }
+
+      setErrors({ general: result.error });
     } catch (error: any) {
       console.error('Login form error:', error);
       setErrors({
         general: 'Error inesperado. Inténtalo de nuevo.',
       });
-    } finally {
-      setIsLoading(false);
     }
+
+    // Solo se llega hasta aquí si el login ha fallado, que es cuando hay que
+    // devolver el botón a su estado normal para poder reintentar.
+    setIsLoading(false);
   };
 
   return (
@@ -155,7 +191,17 @@ export default function Login() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            {/*
+              method="post" no lo usa React -handleSubmit hace preventDefault-,
+              pero es la red de seguridad para cuando el handler NO llega a
+              engancharse. Un <form> sin method hace submit nativo por GET, y eso
+              serializa email y contraseña en la query string: historial del
+              navegador, logs de acceso, cabecera Referer y Analytics. Ya pasó
+              una vez, con el provider diferido que rompía la hidratación (ver
+              pages/_app.tsx). Con POST, un fallo equivalente vuelve a fallar,
+              pero sin publicar la credencial.
+            */}
+            <form onSubmit={handleSubmit} method="post" className="space-y-6">
               {/* Email */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-2">

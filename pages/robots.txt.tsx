@@ -13,21 +13,33 @@ function generateRobotsTxt() {
 User-agent: *
 Allow: /
 
-# Endpoints de API: no son contenido.
+# Disallow y noindex NO se combinan: son alternativas excluyentes.
+#
+# Disallow impide RASTREAR; noindex impide INDEXAR, y para obedecerlo el
+# rastreador necesita poder pedir la página y leer la cabecera. Si se aplican los
+# dos a la misma ruta, gana el Disallow, la cabecera no llega a leerse nunca y
+# Google puede acabar indexando la URL a secas -sin título ni descripción, solo
+# el enlace- que es justo el resultado que se quería evitar.
+#
+# Por eso aquí solo se bloquea lo que no debe rastrearse en absoluto. Las rutas
+# que deben quedar fuera del índice se gestionan con X-Robots-Tag en
+# next.config.ts, y las variantes con query string, con la canónica.
+
+# Endpoints de API: no son contenido y no hay nada que indexar.
 Disallow: /api/
 
-# Panel de administración y su acceso.
+# Panel de administración. No necesita noindex: el proxy redirige a /login a
+# quien no tenga sesión, así que un rastreador nunca recibe contenido.
 Disallow: /app/
-Disallow: /login
 
-# Páginas que dependen de sessionStorage: un rastreador solo vería el estado
-# vacío. Se refuerza con la cabecera X-Robots-Tag en next.config.ts.
-Disallow: /products
-Disallow: /results
-
-# No hay parámetros de URL que generen contenido distinto, así que se evita que
-# se rastreen variantes con query string del recomendador.
-Disallow: /chat?
+# /login, /products y /results NO se bloquean aquí a propósito: llevan
+# X-Robots-Tag: noindex en next.config.ts y hay que dejar que se lea.
+#
+# /chat?context=... tampoco: esas variantes son los CTA internos de la portada,
+# las guías y los tops, y bloquearlas cortaba el rastreo de enlaces que el resto
+# del trabajo de SEO quería que se siguieran. El contenido duplicado ya lo
+# resuelve PageHead, que construye la canónica con router.pathname y deja fuera
+# la query string, así que todas apuntan a /chat.
 
 Sitemap: ${baseUrl}/sitemap.xml
 `;
