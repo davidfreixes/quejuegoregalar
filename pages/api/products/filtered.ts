@@ -15,6 +15,7 @@ import {
   type ProductSortBy,
 } from '@lib/utils/product-filters';
 import { convertChatPreferencesToFilters } from '@lib/utils/chat-preferences-to-filters';
+import { getProductKey } from '@lib/utils/product-key';
 
 export interface FilteredProductsRequest {
   offset?: number;
@@ -25,6 +26,18 @@ export interface FilteredProductsRequest {
   // 'year' se aceptaban y se ignoraban en silencio.
   sortBy?: ProductSortBy;
   sortOrder?: 'asc' | 'desc';
+  /**
+   * Claves (getProductKey) de lo que el cliente YA está mostrando.
+   *
+   * Sin esto, "cargar más" pide 5 POSICIONES, no 5 productos nuevos: los que ya
+   * estaban en pantalla -por ejemplo los que llegan del chat- se descartan al
+   * deduplicar en el cliente y el usuario ve aparecer 1 tarjeta en vez de 5.
+   * Excluyéndolos aquí, antes de recortar, cada página trae siempre `limit`
+   * productos que el usuario no ha visto.
+   *
+   * El catálogo son 80 productos, así que la lista nunca pasa de unos pocos KB.
+   */
+  excludeKeys?: string[];
 }
 
 export interface FilteredProductsResponse {
@@ -53,6 +66,7 @@ export default async function handler(
       chatPreferences,
       sortBy = 'rating',
       sortOrder = 'desc',
+      excludeKeys = [],
     } = req.body as FilteredProductsRequest;
 
     // Debug: Log request parameters
@@ -185,8 +199,23 @@ export default async function handler(
     // Ordenar productos
     const sortedProducts = sortProducts(finalProducts, sortBy, sortOrder);
 
-    // Aplicar paginación
-    const paginatedProducts = sortedProducts.slice(offset, offset + limit);
+    // Quitar lo que el cliente ya tiene en pantalla, ANTES de recortar. Así la
+    // página siempre sale llena de productos nuevos.
+    const yaMostrados = new Set(excludeKeys);
+    const pendientes =
+      yaMostrados.size > 0
+        ? sortedProducts.filter((p) => !yaMostrados.has(getProductKey(p)))
+        : sortedProducts;
+
+    // Aplicar paginación sobre lo que queda por enseñar.
+    //
+    // El `offset` se mantiene por compatibilidad con quien no envíe
+    // excludeKeys; cuando se envían, la propia exclusión hace de cursor y el
+    // offset sobra, porque lo ya servido deja de estar en la lista.
+    const paginatedProducts =
+      yaMostrados.size > 0
+        ? pendientes.slice(0, limit)
+        : pendientes.slice(offset, offset + limit);
 
     // Enriquecer productos con rankings antes de retornar (solo si no se enriquecieron antes)
     const enrichedProducts: ProductDataWithRankings[] = needsRankingInfo
@@ -214,7 +243,10 @@ export default async function handler(
       };
     });
 
-    const hasMore = offset + limit < sortedProducts.length;
+    const hasMore =
+      yaMostrados.size > 0
+        ? pendientes.length > limit
+        : offset + limit < sortedProducts.length;
     
     // Debug: Log response info
     if (process.env.NODE_ENV === 'development') {
