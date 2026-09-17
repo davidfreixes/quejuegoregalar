@@ -13,6 +13,7 @@ import {
     deduplicateProducts,
     getStableProductId,
 } from '@lib/utils/deduplicate-products';
+import { getProductKey } from '@lib/utils/product-key';
 
 interface UseGetFilteredProductsParams {
     chatPreferences?: Record<string, string[]>;
@@ -22,7 +23,26 @@ interface UseGetFilteredProductsParams {
     enabled?: boolean;
     initialLimit?: number; // First page size (default: 10)
     pageSize?: number; // Subsequent page size (default: 5)
-    initialOffset?: number; // Starting offset if products are already loaded (default: 0)
+    /**
+     * Claves de los productos que la página ya muestra por su cuenta (los que
+     * llegan del chat por sessionStorage). Se excluyen en el servidor para que
+     * cada página traiga productos nuevos de verdad.
+     */
+    initialExcludeKeys?: string[];
+}
+
+/**
+ * Lo que se pasa de una página a la siguiente.
+ *
+ * Antes era un offset numérico, y con él "cargar más" pedía N POSICIONES del
+ * listado, no N productos nuevos: los que ya estaban en pantalla se caían al
+ * deduplicar en el cliente y la tanda llegaba a medias -a veces con una sola
+ * tarjeta-. Pasando las claves ya vistas, la exclusión hace de cursor y cada
+ * tanda sale completa.
+ */
+interface ParametroDePagina {
+    exclude: string[];
+    limit: number;
 }
 
 interface UseGetFilteredProductsResult {
@@ -36,15 +56,11 @@ interface UseGetFilteredProductsResult {
 }
 
 const fetchFilteredProducts = async (
-    params: FilteredProductsRequest & { pageParam?: number }
+    params: FilteredProductsRequest
 ): Promise<FilteredProductsResponse> => {
-    const { pageParam = 0, ...restParams } = params;
     const response = await axios.post<FilteredProductsResponse>(
         '/api/products/filtered',
-        {
-            ...restParams,
-            offset: pageParam,
-        }
+        params
     );
     return response.data;
 };
@@ -60,8 +76,16 @@ export const useGetFilteredProducts = (
         enabled = true,
         initialLimit = 10,
         pageSize = 5,
-        initialOffset = 0,
+        initialExcludeKeys = [],
     } = params;
+
+    // Serializado para que la identidad del array no dispare peticiones nuevas
+    // en cada render de la página.
+    const excluidasIniciales = useMemo(
+        () => initialExcludeKeys,
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [JSON.stringify(initialExcludeKeys)]
+    );
 
     const {
         data,
@@ -78,19 +102,17 @@ export const useGetFilteredProducts = (
             sortBy,
             sortOrder,
         ],
-        initialPageParam: initialOffset, // Required in React Query v5+
+        initialPageParam: {
+            exclude: excluidasIniciales,
+            limit: initialLimit,
+        } as ParametroDePagina,
         queryFn: ({ pageParam }) => {
-            // pageParam is the offset to use (starts at initialOffset)
-            const actualOffset = pageParam as number;
-
-            // First page uses initialLimit, subsequent pages use pageSize
-            // But if we're starting from initialOffset, the first "page" should use pageSize
-            const limit = (pageParam === initialOffset && initialOffset === 0) ? initialLimit : pageSize;
+            const { exclude, limit } = pageParam as ParametroDePagina;
 
             // Always pass both chatPreferences and filters, even if empty
             const requestParams = {
-                offset: actualOffset,
                 limit,
+                excludeKeys: exclude,
                 filters: filters || {},
                 chatPreferences: chatPreferences || {},
                 sortBy,
@@ -100,10 +122,8 @@ export const useGetFilteredProducts = (
             // Debug: Log request parameters to verify they're being passed correctly
             if (process.env.NODE_ENV === 'development') {
                 console.log('[useGetFilteredProducts] Fetching products with params:', {
-                    pageParam,
-                    initialOffset,
-                    actualOffset: requestParams.offset,
                     limit: requestParams.limit,
+                    excluidos: exclude.length,
                     hasChatPreferences: Object.keys(requestParams.chatPreferences).length > 0,
                     hasFilters: Object.keys(requestParams.filters).length > 0,
                     chatPreferencesKeys: Object.keys(requestParams.chatPreferences),
@@ -113,22 +133,24 @@ export const useGetFilteredProducts = (
 
             return fetchFilteredProducts(requestParams);
         },
-        getNextPageParam: (lastPage, allPages) => {
+        getNextPageParam: (lastPage, allPages): ParametroDePagina | undefined => {
             if (!lastPage.success || !lastPage.hasMore) {
                 return undefined;
             }
 
-            // Calculate total products loaded so far (before deduplication)
-            // The API uses offset based on total products in the filtered list
-            const totalLoaded = allPages.reduce(
-                (sum, page) => sum + (page.products?.length || 0),
-                0
+            // La siguiente página excluye todo lo ya servido: lo que la página
+            // traía de partida más lo de todas las páginas pedidas hasta ahora.
+            // Así el servidor siempre puede devolver `pageSize` productos que el
+            // usuario no ha visto, en vez de `pageSize` posiciones de las que
+            // algunas se caerán al deduplicar.
+            const yaServidas = allPages.flatMap((page) =>
+                (page.products || []).map((p) => getProductKey(p))
             );
 
-            // Return next offset: initialOffset + totalLoaded
-            // This ensures we continue from where we started (after initial products)
-            const nextOffset = initialOffset + totalLoaded;
-            return nextOffset;
+            return {
+                exclude: [...excluidasIniciales, ...yaServidas],
+                limit: pageSize,
+            };
         },
         enabled,
         staleTime: 5 * 60 * 1000, // 5 minutes

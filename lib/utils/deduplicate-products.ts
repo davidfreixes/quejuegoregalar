@@ -1,33 +1,10 @@
 import { Product } from '@client/chat/components/product-carousel';
 
-/**
- * Gets a unique key for a product to use for deduplication
- */
-export const getProductKey = (product: Product): string => {
-  // El juego es la identidad del producto, y por eso va primero.
-  //
-  // Antes mandaba el ASIN, que parecía el identificador más fiable. No lo es:
-  // el catálogo tiene ASIN repetidos entre juegos DISTINTOS (Sushi Go y Love
-  // Letter comparten B00J57VZ88, Cascadia y Terraforming Mars Ares Expedition
-  // comparten B09HJ8QZ5H...), así que deduplicar por ASIN borraba juegos buenos
-  // en silencio: de 74 productos que cumplían el filtro solo llegaban 70 a la
-  // pantalla, y los que faltaban no reaparecían nunca.
-  //
-  // gameName es único en el catálogo (80 de 80) y es lo que el usuario entiende
-  // por "el mismo producto". El ASIN queda de reserva para lo que venga sin
-  // nombre de juego.
-  if (product.gameName) {
-    return `juego:${product.gameName}`;
-  }
-  if (product.asin) {
-    return product.asin;
-  }
-  if (product.title) {
-    return product.title;
-  }
-  // Last resort: use id if available
-  return product.id || '';
-};
+// La clave vive en lib/utils/product-key.ts para que también puedan usarla las
+// API routes sin arrastrar el tipo de un componente al bundle del servidor.
+// Se reexporta para no tocar a los consumidores que ya la importaban de aquí.
+export { getProductKey } from './product-key';
+import { getProductKey } from './product-key';
 
 /**
  * Identificador estable de un producto, para usar como `key` de React y como

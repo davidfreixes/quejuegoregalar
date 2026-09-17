@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/router';
 import PageHead from '@client/general/components/page-head';
 import ChatHeader from '@client/chat/components/chat-header';
@@ -16,6 +16,7 @@ import {
   mergeProductsWithoutDuplicates,
   getStableProductId,
 } from '@lib/utils/deduplicate-products';
+import { getProductKey } from '@lib/utils/product-key';
 import { getOGPreset } from '@lib/og-presets';
 import { getSiteDomain } from '@lib/seo';
 
@@ -77,6 +78,13 @@ export default function ProductsPage() {
   const [isFavoritesSidebarOpen, setIsFavoritesSidebarOpen] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
 
+  // Claves de lo que ya se muestra por venir del chat. El servidor las excluye,
+  // de modo que cada tanda de "cargar más" llega llena de productos nuevos.
+  const initialProductKeys = useMemo(
+    () => initialProducts.map((p) => getProductKey(p)),
+    [initialProducts]
+  );
+
   // Use the pagination hook
   // Always pass chatPreferences even if filters change, so the API can combine them correctly
   const {
@@ -93,20 +101,20 @@ export default function ProductsPage() {
     enabled: !isInitializing && (Object.keys(chatPreferences || {}).length > 0 || Object.keys(filters || {}).length > 0),
     initialLimit: 10,
     pageSize: 5,
-    // Se recorre el listado filtrado desde el principio, sin saltarse nada.
+    // Se le dice al servidor qué está ya en pantalla en vez de saltarse un
+    // número de posiciones.
     //
-    // Antes valía initialProducts.length, dando por hecho que los productos que
-    // llegan del chat por sessionStorage son justo los N primeros de esta lista.
-    // No lo son: salen de otro camino (nombres de juego del LLM -> productos),
-    // así que saltarse N posiciones descartaba N productos que sí cumplían los
-    // filtros y que ya no aparecían por ningún lado. Medido con un filtro real:
-    // 74 coincidencias, 6 inalcanzables (My Island, Splendor, Scythe, Parks,
-    // Dune: Imperium, Catan).
+    // Antes esto era `initialOffset: initialProducts.length`, dando por hecho
+    // que los productos que llegan del chat por sessionStorage son justo los N
+    // primeros de este listado. No lo son: salen de otro camino (nombres de
+    // juego del LLM -> productos), así que saltarse N posiciones descartaba N
+    // productos que sí cumplían los filtros y que ya no aparecían por ningún
+    // lado. Medido con un filtro real: 74 coincidencias y 6 inalcanzables.
     //
-    // El solape lo resuelve mergeProductsWithoutDuplicates más abajo, que es su
-    // trabajo: los del chat quedan arriba y la lista va rellenando el resto sin
-    // repetir.
-    initialOffset: 0,
+    // Excluyendo por clave se arreglan las dos cosas a la vez: no se pierde
+    // ninguno, y cada tanda de "cargar más" llega completa, porque el servidor
+    // descarta los repetidos antes de recortar y no después.
+    initialExcludeKeys: initialProductKeys,
   });
 
   // Combine initial products from sessionStorage with hook products, removing duplicates
