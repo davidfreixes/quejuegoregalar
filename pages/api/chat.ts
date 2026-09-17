@@ -2478,15 +2478,25 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
             const combinedProducts = [...selectedProducts];
 
             // Obtener todos los productos que cumplen con los filtros para verificación rápida
+            //
+            // La identidad va por gameName, no por ASIN. El ASIN es el
+            // identificador de una ficha de Amazon y en el catálogo hay cinco
+            // repetidos entre juegos distintos, así que usarlo como clave da dos
+            // errores silenciosos: un juego que NO cumple los filtros los
+            // aprueba porque su gemelo de ASIN sí los cumplía, y una
+            // recomendación válida se descarta como repetida porque otro juego
+            // con el mismo ASIN ya estaba en la lista. gameName es único en el
+            // catálogo (80 de 80) y es la identidad real del producto. Ver
+            // `yarn check:catalog`.
             const allFilteredProducts =
               filterProductsByPreferences(preferences);
-            const filteredAsins = new Set(
-              allFilteredProducts.map((p) => p.asin)
+            const filteredGameNames = new Set(
+              allFilteredProducts.map((p) => p.gameName)
             );
 
             // Si hay información adicional, también considerar productos que cumplan al menos con presupuesto y edad
             let relaxedFilteredProducts: ProductData[] = [];
-            let relaxedFilteredAsins = new Set<string>();
+            let relaxedFilteredGameNames = new Set<string>();
             if (
               preferences.additional &&
               preferences.additional.trim().length > 0
@@ -2497,8 +2507,8 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
               };
               relaxedFilteredProducts =
                 filterProductsByPreferences(relaxedPrefs);
-              relaxedFilteredAsins = new Set(
-                relaxedFilteredProducts.map((p) => p.asin)
+              relaxedFilteredGameNames = new Set(
+                relaxedFilteredProducts.map((p) => p.gameName)
               );
             }
 
@@ -2512,7 +2522,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
                 if (foundProducts.length > 0) {
                   // Verificar si el producto encontrado está en los productos filtrados
                   let matchingProduct = foundProducts.find((p) =>
-                    filteredAsins.has(p.asin)
+                    filteredGameNames.has(p.gameName)
                   );
 
                   // Si no cumple con todos los filtros pero hay información adicional, intentar con filtros relajados
@@ -2522,7 +2532,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
                     preferences.additional.trim().length > 0
                   ) {
                     matchingProduct = foundProducts.find((p) =>
-                      relaxedFilteredAsins.has(p.asin)
+                      relaxedFilteredGameNames.has(p.gameName)
                     );
                     if (matchingProduct) {
                       console.log(
@@ -2536,7 +2546,7 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
                     // Verificar que no esté ya en la lista
                     if (
                       !combinedProducts.some(
-                        (p) => p.asin === matchingProduct?.asin
+                        (p) => p.gameName === matchingProduct?.gameName
                       )
                     ) {
                       combinedGames.push(aiGame);
@@ -2819,11 +2829,24 @@ ${conversationContext}`;
           { role: 'system' as const, content: systemPrompt },
           { role: 'user' as const, content: userPrompt },
         ];
-        const response = await aiService.generate(aiMessages, {
-          temperature: 0.8,
-          maxTokens: 200,
-        });
-        finalMessage = response.content;
+        // Este era el único generate() del fichero sin try/catch: si el proveedor
+        // fallaba aquí, el error subía al catch general y el endpoint devolvía un
+        // 500, que en pantalla es "Lo siento, hubo un error". Un fallo del LLM no
+        // debe cortar la conversación: el chat sigue con una pregunta propia.
+        try {
+          const response = await aiService.generate(aiMessages, {
+            temperature: 0.8,
+            maxTokens: 200,
+          });
+          finalMessage = response.content;
+        } catch (error) {
+          console.error(
+            'IA no disponible en la rama por defecto, se continúa sin ella:',
+            error
+          );
+          finalMessage =
+            'Cuéntame un poco más sobre lo que buscas y sigo afinando la recomendación.';
+        }
     }
 
     // Save messages to database in real-time (before returning response)

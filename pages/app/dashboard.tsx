@@ -29,6 +29,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@tailwind/components/ui/card';
+// ChartContainer ya renderiza por dentro un ResponsiveContainer de recharts
+// (ver tailwind/components/ui/chart.tsx), así que el hijo directo tiene que ser
+// el gráfico. No envolverlo en otro <ResponsiveContainer>: el de fuera mide el
+// contenedor y le pasa al de dentro un width y un height ya resueltos, y recharts
+// avisa por consola en cada render ("The width(...) and height(...) are both
+// fixed numbers, maybe you don't need to use a ResponsiveContainer").
 import { ChartContainer, ChartTooltip } from '@tailwind/components/ui/chart';
 import { format } from 'date-fns';
 import { cn } from '@tailwind/lib/utils';
@@ -41,7 +47,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  ResponsiveContainer,
   Legend,
 } from 'recharts';
 export default function Dashboard() {
@@ -412,49 +417,47 @@ export default function Dashboard() {
                         }}
                         className="h-[300px]"
                       >
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={stats.sessionsByDate.map((item) => ({
-                            date: format(new Date(item.date), 'dd/MM'),
-                            fullDate: format(new Date(item.date), 'PPP'),
-                            sessions: item.count,
-                          }))}>
-                            <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
-                            <XAxis
-                              dataKey="date"
-                              className="text-xs"
-                              stroke="#6b7280"
-                            />
-                            <YAxis
-                              className="text-xs"
-                              stroke="#6b7280"
-                            />
-                            <ChartTooltip
-                              content={({ active, payload }) => {
-                                if (active && payload && payload.length) {
-                                  return (
-                                    <div className="rounded-lg border bg-white p-2 shadow-md">
-                                      <div className="font-medium text-gray-900">
-                                        {payload[0].payload.fullDate}
-                                      </div>
-                                      <div className="text-sm text-blue-600">
-                                        Sesiones: {payload[0].value}
-                                      </div>
+                        <LineChart data={stats.sessionsByDate.map((item) => ({
+                          date: format(new Date(item.date), 'dd/MM'),
+                          fullDate: format(new Date(item.date), 'PPP'),
+                          sessions: item.count,
+                        }))}>
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
+                          <XAxis
+                            dataKey="date"
+                            className="text-xs"
+                            stroke="#6b7280"
+                          />
+                          <YAxis
+                            className="text-xs"
+                            stroke="#6b7280"
+                          />
+                          <ChartTooltip
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="rounded-lg border bg-white p-2 shadow-md">
+                                    <div className="font-medium text-gray-900">
+                                      {payload[0].payload.fullDate}
                                     </div>
-                                  );
-                                }
-                                return null;
-                              }}
-                            />
-                            <Line
-                              type="monotone"
-                              dataKey="sessions"
-                              stroke="rgb(37, 99, 235)"
-                              strokeWidth={2}
-                              dot={{ fill: 'rgb(37, 99, 235)', r: 4 }}
-                              activeDot={{ r: 6 }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
+                                    <div className="text-sm text-blue-600">
+                                      Sesiones: {payload[0].value}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="sessions"
+                            stroke="rgb(37, 99, 235)"
+                            strokeWidth={2}
+                            dot={{ fill: 'rgb(37, 99, 235)', r: 4 }}
+                            activeDot={{ r: 6 }}
+                          />
+                        </LineChart>
                       </ChartContainer>
                     ) : (
                       <div className="h-[300px] flex items-center justify-center text-gray-500">
@@ -488,49 +491,47 @@ export default function Dashboard() {
                         }}
                         className="h-[300px]"
                       >
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={stats.messagesByDate.map((item) => ({
-                            date: format(new Date(item.date), 'dd/MM'),
-                            fullDate: format(new Date(item.date), 'PPP'),
-                            messages: item.count,
-                          }))}>
-                            <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
-                            <XAxis
-                              dataKey="date"
-                              className="text-xs"
-                              stroke="#6b7280"
-                            />
-                            <YAxis
-                              className="text-xs"
-                              stroke="#6b7280"
-                            />
-                            <ChartTooltip
-                              content={({ active, payload }) => {
-                                if (active && payload && payload.length) {
-                                  return (
-                                    <div className="rounded-lg border bg-white p-2 shadow-md">
-                                      <div className="font-medium text-gray-900">
-                                        {payload[0].payload.fullDate}
-                                      </div>
-                                      <div className="text-sm text-green-600">
-                                        Mensajes: {payload[0].value}
-                                      </div>
+                        <LineChart data={stats.messagesByDate.map((item) => ({
+                          date: format(new Date(item.date), 'dd/MM'),
+                          fullDate: format(new Date(item.date), 'PPP'),
+                          messages: item.count,
+                        }))}>
+                          <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200" />
+                          <XAxis
+                            dataKey="date"
+                            className="text-xs"
+                            stroke="#6b7280"
+                          />
+                          <YAxis
+                            className="text-xs"
+                            stroke="#6b7280"
+                          />
+                          <ChartTooltip
+                            content={({ active, payload }) => {
+                              if (active && payload && payload.length) {
+                                return (
+                                  <div className="rounded-lg border bg-white p-2 shadow-md">
+                                    <div className="font-medium text-gray-900">
+                                      {payload[0].payload.fullDate}
                                     </div>
-                                  );
-                                }
-                                return null;
-                              }}
-                            />
-                            <Line
-                              type="monotone"
-                              dataKey="messages"
-                              stroke="rgb(34, 197, 94)"
-                              strokeWidth={2}
-                              dot={{ fill: 'rgb(34, 197, 94)', r: 4 }}
-                              activeDot={{ r: 6 }}
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
+                                    <div className="text-sm text-green-600">
+                                      Mensajes: {payload[0].value}
+                                    </div>
+                                  </div>
+                                );
+                              }
+                              return null;
+                            }}
+                          />
+                          <Line
+                            type="monotone"
+                            dataKey="messages"
+                            stroke="rgb(34, 197, 94)"
+                            strokeWidth={2}
+                            dot={{ fill: 'rgb(34, 197, 94)', r: 4 }}
+                            activeDot={{ r: 6 }}
+                          />
+                        </LineChart>
                       </ChartContainer>
                     ) : (
                       <div className="h-[300px] flex items-center justify-center text-gray-500">
@@ -563,51 +564,49 @@ export default function Dashboard() {
                           config={{}}
                           className="h-[300px] w-full"
                         >
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={stats.recipientDistribution}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={90}
-                                fill="#8884d8"
-                                dataKey="value"
-                              >
-                                {stats.recipientDistribution.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={['#f97316', '#fb923c', '#fdba74', '#fed7aa'][index % 4]} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip
-                                content={({ active, payload }) => {
-                                  if (active && payload && payload.length) {
-                                    const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
-                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
-                                    return (
-                                      <div className="rounded-lg border bg-white p-2 shadow-md">
-                                        <div className="font-medium text-gray-900">
-                                          {payload[0].payload.name}
-                                        </div>
-                                        <div className="text-sm text-orange-600">
-                                          {payload[0].value} ({percent}%)
-                                        </div>
-                                      </div>
-                                    );
-                                  }
-                                  return null;
-                                }}
-                              />
-                              <Legend
-                                verticalAlign="bottom"
-                                height={36}
-                                wrapperStyle={{ color: '#374151' }}
-                                formatter={(value, entry: any) => {
+                          <PieChart>
+                            <Pie
+                              data={stats.recipientDistribution}
+                              cx="50%"
+                              cy="50%"
+                              outerRadius={90}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {stats.recipientDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#f97316', '#fb923c', '#fdba74', '#fed7aa'][index % 4]} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
                                   const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
-                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
+                                  const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.name}
+                                      </div>
+                                      <div className="text-sm text-orange-600">
+                                        {payload[0].value} ({percent}%)
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Legend
+                              verticalAlign="bottom"
+                              height={36}
+                              wrapperStyle={{ color: '#374151' }}
+                              formatter={(value, entry: any) => {
+                                const total = stats.recipientDistribution.reduce((sum, item) => sum + item.value, 0);
+                                const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
+                              }}
+                            />
+                          </PieChart>
                         </ChartContainer>
                       ) : (
                         <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
@@ -626,51 +625,49 @@ export default function Dashboard() {
                           config={{}}
                           className="h-[300px] w-full"
                         >
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={stats.ageDistribution}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={90}
-                                fill="#8884d8"
-                                dataKey="value"
-                              >
-                                {stats.ageDistribution.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={['#3b82f6', '#60a5fa', '#93c5fd', '#dbeafe'][index % 4]} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip
-                                content={({ active, payload }) => {
-                                  if (active && payload && payload.length) {
-                                    const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
-                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
-                                    return (
-                                      <div className="rounded-lg border bg-white p-2 shadow-md">
-                                        <div className="font-medium text-gray-900">
-                                          {payload[0].payload.name}
-                                        </div>
-                                        <div className="text-sm text-blue-600">
-                                          {payload[0].value} ({percent}%)
-                                        </div>
-                                      </div>
-                                    );
-                                  }
-                                  return null;
-                                }}
-                              />
-                              <Legend
-                                verticalAlign="bottom"
-                                height={36}
-                                wrapperStyle={{ color: '#374151' }}
-                                formatter={(value, entry: any) => {
+                          <PieChart>
+                            <Pie
+                              data={stats.ageDistribution}
+                              cx="50%"
+                              cy="50%"
+                              outerRadius={90}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {stats.ageDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#3b82f6', '#60a5fa', '#93c5fd', '#dbeafe'][index % 4]} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
                                   const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
-                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
+                                  const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.name}
+                                      </div>
+                                      <div className="text-sm text-blue-600">
+                                        {payload[0].value} ({percent}%)
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Legend
+                              verticalAlign="bottom"
+                              height={36}
+                              wrapperStyle={{ color: '#374151' }}
+                              formatter={(value, entry: any) => {
+                                const total = stats.ageDistribution.reduce((sum, item) => sum + item.value, 0);
+                                const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
+                              }}
+                            />
+                          </PieChart>
                         </ChartContainer>
                       ) : (
                         <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
@@ -689,51 +686,49 @@ export default function Dashboard() {
                           config={{}}
                           className="h-[300px] w-full"
                         >
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={stats.playersDistribution}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={90}
-                                fill="#8884d8"
-                                dataKey="value"
-                              >
-                                {stats.playersDistribution.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={['#22c55e', '#4ade80', '#86efac', '#bbf7d0'][index % 4]} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip
-                                content={({ active, payload }) => {
-                                  if (active && payload && payload.length) {
-                                    const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
-                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
-                                    return (
-                                      <div className="rounded-lg border bg-white p-2 shadow-md">
-                                        <div className="font-medium text-gray-900">
-                                          {payload[0].payload.name}
-                                        </div>
-                                        <div className="text-sm text-green-600">
-                                          {payload[0].value} ({percent}%)
-                                        </div>
-                                      </div>
-                                    );
-                                  }
-                                  return null;
-                                }}
-                              />
-                              <Legend
-                                verticalAlign="bottom"
-                                height={36}
-                                wrapperStyle={{ color: '#374151' }}
-                                formatter={(value, entry: any) => {
+                          <PieChart>
+                            <Pie
+                              data={stats.playersDistribution}
+                              cx="50%"
+                              cy="50%"
+                              outerRadius={90}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {stats.playersDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#22c55e', '#4ade80', '#86efac', '#bbf7d0'][index % 4]} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
                                   const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
-                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
+                                  const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.name}
+                                      </div>
+                                      <div className="text-sm text-green-600">
+                                        {payload[0].value} ({percent}%)
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Legend
+                              verticalAlign="bottom"
+                              height={36}
+                              wrapperStyle={{ color: '#374151' }}
+                              formatter={(value, entry: any) => {
+                                const total = stats.playersDistribution.reduce((sum, item) => sum + item.value, 0);
+                                const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
+                              }}
+                            />
+                          </PieChart>
                         </ChartContainer>
                       ) : (
                         <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
@@ -752,51 +747,49 @@ export default function Dashboard() {
                           config={{}}
                           className="h-[300px] w-full"
                         >
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={stats.durationDistribution}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={90}
-                                fill="#8884d8"
-                                dataKey="value"
-                              >
-                                {stats.durationDistribution.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={['#a855f7', '#c084fc', '#d8b4fe', '#e9d5ff'][index % 4]} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip
-                                content={({ active, payload }) => {
-                                  if (active && payload && payload.length) {
-                                    const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
-                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
-                                    return (
-                                      <div className="rounded-lg border bg-white p-2 shadow-md">
-                                        <div className="font-medium text-gray-900">
-                                          {payload[0].payload.name}
-                                        </div>
-                                        <div className="text-sm text-purple-600">
-                                          {payload[0].value} ({percent}%)
-                                        </div>
-                                      </div>
-                                    );
-                                  }
-                                  return null;
-                                }}
-                              />
-                              <Legend
-                                verticalAlign="bottom"
-                                height={36}
-                                wrapperStyle={{ color: '#374151' }}
-                                formatter={(value, entry: any) => {
+                          <PieChart>
+                            <Pie
+                              data={stats.durationDistribution}
+                              cx="50%"
+                              cy="50%"
+                              outerRadius={90}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {stats.durationDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#a855f7', '#c084fc', '#d8b4fe', '#e9d5ff'][index % 4]} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
                                   const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
-                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
+                                  const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.name}
+                                      </div>
+                                      <div className="text-sm text-purple-600">
+                                        {payload[0].value} ({percent}%)
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Legend
+                              verticalAlign="bottom"
+                              height={36}
+                              wrapperStyle={{ color: '#374151' }}
+                              formatter={(value, entry: any) => {
+                                const total = stats.durationDistribution.reduce((sum, item) => sum + item.value, 0);
+                                const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
+                              }}
+                            />
+                          </PieChart>
                         </ChartContainer>
                       ) : (
                         <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">
@@ -815,51 +808,49 @@ export default function Dashboard() {
                           config={{}}
                           className="h-[300px] w-full"
                         >
-                          <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                              <Pie
-                                data={stats.budgetDistribution}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={90}
-                                fill="#8884d8"
-                                dataKey="value"
-                              >
-                                {stats.budgetDistribution.map((entry, index) => (
-                                  <Cell key={`cell-${index}`} fill={['#ec4899', '#f472b6', '#f9a8d4', '#fce7f3'][index % 4]} />
-                                ))}
-                              </Pie>
-                              <ChartTooltip
-                                content={({ active, payload }) => {
-                                  if (active && payload && payload.length) {
-                                    const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
-                                    const percent = ((payload[0].value as number) / total * 100).toFixed(1);
-                                    return (
-                                      <div className="rounded-lg border bg-white p-2 shadow-md">
-                                        <div className="font-medium text-gray-900">
-                                          {payload[0].payload.name}
-                                        </div>
-                                        <div className="text-sm text-pink-600">
-                                          {payload[0].value} ({percent}%)
-                                        </div>
-                                      </div>
-                                    );
-                                  }
-                                  return null;
-                                }}
-                              />
-                              <Legend
-                                verticalAlign="bottom"
-                                height={36}
-                                wrapperStyle={{ color: '#374151' }}
-                                formatter={(value, entry: any) => {
+                          <PieChart>
+                            <Pie
+                              data={stats.budgetDistribution}
+                              cx="50%"
+                              cy="50%"
+                              outerRadius={90}
+                              fill="#8884d8"
+                              dataKey="value"
+                            >
+                              {stats.budgetDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={['#ec4899', '#f472b6', '#f9a8d4', '#fce7f3'][index % 4]} />
+                              ))}
+                            </Pie>
+                            <ChartTooltip
+                              content={({ active, payload }) => {
+                                if (active && payload && payload.length) {
                                   const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
-                                  const percent = ((entry.payload.value / total) * 100).toFixed(1);
-                                  return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
-                                }}
-                              />
-                            </PieChart>
-                          </ResponsiveContainer>
+                                  const percent = ((payload[0].value as number) / total * 100).toFixed(1);
+                                  return (
+                                    <div className="rounded-lg border bg-white p-2 shadow-md">
+                                      <div className="font-medium text-gray-900">
+                                        {payload[0].payload.name}
+                                      </div>
+                                      <div className="text-sm text-pink-600">
+                                        {payload[0].value} ({percent}%)
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              }}
+                            />
+                            <Legend
+                              verticalAlign="bottom"
+                              height={36}
+                              wrapperStyle={{ color: '#374151' }}
+                              formatter={(value, entry: any) => {
+                                const total = stats.budgetDistribution.reduce((sum, item) => sum + item.value, 0);
+                                const percent = ((entry.payload.value / total) * 100).toFixed(1);
+                                return <span style={{ color: '#374151' }}>{`${value}: ${entry.payload.value} (${percent}%)`}</span>;
+                              }}
+                            />
+                          </PieChart>
                         </ChartContainer>
                       ) : (
                         <div className="h-[300px] flex items-center justify-center text-gray-400 text-sm">

@@ -118,10 +118,22 @@ export default async function handler(
       });
     }
 
-    // Debug logs
-
     // Verify that the user is an admin
     if (!Auth.isAdmin(fullUser)) {
+      // Fallo de AUTORIZACIÓN, no de autenticación. Al cliente le llega el mismo
+      // texto que a unas credenciales incorrectas -distinguirlos confirmaría qué
+      // emails existen-, así que sin esta traza un usuario sin `role` es
+      // indistinguible desde fuera de una contraseña mal escrita.
+      //
+      // Se registra el id, nunca el email ni la contraseña. Para usar el log
+      // como oráculo de credenciales habría que poder mapear ids a usuarios, o
+      // sea tener acceso a la base de datos, que ya concede bastante más de lo
+      // que revela esta línea.
+      console.warn('⛔ Login rechazado: autenticado pero sin rol admin', {
+        id: authenticatedUser.id,
+        app_metadata_role: fullUser.app_metadata?.role ?? '(ausente)',
+        user_metadata_role: fullUser.user_metadata?.role ?? '(ausente)',
+      });
       // Sign out the user if they're not an admin
       await supabase.auth.signOut();
       return res.status(403).json({

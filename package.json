@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:filters": "tsx scripts/check-chat-filters.ts",
+    "check:catalog": "tsx scripts/check-catalog.ts",
     "db:types": "npx supabase gen types typescript --project-id \"lbesqmqviefxmghwbylb\" --schema public > lib/db/types.ts"
   },
   "dependencies": {
