@@ -4,15 +4,24 @@ import { Product } from '@client/chat/components/product-carousel';
  * Gets a unique key for a product to use for deduplication
  */
 export const getProductKey = (product: Product): string => {
-  // Prefer ASIN as it's the most reliable unique identifier
+  // El juego es la identidad del producto, y por eso va primero.
+  //
+  // Antes mandaba el ASIN, que parecía el identificador más fiable. No lo es:
+  // el catálogo tiene ASIN repetidos entre juegos DISTINTOS (Sushi Go y Love
+  // Letter comparten B00J57VZ88, Cascadia y Terraforming Mars Ares Expedition
+  // comparten B09HJ8QZ5H...), así que deduplicar por ASIN borraba juegos buenos
+  // en silencio: de 74 productos que cumplían el filtro solo llegaban 70 a la
+  // pantalla, y los que faltaban no reaparecían nunca.
+  //
+  // gameName es único en el catálogo (80 de 80) y es lo que el usuario entiende
+  // por "el mismo producto". El ASIN queda de reserva para lo que venga sin
+  // nombre de juego.
+  if (product.gameName) {
+    return `juego:${product.gameName}`;
+  }
   if (product.asin) {
     return product.asin;
   }
-  // Fallback to title + gameName combination
-  if (product.title && product.gameName) {
-    return `${product.title}_${product.gameName}`;
-  }
-  // Fallback to title only
   if (product.title) {
     return product.title;
   }

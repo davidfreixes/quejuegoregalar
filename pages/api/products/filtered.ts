@@ -198,7 +198,11 @@ export default async function handler(
       return {
         // Estable: un id aleatorio rompe la key de React en el cliente y la
         // identificación de favoritos entre recargas.
-        id: product.asin || product.gameName || product.title,
+        //
+        // gameName primero, no el ASIN: hay ASIN repetidos entre juegos
+        // distintos, así que dos productos diferentes recibían el mismo id y,
+        // con él, la misma key de React. Mismo criterio que getProductKey.
+        id: product.gameName || product.asin || product.title,
         title: product.title || product.gameName || 'Producto sin título',
         price: product.price,
         imageUrl: product.imageUrl,

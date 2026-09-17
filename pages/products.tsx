@@ -79,7 +79,6 @@ export default function ProductsPage() {
 
   // Use the pagination hook
   // Always pass chatPreferences even if filters change, so the API can combine them correctly
-  // If we have initial products, start from that offset to avoid loading duplicates
   const {
     products: hookProducts,
     isLoading: isLoadingProducts,
@@ -94,7 +93,20 @@ export default function ProductsPage() {
     enabled: !isInitializing && (Object.keys(chatPreferences || {}).length > 0 || Object.keys(filters || {}).length > 0),
     initialLimit: 10,
     pageSize: 5,
-    initialOffset: initialProducts.length, // Start from after initial products
+    // Se recorre el listado filtrado desde el principio, sin saltarse nada.
+    //
+    // Antes valía initialProducts.length, dando por hecho que los productos que
+    // llegan del chat por sessionStorage son justo los N primeros de esta lista.
+    // No lo son: salen de otro camino (nombres de juego del LLM -> productos),
+    // así que saltarse N posiciones descartaba N productos que sí cumplían los
+    // filtros y que ya no aparecían por ningún lado. Medido con un filtro real:
+    // 74 coincidencias, 6 inalcanzables (My Island, Splendor, Scythe, Parks,
+    // Dune: Imperium, Catan).
+    //
+    // El solape lo resuelve mergeProductsWithoutDuplicates más abajo, que es su
+    // trabajo: los del chat quedan arriba y la lista va rellenando el resto sin
+    // repetir.
+    initialOffset: 0,
   });
 
   // Combine initial products from sessionStorage with hook products, removing duplicates

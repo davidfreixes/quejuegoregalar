@@ -929,6 +929,11 @@ export default function ChatPage() {
           session_id: sessionId || undefined,
           context: router.query.context as string | undefined,
         }),
+        // Tope propio del cliente. El servidor ya se limita por dentro, pero si
+        // la función se queda colgada o la plataforma la corta sin responder, sin
+        // esto el "escribiendo…" se queda puesto indefinidamente y el chat parece
+        // muerto. Con el corte, al menos se ofrece reintentar.
+        signal: AbortSignal.timeout(25_000),
       });
 
       const data = await response.json();
@@ -1162,10 +1167,18 @@ export default function ChatPage() {
       }
     } catch (error) {
       console.error('Error:', error);
+      // Distinguir el corte por tiempo: no es lo mismo "algo ha fallado" que
+      // "he tardado demasiado". En el segundo caso reintentar suele funcionar,
+      // y decirlo evita que el usuario abandone pensando que el chat está roto.
+      const esTimeout =
+        error instanceof DOMException &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError');
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: 'Lo siento, hubo un error. Por favor, intenta de nuevo.',
+        content: esTimeout
+          ? 'Estoy tardando más de la cuenta. Vuelve a enviarme tu respuesta, por favor.'
+          : 'Lo siento, hubo un error. Por favor, intenta de nuevo.',
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, errorMessage]);
