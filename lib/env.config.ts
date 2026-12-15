@@ -2,7 +2,13 @@
 export const ENV_CONFIG = {
   // NVIDIA API (ÚNICA API de IA)
   NVIDIA_API_KEY: process.env.NVIDIA_API_KEY,
-  AI_MODEL: process.env.AI_MODEL || 'meta/llama-3.1-8b-instruct',
+  // Llama 3.1 8B lo retiró NVIDIA (410 Gone, dic. 2026). Nemotron 3.5 Super sin
+  // razonar contesta en 1–5 s, dentro del presupuesto de 9,5 s de Vercel; Nemotron
+  // 3 Ultra es más grande pero tardaba 5–19 s y agotaba ese presupuesto.
+  AI_MODEL: process.env.AI_MODEL || 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+  // Se usa solo si NVIDIA responde que el principal ya no existe (404/410).
+  AI_FALLBACK_MODEL:
+    process.env.AI_FALLBACK_MODEL || 'nvidia/nemotron-3.5-lightning-30b-a3b',
 
   // Supabase
   SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
