@@ -73,6 +73,7 @@ const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
 export class NvidiaAIService {
   private apiKey: string;
   private model: string;
+  private fallbackModel: string;
   private baseUrl = 'https://integrate.api.nvidia.com/v1/chat/completions';
 
   constructor() {
@@ -80,7 +81,8 @@ export class NvidiaAIService {
       throw new Error('NVIDIA_API_KEY no está configurada');
     }
     this.apiKey = ENV_CONFIG.NVIDIA_API_KEY;
-    this.model = ENV_CONFIG.AI_MODEL || 'meta/llama-3.1-8b-instruct';
+    this.model = ENV_CONFIG.AI_MODEL;
+    this.fallbackModel = ENV_CONFIG.AI_FALLBACK_MODEL;
   }
 
   /**
@@ -143,6 +145,22 @@ Responde SOLO con un array JSON de nombres de juegos en español, sin explicacio
       } catch (error) {
         ultimoError = error;
 
+        // El modelo ya no existe en NVIDIA (pasó con Llama 3.1 8B: 410 Gone y el
+        // chat entero sin IA). Se pasa al de respaldo en vez de rendirse.
+        if (
+          error instanceof NvidiaAIError &&
+          (error.status === 404 || error.status === 410) &&
+          this.fallbackModel &&
+          this.model !== this.fallbackModel &&
+          intento < MAX_INTENTOS
+        ) {
+          console.error(
+            `[nvidia] el modelo ${this.model} no está disponible (${error.status}); uso ${this.fallbackModel}`
+          );
+          this.model = this.fallbackModel;
+          continue;
+        }
+
         const reintentable =
           error instanceof NvidiaAIError ? error.reintentable : false;
         if (!reintentable || intento === MAX_INTENTOS) break;
@@ -193,6 +211,12 @@ Responde SOLO con un array JSON de nombres de juegos en español, sin explicacio
           })),
           temperature: options?.temperature ?? 0.7,
           max_tokens: options?.maxTokens ?? 1000,
+          // Los Nemotron "razonan" por defecto: con los max_tokens cortos del chat
+          // (50–500) gastaban todo pensando y devolvían el texto vacío. Apagado,
+          // contestan en 1–5 s con la misma calidad para estas tareas.
+          ...(this.model.includes('nemotron')
+            ? { chat_template_kwargs: { enable_thinking: false } }
+            : {}),
         }),
         // Sin esto, una llamada que se queda colgada agota la función entera y el
         // chat nunca contesta. Era la causa más probable de los "se queda
