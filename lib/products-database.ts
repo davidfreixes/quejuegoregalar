@@ -73,7 +73,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Azul',
-    asin: 'B07B4K8X5H',
+    asin: 'B0CK5QLFXW',
     title: 'Azul Mini - Juego de Mesa Portátil',
     description:
       'Azul Mini juego de mesa, diversión portátil de colocación de azulejos, juego de estrategia para niños y adultos, a partir de 8 años, 2-4 jugadores, 30-45 minutos de tiempo de juego. Juego clásico, diversión portátil: disfruta del querido juego de colocación de azulejos Azul en una edición compacta y fácil de viajar. Azul Mini es portátil y rápido de configurar, perfecto para jugar en coches, trenes, aviones, junto a la piscina o mientras esperas en la fila. Estrategia de colocación de azulejos: compite por puntuaciones altas reclamando y organizando azulejos estratégicamente en tu tablero. Mini mosaicos artesanales: los coloridos mini azulejos cuentan con la misma gran sensación táctil de los componentes clásicos de Azul, ¡solo que más pequeños! Conveniente para viajar: las tablas de jugador cuentan con un rastreador de puntuación integrado.',
@@ -117,7 +117,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Wingspan',
-    asin: 'B07M7Q1Z1Y',
+    asin: 'B07YQ641NQ',
     title: 'Wingspan - Juego de Mesa (2ª Edición)',
     description:
       'Stonemaier Games Wingspan 2nd Edition Boardgame. Wingspan es un juego de mesa competitivo, de peso medio, impulsado por tarjetas, construcción de motor de la diseñadora Elizabeth Hargrave y Stonemaier Games. En la envergadura, los jugadores son entusiastas de las aves: investigadores, observadores de aves, ornitólogos y coleccionistas, que buscan descubrir y atraer a los mejores pájaros a tu red de conservas de vida silvestre. Obtén fichas de comida a través de dados personalizados en una torre de dados de comedero para pájaros. Coloca huevos con miniaturas de huevos en una variedad de colores. Dibuja de cientos de cartas de pájaros únicas y juega. Componentes: Cartas, Dados, Fichas.',
@@ -139,7 +139,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Pandemic',
-    asin: 'B00A2HD40E',
+    asin: 'B07DDN6QGP',
     title: 'Pandemic - Juego de Mesa Cooperativo',
     description:
       'Asmodee - Pandemic, Juego de Mesa, Cooperativo, A Partir de 8 Años, De 2 a 4 Jugadores, 45 Minutos por Partida, Español. Como miembros de un equipo especializado en la contención de enfermedades, deberéis controlar la expansión de cuatro plagas mortales mientras intentáis descubrir sus respectivas curas. Para conseguirlo tus compañeros y tú tendréis que viajar a lo largo y ancho del globo, tratando a los infectados y buscando los recursos necesarios para sintetizar cada una de las curas. Si queréis triunfar en esta misión, deberéis trabajar unidos.',
@@ -161,7 +161,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Splendor',
-    asin: 'B00IZE0I5I',
+    asin: 'B0D8V1G1RC',
     title: 'Splendor - Juego de Mesa (Nueva Edición)',
     description:
       'Asmodee - Splendor | Nueva Edición | Juego Familiar Estratégico | A Partir de 10 Años | De 2 a 4 Jugadores | 30 Minutos por Partida | Español. Diseño nuevo y mejorado: Disfruta del diseño completamente renovado de Splendor, compatible con expansiones anteriores. Incluye un manual de reglas simplificado y un almacenamiento de caja más intuitivo. Juego rápido y estratégico: Splendor es un juego estratégico y rápido que mantiene la emoción en cada turno con acciones únicas y rápidas. Desarrolla estrategias ganadoras: Recolecta gemas y adquiere cartas para construir tu prestigio. Componentes y arte impresionantes: Incluye 40 fichas personalizadas de alta calidad, 90 cartas de desarrollo y hermosas ilustraciones de Paul Vérité. Perfecto para noches en familia: Diseñado para 2-4 jugadores y recomendado para mayores de 10 años, con una duración aproximada de 40 minutos.',
@@ -183,7 +183,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: '7 Wonders',
-    asin: 'B003D7F44Y',
+    asin: 'B08GMD6ZGK',
     title: '7 Wonders - Juego de Mesa (Nueva Edición)',
     description:
       'Asmodee 7 Wonders, Juego de Civilizaciones Ganador de Varios Premios, Juego de Mesa a Partir de 10 Años, de 3 a 7 Jugadores, 30 Minutos por Partida, Español. Juego mítico: El juego de mesa con más de un millón de ejemplares vendidos vuelve en una edición totalmente nueva. Ponte al frente de una de las siete grandes ciudades del mundo antiguo y deja tu huella en la historia de las civilizaciones. Experiencia de juego inmersiva: Este juego de estrategia te propone desarrollar tu ciudad multiplicando los descubrimientos científicos, las conquistas militares, los acuerdos comerciales y los edificios prestigiosos para llevar a tu civilización a la gloria. Apto para adolescentes y adultos: Es un juego de mesa apto para niños a partir de 10 años. De 3 a 7 jugadores, podrás disputar partidas trepidantes en familia o con amigos.',
@@ -227,7 +227,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Carcassonne',
-    asin: 'B000809OAE',
+    asin: 'B00W5LCL8G',
     title: 'Carcassonne - Juego de Mesa (Nueva Edición)',
     description:
       'Devir - Carcassonne, Juego de Mesa, Familiar o con Amigos, a Partir de 8 años. Juego de mesa estratégico ideal para jugar en familia o con amigos. Número de jugadores: 2-5. Edad recomendada: 7 años y más. Duración aproximada de la partida: 35 min. Incluye reglamento y piezas de juego. Material: Cartón y madera. Tema: Historia.',
@@ -249,7 +249,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'King of Tokyo',
-    asin: 'B0074V37H4',
+    asin: 'B01MAY918M',
     title: 'King of Tokyo - Juego de Mesa',
     description:
       'Devir - King of Tokyo, Juego de Mesa Divertido con Amigos, 8 años. Tipo de producto: juego de mesa. Número de jugadores: 2-6. Duración aproximada de la partida: 30 min. Edad recomendada: 8 años y más. Juego adecuado para pasar el tiempo libre. Tema: Animales. Incluye tablero y componentes de juego.',
@@ -271,7 +271,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Sushi Go',
-    asin: 'B00J57VZ88',
+    asin: 'B00PY78UCO',
     title: 'Sushi Go - Juego de Cartas',
     description:
       'Devir - Sushi Go, Juego de Cartas, Juego de Mesa con Amigos y para Fiestas, a Partir de 8 años (BGSUSHI). 🍣 Juego rápido y adictivo – Partidas de solo 15 minutos llenas de diversión, perfectas para cualquier ocasión. 👨‍👩‍👧‍👦 Diversión para todos – De 2 a 5 jugadores, ideal para familias, reuniones con amigos o noches de juegos. 🎴 Fácil de aprender – Reglas sencillas que permiten empezar a jugar en pocos minutos, incluso con niños. 🇯🇵 Temática deliciosa – Cartas ilustradas con sushi, tempura, gyozas y más, que aportan un toque original y atractivo. 🏆 Estrategia ligera – Combina cartas para sumar puntos, bloquea a tus rivales y conviértete en el ganador.',
@@ -293,7 +293,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Love Letter',
-    asin: 'B00J57VZ88',
+    asin: 'B0DQVFH25B',
     title: 'Love Letter - Juego de Cartas',
     description:
       'Z-Man Games, Love Letter, Juego de conocedores, Juego de Cartas, 2-6 Jugadores, a Partir de 10 años, 15 Minutos. En el rápido juego de cartas Love Letter compite por el favor de la princesa que busca la pareja perfecta y confidente para su tiempo como regente del país. Con los efectos de tus cartas jugadas, intentas ganar información sobre las cartas de mano de tus compañeros o asegurarte de que se eliminen. Al final, el jugador con la carta más alta gana o el jugador que aún no se ha eliminado. Juego rápido y fácil, perfecto para jugadores de todas las edades. En la bolsa de tela con cordón es fácil de transportar y también se puede jugar de viaje y al aire libre.',
@@ -315,7 +315,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'The Resistance',
-    asin: 'B0049KN5Y8',
+    asin: 'B008EJT72G',
     title: 'La Resistencia - Juego de Mesa',
     description:
       'Devir - La Resistencia, Juego de Mesa con Amigos, 12 años (BGHRESI). Juego de identidades secretas, deducción y engaño con gran interacción. Incluye una expansión: "la trama se complica". Duración aproximada de la partida 30 minutos. Los jugadores son miembros de la resistencia. Idioma principal: español.',
@@ -337,7 +337,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Mysterium',
-    asin: 'B00VQ3T7O0',
+    asin: 'B0FN8RGJ9M',
     title: 'Mysterium - Juego de Mesa',
     description:
       "Asmodee Mysterium, Juego de Mesa Premiado de Misterio y Cooperativo, A Partir de 10 Años, De 2 a 7 Jugadores, 42 Minutos por Partida, En Español y Portugués. JUEGO DE INVESTIGACIÓN PARANORMAL: Mysterium es un juego de mesa de investigación y ambientación que te transporta a una mansión encantada. Como médiums, debes interpretar las pistas enviadas por el fantasma y reconstruir los hechos del crimen para desvelar el misterio. UN JUEGO COOPERATIVO ÚNICO E INMERSIVO: Mysterium es un juego tématico asimétrico en el que los jugadores deben cooperar, pero tienen diferentes niveles de conocimiento. Un jugador interpreta al fantasma, mientras que todos los demás encarnan a los médiums. TODOS PIERDEN O TODOS GANAN: Comunicad y compartid vuestras intuiciones para interpretar las cartas de visión y descubrid quién es el asesino, el lugar del crimen y el arma utilizada. Todos pierden o todos ganan este juego. Los jugadores están unidos por un mismo objetivo: descubrir la verdad sobre la muerte del fantasma que acecha la mansión y darle paz. UN JUEGO INFINITO Y ESCENARIOS VARIADOS: Este juego de mesa ofrece muchas combinaciones posibles para el asesino, el lugar del crimen y el arma, lo que garantiza una gran variedad de partidas. Cada investigación es única y te permite poner a prueba tus habilidades psíquicas en cada ocasión. UNA EXPERIENCIA DE JUEGO EMOCIONANTE: Ganador del As d'Or 2016 como Mejor Juego del Año, Mysterium ofrece una aventura inmersiva en la que la tensión aumenta con cada turno. Accesible y cautivador, este juego cooperativo de deducción es perfecto para veladas entre amigos o familiares, ¡donde la colaboración y la intuición serán tus mejores aliados!",
@@ -359,7 +359,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Patchwork',
-    asin: 'B00VQ3T7O0',
+    asin: 'B0FN8MF4J7',
     title: 'Patchwork - Juego de Mesa para 2',
     description:
       'Asmodee Patchwork, Juego de Mesa De Estrategia y Puzzle, A Partir de 8 Años, para 2 Jugadores, 30 Minutos por Partida, Español. 1 Elige un Parche. Los Parches requieren tiempo y Botones, pero también proporcionan beneficios. 2 Coloca el Parche en tu Colcha. 3 Optimiza el tiempo disponible y conserva todos los Botones que puedas para ganar la partida. DIVERSIÓN PARA TODAS LAS EDADES: óptimo para mayores de 8 años, Patchwork es un fantástico juego al estilo puzzle que encaja fácilmente en cualquier colección como un juego rápido y divertido. DISEÑADO POR UWE ROSENBERG: Del renombrado diseñador de muchos juegos populares, Patchwork ofrece reglas sencillas con una profunda estrategia en tan solo de 30 minutos de partida.',
@@ -381,7 +381,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Terraforming Mars',
-    asin: 'B01NBNJNBS',
+    asin: 'B086LJPRRY',
     title: 'Terraforming Mars - Juego de Mesa',
     description:
       'Stronghold Games Terraforming Mars - Juego de mesa para 2 a 5 jugadores, tableros y cartas independientes (SG-6005). Compite por diferentes hitos y premios que valen muchos VPS más de 200 proyectos diferentes para completar de 1 a 5 jugadores a partir de 12 años. Incluye: 1 folleto de reglas, 5 alfombrillas de ingresos, 17 tarjetas de corporación, 208 tarjetas de proyecto, 8 tarjetas de referencia, 200 marcadores de jugador en 5 colores (rojo, azul, amarillo, verde y negro) 200 marcadores de recursos en 3 denominaciones, bronce (1) plata (5) oro (10) 3 marcadores de parámetros globales, temperatura nivel de oxígeno generaciones (para variante individual) 9 Azulejos del océano 60 Greenery/City Tiles 11 azulejos especiales 1 ficha para el primer jugador.',
@@ -403,7 +403,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Everdell',
-    asin: 'B07B7K1QZ5',
+    asin: 'B0792JY6G4',
     title: 'Everdell - Juego de Mesa (2ª Edición)',
     description:
       'Starling Games, Everdell 2nd Edition, Ages 10+, 1-4 Players, 40-80 Minute Playing Time. Desde Everfrost hasta Bellsong, han pasado muchos años pacíficos en Everdell, pero ha llegado el momento de que se establezcan nuevos territorios y se establezcan nuevas ciudades. Hay edificios para construir, personajes animados para conocer, eventos para organizar: tendrás un año ajetreado por delante. El sol brillará más en tu ciudad antes de que salga la luna de invierno. Everdell es un juego de colocación de trabajadores aerodinámico que cuenta con un mundo detallado realizado a través de impresionantes obras de arte. Utilizando una mecánica de construcción de mesas, los jugadores trabajarán para construir una ciudad de criaturas y construcciones. Everdell es fácil de aprender, pero ofrece una profundidad estratégica satisfactoria y una infinita rejugabilidad.',
@@ -425,7 +425,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'The Crew',
-    asin: 'B07XJ8QZ5H',
+    asin: 'B08CKZVY3X',
     title: 'La Tripulación (The Crew) - En Busca del Noveno Planeta',
     description:
       'Devir - La Tripulación (The Crew) : En Busca del Noveno Planeta, Juego de Mesa Cooperativo, Juego de Cartas, Juego Divertido y Ingenioso con Amigos (BGTRIPSP). Cooperativo puro, sin efecto líder. Sistema de juego tradicional, basado en los juegos clásicos de bazas. Cada partida es un reto superior a la anterior. Nominado al Kennerspiel des Jahres 2020 (Juego Experto del Año). Mecánicas: Gestión de la mano; juego de bazas; cooperativo.',
@@ -447,7 +447,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Cascadia',
-    asin: 'B09HJ8QZ5H',
+    asin: 'B0D2JJM3XV',
     title: 'Cascadia - En el corazón de la Naturaleza',
     description:
       'Kosmos 682590 Cascadia - En el corazón de la Naturaleza, Juego del año 2022, Juego de Mesa con Elementos de Madera, Juego Familiar para 1-4 Personas a Partir de 10 años, Juego de Mesa. Ganador del Spiel des Jahres 2022. Juego de colocación de losetas con elementos de madera que combina estrategia y belleza natural.',
@@ -469,7 +469,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Quacks of Quedlinburg',
-    asin: 'B07HJ8QZ5H',
+    asin: 'B07KNH77DC',
     title: 'The Quacks of Quedlinburg - Juego de Mesa',
     description:
       'Quacks of Quedlinburg Board Game. Juegos con construcción de mazos, Juegos de tipo empujar su suerte. Juego familiar de construcción de mazos donde los jugadores preparan pociones arriesgándose a que exploten. Cada ronda, los jugadores sacan ingredientes de su bolsa para añadirlos a su olla, pero deben tener cuidado de no añadir demasiadas bombas de cereza blancas o su olla explotará.',
@@ -491,7 +491,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Agricola',
-    asin: 'B001HJ8QZ5',
+    asin: 'B097QHRVKL',
     title: 'Agricola - Juego de Mesa de Estrategia Ganador de Varios Premios',
     description:
       'EDICIÓN REVISADA: ¡La edición revisada de un juego de estrategia de fama mundial! LA TRAMA: Estamos en Europa Central, en el año 1670 d. C. Por fin ha desaparecido la plaga que llevaba siglos asolando la región, y el mundo civilizado vuelve a ponerse en marcha. OBJETIVO: Hay que labrar y sembrar los campos para recolectar los cultivos. La dieta básica se compone de gachas, pan y hortalizas, pero tras años de hambruna la carne empieza a ser cada vez más frecuente. CÓMO GANAR: Al final de la partida, el jugador más próspero será el ganador. Curiosamente, los animales que no te hayas comido contribuirán a tu fortuna. JUGADORES: De 1 a 4 jugadores, a partir de 12 años de edad.',
@@ -513,7 +513,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Puerto Rico',
-    asin: 'B000HJ8QZ5',
+    asin: 'B0B2F272SK',
     title: 'Puerto Rico 1897 - Juego de Mesa de Estrategia Inmersiva',
     description:
       'El año es 1897 d.C. Puerto Rico ha perdido los últimos restos del colonialismo y busca remodelarse para el mundo moderno. Como agricultor puertorriqueño independiente y terrateniente en esta nueva era, competirás con otros agricultores locales para contratar trabajadores, cultivar, vender y comerciar cultivos valiosos, así como construir infraestructura vital de la ciudad. ¿Acumularás más riqueza y prestigio que tus oponentes y te convertirás en el agricultor más próspero de la tierra? Este juego es adecuado para 2-5 jugadores, a partir de 12 años. Tiempo de juego: 90-120 minutos. Instrucciones claras: instrucciones de alta calidad, fáciles de entender que hacen que sea fácil empezar a jugar de inmediato. Gran valor de reproducción: para una experiencia de juego verdaderamente épica, todas las partes de la serie de juegos de construcción de mazos más vendida se pueden combinar.',
@@ -535,7 +535,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Power Grid',
-    asin: 'B000HJ8QZ6',
+    asin: 'B07PGHSKXR',
     title: 'Alta Tensión Reenergizado',
     description:
       'Considerado uno de los mejores juegos de tablero de todos los tiempos creado por el reconocido autor alemán Friedemann Friese. En esta versión de Alta Tensión se incluyen pequeños cambios y mejoras en la experiencia de juego. Un juego de 2-6 jugadores. Tiempo estimado de partida: 90-120 minutos. Juego de tablero y estrategia.',
@@ -557,7 +557,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Gloomhaven',
-    asin: 'B01NBNJNBT',
+    asin: 'B07ZL47469',
     title: 'Gloomhaven - Juego de Figuras',
     description:
       'Gloomhaven es un buceo escénarítico sin precedentes. Este dungeon-crawler en un mundo completo de fantasía ofrece 95 escenarios, más de 1500 cartas, 17 clases de personaje, múltiples opciones acompañadas de un sistema evolutivo, que hacen de cada campaña de Gloomhaven una experiencia única, una verdadera saga. Encarna un grupo de aventureros mercenarios. Cada una caracterizada por habilidades específicas y también por las razones que la han llevado a aventurarse en esta esquina perdida. Los jugadores tendrán que entrarse para enterrar las amenazas tapizadas en el fondo de donjones o ruinas olvidadas gracias a un innovador sistema de cartas que permite determinar sus acciones y el orden de juego. De este modo, ganarán experiencia y butina, descubrirán nuevos lugares para explorar y desarrollar una historia llena de rebotes y eventos alimentados por las decisiones de los jugadores. Empleado y aducido en todo el mundo, por una comunidad que crece constantemente, Gloomhaven es un juego excepcional, en más de un título: material abundante y de calidad, aventuras ricas y numerosas, una vida útil y una rejugabilidad nunca vista. Gloomhaven es el número 1 de BoardGameGeek desde hace varios años.',
@@ -580,7 +580,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: 'Hanabi',
-    asin: 'B00HJ8QZ5H',
+    asin: 'B089KSZ1D4',
     title: 'Hanabi - Juego de Cartas Cooperativo',
     description:
       'Cocktail Games - Hanabi es un sorprendente, increíble e innovador reto del laureado Antoine Bauza. En este juego cooperativo único, los jugadores trabajan codo con codo para crear un magnífico espectáculo pirotécnico. Sin embargo todos ellos tendrán que sujetar sus cartas al revés, ya que la pólvora, las mechas y los cohetes se han mezclado. Nadie consigue ver con tanto humo qué es lo que está manipulando, así que tendrás que dar a tus compañeros información de vital importancia. Incluye 54 cartas y 11 marcadores. De 2 a 5 jugadores, a partir de 8 años de edad, 25 minutos por partida.',
@@ -602,7 +602,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Sherlock Holmes',
-    asin: 'B079V9RQYC',
+    asin: 'B079Z8X5PY',
     title: 'Sherlock Holmes: Jack el Destripador y Aventuras en el West End',
     description:
       'Asmodee Space Cowboys - Sherlock Holmes es un juego cooperativo y de investigación donde tendrás que aclarar 10 casos en Londres. 4 de ellos en el distrito de Whitechapel, donde han asesinado a varias mujeres en el caso de Jack el Destripador; los otros 6 son en el distrito de West End y tienen en jaque a la policía Scotland Yard. Los jugadores harán todo lo posible para esclarecer los misterios, preguntando a los sospechosos, mirando periódicos y buscando en las calles algunas pistas. Podrás comparar tus dotes de detective con el maestro Sherlock Holmes. Incluye 2 planos (Londres y Whitechapel), 10 cuadernos de casos, 10 periódicos, 1 guía de Londres y un manual de instrucciones. De 1 a 8 jugadores, duración 90 minutos, a partir de 12 años.',
@@ -624,7 +624,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Dead of Winter',
-    asin: 'B00A7HD40E',
+    asin: 'B00HFKITJC',
     title: 'Dead of Winter: A Crossroads Game',
     description:
       'Plaid Hat Games / Fantasy Flight Games - Dead of Winter: A Crossroads Game pone de 2 a 5 jugadores en una pequeña colonia debilitada de sobrevivientes en un mundo donde la mayoría de la humanidad está muerta o enferma, monstruos que anhelan la carne. Cada jugador lidera una facción de sobrevivientes con docenas de personajes diferentes en el juego. Es un juego de supervivencia psicológica meta-cooperativo: los jugadores deben trabajar juntos hacia una condición de victoria común, pero para ganar cada jugador también debe completar su propio objetivo secreto personal. Este objetivo secreto puede incluir un traidor que busca sabotear la misión. Incluye cartas Crossroads que crean una experiencia narrativa inmersiva. De 2 a 5 jugadores, tiempo de reproducción de 45 a 210 minutos, a partir de 14 años.',
@@ -646,7 +646,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Scythe',
-    asin: 'B01IPUGYK6',
+    asin: 'B01MXL52X2',
     title: 'Scythe - Juego de Mesa de Estrategia',
     description:
       'Maldito Games - Scythe es un juego de tablero de estrategia militar ambientado en una historia alternativa de los años 1920. Los jugadores representan a distintas naciones en un mundo donde la Primera Guerra Mundial ha terminado y cada facción compite por el control del territorio y los recursos en la Europa del Este. Combina mecánicas de control de área, gestión de recursos, construcción de motor económico y combate asimétrico. Cada facción tiene habilidades únicas y diferentes caminos hacia la victoria. El juego destaca por su profundidad estratégica, su arte impresionante y sus miniaturas de mechs detalladas. De 1 a 5 jugadores, tiempo estimado de juego 90-120 minutos, a partir de 14 años.',
@@ -668,7 +668,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Harmonies',
-    asin: 'B0D8KQHGY7',
+    asin: 'B0CZXRBVHS',
     title: 'Harmonies - Juego de Mesa de Estrategia para Familias',
     description:
       'Libellud / Asmodee - Harmonies es un juego innovador donde utilizas fichas de colores para diseñar paisajes únicos y atraer animales, mezclando estrategia y arte en cada partida. Crea hábitats para animales y ecosistemas vibrantes. El juego ofrece mecánicas variadas con modo solitario, tableros reversibles y cartas de Espíritus de la Naturaleza, asegurando una experiencia rica y diversa. Destaca por sus hermosas ilustraciones de Maëva Da Silva y componentes de alta calidad que hacen de cada partida una obra de arte. Fomenta la reflexión sobre el equilibrio natural y estimula la imaginación. Accesible para niños desde 10 años, promueve el aprendizaje estratégico y momentos de calidad en familia o con amigos. De 1 a 4 jugadores, 30 minutos por partida, a partir de 10 años.',
@@ -690,7 +690,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Gloomhaven Jaws of the Lion',
-    asin: 'B08HJ8QZ5H',
+    asin: 'B09QSBTLKM',
     title:
       'Gloomhaven Fauces del león - Juego de Mesa Cooperativo de Aventuras',
     description:
@@ -713,7 +713,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Terraforming Mars Ares Expedition',
-    asin: 'B09HJ8QZ5H',
+    asin: 'B08QY2YYNH',
     title:
       'Terraforming Mars Ares Expedition Card Game - Edición Coleccionista',
     price: '47.25€',
@@ -734,7 +734,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'The Mind',
-    asin: 'B07HJ8QZ5K',
+    asin: 'B07DQ66712',
     title: 'The Mind - con el Solo Ayuda de la Mente',
     description:
       'The Mind es más que un simple juego de cartas: es un experimento de telepatía. En The Mind se gana y se pierde todos juntos: si el equipo logra completar con éxito todos los niveles, gana la victoria. Si en cambio pierde la última vida, ha sido derrotada. Perfecto para jugar con tu pareja o con un pequeño grupo de amigos bien establecido: después de todo, estar en la misma longitud de onda no es para todos. Con la ayuda de la mente, The Mind te hará descubrir la experiencia de equipo más brillante que puedas vivir. Finalista del premio Spiel des Jahres 2018.',
@@ -756,7 +756,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Just One',
-    asin: 'B07HJ8QZ5L',
+    asin: 'B0FN8RF9C1',
     title: 'Just One - Juego para Fiestas Cooperativo',
     description:
       'EXPERIENCIA DE JUEGO COOPERATIVA: Just One es un juego de mesa cooperativo en el que los jugadores trabajan juntos para que otro jugador adivine la palabra. La comunicación clara y creativa es esencial para sumar puntos. JUEGO SENCILLO Y ACCESIBLE: Las reglas de Just One son fáciles de entender y el juego se puede preparar rápidamente. Esto lo convierte en una opción ideal para jugadores de todos los niveles, ya sean principiantes o experimentados. DESAFÍA TU CREATIVIDAD: El juego de cartas Just One te reta a encontrar una palabra que los demás jugadores puedan adivinar. Pero cuidado, hay una regla: ¡solo puedes dar una pista! IDEAL PARA FAMILIAS Y GRUPOS DE AMIGOS: Just One es un divertido juego de mesa que se puede jugar en familia o con amigos. Con partidas de unos 20 minutos, es ideal para una tarde de diversión. REJUGABILIDAD INFINITA: Just One ofrece 550 palabras diferentes, para una experiencia de juego variada en cada partida. Este juego cautivador pondrá a prueba tu espíritu de equipo y tu creatividad.',
@@ -778,7 +778,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'The World Game',
-    asin: 'B08HJ8QZ5W',
+    asin: 'B09Q665R2F',
     title: 'The World Game - Juego de Cartas de Geografía',
     description:
       'Completo Juego de Cartas de Geografía - Incluye los 194 países y un mapa del mundo. Puede ser usado como tarjetas didácticas o de memoria. La información de los países es actualizada frecuentemente. Divertido Juego Familiar - Encuentra el dato más potente sobre el país y gana. Ejercita tu memoria y tu cerebro mientras juegas. Para Niños y Adultos - Para todas las etapas de aprendizaje. Uno de los mejores juegos de mesa educativos para niños de 7 años en adelante. Gran idea de regalo de cumpleaños/Navidad para niños y niñas adolescentes. Banderas, Capitales y Ubicación - Señala el país en el mapa, reconoce la bandera o nombra la capital. Un galardonado juguete de aprendizaje sobre el mundo. Divertido y Educativo - Cuanto más juegas, más aprendes. Llévatelo si vas de viaje o en coche. Para 2-6 jugadores. Versión española.',
@@ -822,7 +822,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Interferencias',
-    asin: 'B0C816CSRW',
+    asin: 'B08GKXN59R',
     title: 'Interferencias - Juego de Mesa de Dibujo',
     description:
       'JUEGO DE MESA: ¡Risas garantizadas! ¡Sustituye palabras por dibujos con Interferencias! ¡Diversión asegurada! Esquissé es un juego de mesa con el que seguro que sumarás puntos, pero sobre todo te garantizará muchas risas y momentos divertidos con la familia y los amigos. Te sorprenderá ver cómo los dibujos se transforman y evolucionan a lo largo de las rondas, creando situaciones alocadas e imprevisibles. UN DIVERTIDO JUEGO DE DIBUJO: Interferencias es un divertidísimo juego de mesa que pondrá a prueba tus habilidades de dibujo. El principio es sencillo: a un jugador se le da una palabra para que la adivine, tiene que dibujarla en un tiempo limitado y luego pasar su dibujo al siguiente jugador, que tiene que adivinarla dibujando a su vez. El dibujo original se pasa de un jugador a otro hasta que se devuelve a su creador. Con todos los malentendidos y dibujos fallidos, ¡te divertirás mucho! DESARROLLA LA LÓGICA Y LA COORDINACIÓN: Este divertido juego de mesa estimula la lógica y la coordinación de los niños. JUEGO MARAVILLOSO Y ESTRATÉGICO: El juego de mesa Interferencias combina hábilmente el dibujo, la comunicación y la deducción. Sé rápido, preciso e imaginativo para conseguir que tus compañeros adivinen correctamente. MILES DE PALABRAS PARA DIBUJAR: Y expresiones para adivinar, cada juego es único y lleno de sorpresas.',
@@ -844,7 +844,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Skull',
-    asin: 'B00HJ8QZ5O',
+    asin: 'B0D3HT72MV',
     title: 'Skull - Juego de Mesa de Farol y Riesgo',
     description:
       "JUEGO RÁPIDO: Sumérgete en el emocionante mundo del farol y el riesgo con Skull. ¡Coloca tus discos uno a uno o lanza un desafío! ¿Quién se atreverá a subir la apuesta y dar la vuelta al mayor número de discos con la cara visible, esperando no encontrarse con una calavera? PARTY GAME: Este juego de mesa, elegido mejor juego del año en Francia con un As d'Or en 2011, vuelve en una versión mejorada con reglas revisadas para una experiencia aún más cautivadora y llena de sorpresas. JUEGO PARA GRUPOS DE AMIGOS: Tanto si eres un aficionado a los juegos de mesa como si eres principiante, Skull es perfecto para animar tus noches con amigos. Con partidas de entre 15 y 45 minutos, este juego de farol promete momentos de diversión y convivencia inolvidables. ESTRATEGIA Y TENSIÓN: Participa en emocionantes retos de engaño y pon a prueba tu audacia con Skull. Cada decisión cuenta en este juego en el que la tensión aumenta en cada ronda, ofreciendo una experiencia de juego inmersiva y cautivadora. DINAMISMO E INTERACCIÓN: Disfruta de una intensa interacción entre los jugadores mientras te enfrentas a diferentes retos. Con giros impredecibles y cambios de situación en cada ronda, este juego de mesa de retos y faroles te mantendrá entretenido.",
@@ -866,7 +866,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Cockroach Poker',
-    asin: 'B00HJ8QZ5P',
+    asin: 'B00BBYDARY',
     title: 'Polilla Tramposa - Juego de Cartas',
     description:
       'Temática: juegos de cartas. El juego consiste en quedarse sin cartas, para ello iremos echando una carta con un número inmediatamente superior o inferior a la que hay en la mesa. Edad mínima recomendada: 84 meses. Ganador del prestigioso "Deutscher Spiele preis Best Children\'s Game" 2012. Para ganar has de hacer trampas. Duración aproximada de la partida 15-25 min.',
@@ -889,7 +889,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: '6 Nimmt',
-    asin: 'B00HJ8QZ5R',
+    asin: 'B0CT5V732P',
     title: 'Toma 6 - Juego de Cartas de Estrategia y Azar',
     description:
       '¡NO PONGAS LA SEXTA CARTA! - En Toma 6, tu misión es evitar ser el jugador que ponga la sexta carta en una fila, porque te llevaras las cinco anteriores. Cuantas más cartas acumules, más puntos negativos tendrás, así que ¡elige bien cada movimiento para evitar los bueyes! ¿CÓMO SE JUEGA? - Los jugadores eligen una carta de su mano, que bajan a la mesa. Las cartas por orden de menor a mayor se colocarán en una de las cuatro filas. La carta debe seguir el orden numérico, pero si eres quien coloca la sexta carta, tendrás que llevarte todas las anteriores de esa fila, sumando puntos negativos. Es un juego de estrategia, donde los riesgos y la previsión se entrelazan para crear momentos emocionantes. ¿QUÉ INCLUYE? - El juego incluye 104 cartas numeradas del 1 al 104, con símbolos de bueyes que indican cuántos puntos negativos tienen las cartas. Las reglas son fáciles de entender, lo que hace que el juego sea accesible para jugadores de todas las edades, pero con suficiente profundidad para ser un reto divertido. ESTRATEGIA Y DIVERSIÓN EN CADA PARTIDA - Toma 6 es un juego que equilibra estrategia y azar. Saber cuándo y qué cartas jugar tus cartas es clave para evitar acumular puntos negativos. Cada partida es diferente, ya que las decisiones de los demás jugadores influyen directamente en tus jugadas. ¡Asegúrate de evitar ser el que toma la sexta carta!',
@@ -911,7 +911,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Kingdomino',
-    asin: 'B06HJ8QZ5H',
+    asin: 'B01N3A4070',
     title: 'Kingdomino - Juego de Mesa',
     description:
       'Juego de estrategia para niños mayores de 8 años. Permite un mínimo de 2 e un máximo de 4 jugadores. Contiene 4 castillos 3D y 48 dominós. También incluye 8 fichas.',
@@ -933,7 +933,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Queendomino',
-    asin: 'B07HJ8QZ5S',
+    asin: 'B075JF38F6',
     title: 'Queendomino - Juego de Mesa',
     description:
       'Queendomino es una expansión y secuela independiente del juego de Spiel des Jahres 2017 Kingdomino. Utiliza la misma variación divertida en dominó que Kingdomino y se puede utilizar junto con Kingdomino. Eres un Señor que busca nuevas tierras para expandir tu reino. Nuevos territorios, edificios, impuestos, la Reina y el Dragón añaden un nivel adicional de complejidad más allá de Kingdomino. Queendomino es adecuado para 2-4 jugadores a partir de 8 años con un tiempo de juego de alrededor de 25 minutos. Adecuado para 2-6 jugadores si se utiliza junto con Kingdomino.',
@@ -956,7 +956,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: 'Sagrada Artesanos',
-    asin: 'BGSAGARSP',
+    asin: 'B0CYM12MMH',
     title: 'Sagrada Artesanos - Juego de Mesa Legacy',
     description:
       'La experiencia definitiva para los fans de Sagrada. Una campaña Legacy en la que iremos incorporando elementos óptimos a cada partida. Basado en uno de los juegos familiares de los últimos años cuya inspiración fueron los vitrales de la Sagrada Familia. MECÁNICAS: Bonus final de partida, Colección, Construcción de patrones.',
@@ -978,7 +978,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Parks',
-    asin: 'B07HJ8QZ5V',
+    asin: 'B0F94LKL8P',
     title: 'Parques (2ª edición) - Juego de Mesa',
     description:
       'Descubre los parques nacionales de Estados Unidos: crea recuerdos duraderos en este juego de mesa inmersivo. Camina por un nuevo sendero escénico cada temporada mientras te encuentras con las montañas, bosques, vida silvestre, clima y características únicas de 45 parques nacionales de Estados Unidos. Parques para todos: este acogedor y relajante juego de 1 a 5 jugadores trae la majestuosidad de la naturaleza y el aire libre a tu familia en un tiempo de juego de 30 a 60 minutos. Divertido y educativo para niños y adultos, adolescentes y amigos, abuelos y niños. Hermosa obra de arte de la serie FIFTY-NINE PARKS: ve nuevos lugares cada noche de juego con impresionantes ilustraciones de calidad de póster y gráficos dibujados a mano en tarjetas, tableros de juego e instrucciones fáciles de seguir. Piezas de madera de alta calidad: componentes personalizados de origen sostenible representan tus experiencias en el sendero. Utilízalos para llenar tu cantina, obtener equipo, tomar fotos y visitar parques. Compite con otros jugadores para obtener recursos en cada sitio. Organización de caja integrada para una fácil reproducción: bandejas, insertos y embalaje personalizados hacen que sea fácil llevar los parques a la mesa.',
@@ -1000,7 +1000,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Roll for the Galaxy',
-    asin: 'B00HJ8QZ5X',
+    asin: 'B00OYUZRIW',
     title: 'Roll for the Galaxy - Juego de Dados',
     description:
       'Construye imperios en el espacio - ¡con dados! Juego de dados The Race for the Galaxy. A partir de 14 años. De 2 a 5 jugadores. Tiempo de reproducción de 45 minutos.',
@@ -1022,7 +1022,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Concordia',
-    asin: 'B00HJ8QZ5Z',
+    asin: 'B00JUOKBTC',
     title: 'Concordia - Juego de Mesa',
     description:
       'Un desafío para la supremacía en el mundo romano. Juego de mesa para 2 a 5 jugadores. Un brillante y original juego de estrategia.',
@@ -1044,7 +1044,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Great Western Trail Nueva Zelanda',
-    asin: 'B0GWTNZ001',
+    asin: 'B0DBJBNDFQ',
     title: 'Great Western Trail: Edición Nueva Zelanda - Juego de Mesa',
     description:
       '¡Conviértete en ganadero! Cuida de tu rebaño de ovejas en las vastas tierras de Nueva Zelanda a principios del siglo XX. Tablero de rutas marítimas: Explora diversos caminos y desbloquea beneficios con tu barco en el mapa marino. Nuevas cartas: Descubre cartas que añaden profundidad y enriquecen la experiencia de construcción de mazos. Modo solitario: Enfréntate al desafío de Sarah en el modo de un solo jugador. Granja familiar: Logra que tu granja prospere y se adapte a los retos que se avecinan.',
@@ -1066,7 +1066,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Brass Birmingham',
-    asin: 'B07HJ8QZ61',
+    asin: '1988884047',
     title: 'Brass Birmingham - Juego de Mesa de Estrategia',
     description:
       "AWARD-WINNING DESIGN: Critically acclaimed and Winner of multiple Game of the Year Awards, including the #1 Board Game of All-Time on BoardGameGeek. THEMATIC GAMEPLAY: Players take on the role of competing entrepreneurs in Birmingham and its surrounding areas during England's Industrial Revolution in 1770 - 1870. HIGHLY STRATEGIC: Players must develop, build, and establish industries and networks to best exploit low or high market demands. Effective planning is integral to each player's overall success, as decisions can have long-term effects, impacting the actions that are available to them on later turns. BALANCED RULESET: The rules in Brass: Birmingham have been tweaked to improve the overall balance for all player counts.",
@@ -1088,7 +1088,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Ark Nova',
-    asin: 'B09NQKXPLV',
+    asin: 'B09L6FCP9S',
     title: 'Ark Nova - Juego de Mesa (Inglés)',
     description:
       'Feuerland Spiele Ark Nova. En Ark Nova, planificarás y diseñarás un zoológico moderno y científicamente gestionado. Con el objetivo final de poseer el establecimiento zoológico más exitoso, construirás recintos, acomodarás animales y apoyarás proyectos de conservación en todo el mundo. Especialistas y edificios únicos te ayudarán a lograr este objetivo. En el corazón del Ark Nova hay 255 tarjetas con animales, especialistas, recintos únicos y proyectos de conservación. Juego eurogame de construcción de motores, 1-4 jugadores, a partir de 14 años, 90-150 minutos.',
@@ -1109,7 +1109,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Dune: Imperium',
-    asin: 'B0CQYSH9ZK',
+    asin: 'B0CQZB5ZQC',
     title: 'Dune: Imperium – Uprising (Alemán)',
     description:
       'Asmodee Dire Wolf Digital Dune: Imperium – Uprising. La expansión Uprising complementa tu juego básico Dune: Imperio con un modo de equipo, contratos importantes, gusanos de arena y el camino de los Fremen. Juego competitivo de estrategia ambientado en el universo Dune: eres un líder de una de las Grandes Casas del Landsraad luchando por el recurso Spice. Compatible con todas las expansiones lanzadas y combinable con el juego básico. Géneros: Control de alcance, Creación de acciones, Rol. 1-6 jugadores, a partir de 13 años, 60-120 minutos.',
@@ -1130,7 +1130,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Gaia Project',
-    asin: 'B075NQJH6B',
+    asin: 'B076PQRFZ4',
     title: 'Gaia Project - A Terra Mystica Game (Español)',
     description:
       'Z-Man Games - Gaia Project, sucesor de Terra Mystica. Juego de mesa de colonización galáctica para 1-4 jugadores. Toma el mando de 14 facciones, cada una con habilidades únicas y necesidades ambientales propias. Incluye 10 azulejos modulares del sector espacial para crear una nueva galaxia en cada partida. Cuenta con modo en solitario. Eurogame de estrategia avanzada, 60-150 minutos.',
@@ -1151,7 +1151,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Spirit Island',
-    asin: 'B06XXH2C3K',
+    asin: 'B01MUHP51S',
     title: 'Spirit Island Core - Juego de Mesa (Inglés)',
     description:
       'Greater Than Games Spirit Island Core. Juego cooperativo de defensa de la isla: tú y tus amigos trabajáis juntos para luchar contra los invasores colonizadores. Cada espíritu tiene un tema propio que refleja sus habilidades especiales. Incluye adversarios y reglas para juego en solitario. Dificultad variable: de bajo a alto, hay un espíritu para cada nivel. 1-4 jugadores, estrategia cooperativa, alta rejugabilidad.',
@@ -1172,7 +1172,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Twilight Imperium',
-    asin: 'B00HJ8QZ62',
+    asin: 'B07M9BP7D8',
     title: 'Twilight Imperium 4ª Edición - Juego de Mesa de Estrategia Épica',
     description:
       'En los días posteriores a las Guerras del Crepúsculo, las Grandes Razas del antiguo Imperio Lazax se retiraron a sus respectivos mundos de origen, durante un periodo de frágil tranquilidad. Ahora la galaxia se agita de nuevo, y las grandes razas están de nuevo lanzándose más allá de sus fronteras hacia las regiones más recónditas del espacio. Mecatol Rex, la joya de la civilización galáctica, espera al osado capaz de ceñirse el manto de Emperador. ¿Quién podrá reclamar el trono? Ya sea mediante la pura dominación militar o la inteligente manipulación del Consejo Galáctico, las Grandes Razas se preparan para el amanecer de una nueva era.',
@@ -1194,7 +1194,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Root',
-    asin: 'B07HJ8QZ63',
+    asin: 'B07VL5RP8H',
     title: 'Root - Juego de Mesa de Estrategia y Batallas',
     description:
       'BATALLA ÉPICA POR EL BOSQUE: Disfruta de partidas únicas en Root, un juego de aventura y lucha asimétrico en el que cada jugador representa una facción con reglas distintas. Conquista territorios y domina el bosque con enfrentamientos estratégicos. DEFIENDE EL BOSQUE DE LA CODICIA DEL MARQUESADO: En Root juego de mesa, enfréntate al Marquesado, que ha tomado el control del bosque para explotarlo. Únete a la resistencia, desafía su poder y lucha por liberar la naturaleza. FORJA ALIANZAS CON CRIATURAS DEL BOSQUE: Une fuerzas con las criaturas del bosque para fortalecer recursos y desafiar el dominio del Marquesado. Colabora y planifica para recuperar el control y devolver el equilibrio a la naturaleza. MUÉVETE CON ASTUCIA CON EL VAGABUNDO ERRANTE: Los vagabundos errantes exploran los peligrosos caminos del bosque y se unen a la alianza. Su astucia y habilidad pueden cambiar el rumbo de la batalla en momentos decisivos y obtener ventaja. Participa en una lucha donde cada movimiento cuenta. Estrategia, alianzas y control territorial decidirán qué grupo echará raíces y gobernará el bosque.',
@@ -1217,7 +1217,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: 'Alhambra',
-    asin: 'B000HJ8QZ6',
+    asin: 'B08H1TLZSQ',
     title: 'Alhambra - Juego de Mesa de Construcción',
     description:
       'Devir - Alhambra es un juego de mesa de construcción y estrategia ganador del prestigioso premio Spiel des Jahres 2003. Los jugadores construyen su propia Alhambra utilizando diferentes divisas para comprar y colocar edificios estratégicamente. La mecánica es muy intuitiva y la variabilidad en cada partida añade un elemento estratégico intrigante. Obtienes puntos por la colocación de los edificios, lo que recompensa tu habilidad para planificar y expandir de manera eficiente. La representación visual de las cartas y edificios captura fielmente la belleza de la Alhambra histórica. Recomendable para iniciarse en el mundillo de los juegos de mesa modernos. De 2 a 6 jugadores, a partir de 8 años, 45-60 minutos.',
@@ -1239,7 +1239,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Stone Age',
-    asin: 'B001HJ8QZ6',
+    asin: 'B00XJD8M1O',
     title: 'Stone Age - Juego de Tablero (Reedición)',
     description:
       'Revive la edad de piedra en este juego de estrategia. Tendrás que gestionar los recursos del hombre primitivo para hacer su vida más agradable. Juego ideal para la gente que está empezando en juegos de mesa: poca preparación, fácil de entender, y muy bonita la puesta en mesa. Excelente estrategia y toma de decisiones con una mecánica sencilla. Apenas cuesta coger la mecánica, aunque no se tenga experiencia en juegos de mesa. Las partidas no se hacen demasiado largas, y no suelen durar más de 1h. Materiales de muy buena calidad y setup rápido. De 2 a 4 jugadores, 60-90 minutos.',
@@ -1262,7 +1262,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: 'My Island',
-    asin: 'B0CQXWN7V3',
+    asin: 'B0CTMNHC2F',
     title: 'My Island - Juego de Mesa Legacy',
     description:
       'Devir - My Island es la continuación autojugable del exitoso juego de mesa My City, creado por Reiner Knizia. Después de un largo viaje has llegado a una isla misteriosa. Construyes las primeras casas, creas campos y caminos a través de la jungla y avanzas cada vez más hacia el interior. Es una campaña de 24 episodios de media hora de duración en un juego de mesa legacy donde cada decisión que tomes afecta al resto de partidas. Una vuelta de tuerca que profundiza en las mecánicas de My City, forjando la historia de tu isla a través de 24 partidas únicas. Mecánicas de Legacy, papel y lápiz, y tirar dados. De 2 a 4 jugadores, 30 minutos por episodio, a partir de 10 años.',
@@ -1284,7 +1284,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Colt Express',
-    asin: 'B00RXDTOZW',
+    asin: 'B016EBJXE2',
     title: 'Colt Express - ¡Planea tu Asalto Hasta el Final!',
     description:
       'Ludonaute / Asmodee - Colt Express es un juego de mesa familiar ambientado en el Viejo Oeste donde los jugadores son bandidos que asaltan un tren. Planea tu asalto hasta el final, roba el botín y escapa del Marshall. El juego destaca por su tren 3D que se monta sobre la mesa, creando una experiencia visual impresionante. Los jugadores programan sus acciones con cartas, pero el caos del asalto hace que las cosas no siempre salgan según lo planeado. Incluye 6 vagones de tren, 1 locomotora, 10 elementos de terreno, 26 fichas de botín, 17 cartas de ronda, 1 peón de Marshall, cartas de personaje, acción y bala. Ganador del Spiel des Jahres 2015. De 2 a 6 jugadores, 35 minutos por partida, a partir de 10 años.',
@@ -1306,7 +1306,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Planet',
-    asin: 'B07DFKQ3FP',
+    asin: 'B07K16G8HZ',
     title: 'Planet - Juego de Mesa con Componentes Magnéticos 3D',
     description:
       'Blue Orange Games - Planet es un juego de mesa multilenguaje (incluye español) con componentes magnéticos 3D que te permite crear tu propio mundo. Posiciona estratégicamente las fichas magnéticas sobre tu planeta en miniatura y forma combinaciones propicias para crear diferentes tipos de ecosistemas. Haz que los animales pueblen tu mundo según los hábitats que hayas creado. El objetivo es conseguir tener el planeta más poblado. Cada planeta 3D es una pieza magnética única donde vas añadiendo losetas de terreno que modifican tu ecosistema. Un juego visualmente impresionante que combina estrategia y construcción de mundos. De 2 a 4 jugadores, 30-45 minutos por partida, a partir de 8 años.',
@@ -1328,7 +1328,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Tokaido Duo',
-    asin: 'B07W3VQN4Y',
+    asin: 'B0CLLQ5L81',
     title: 'Tokaido Duo - Juego de Mesa para 2 Jugadores',
     description:
       'Funforge - Tokaido Duo es la versión para dos jugadores del exitoso juego Tokaido. Ambientado en Shikoku, la más pequeña de las cuatro islas principales de Japón pero de las que más actividad tiene. Los peregrinos recorren el lugar y rinden pleitesía ante sus templos mientras contemplan los hermosos jardines. Los mercaderes cargan con sus baratijas en busca de beneficios sin igual. Los artistas se deleitan con cada paisaje y convierten cada encuentro en una experiencia de aprendizaje. Un juego de viaje tranquilo y contemplativo por Japón donde cada decisión cuenta. Disfruta de esta adaptación especialmente diseñada para dos jugadores. 2 jugadores, 30 minutos por partida, a partir de 8 años.',
@@ -1350,7 +1350,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Jaipur',
-    asin: 'B002DHQZUG',
+    asin: 'B07ZDHR24C',
     title: 'Jaipur - Juego de Cartas de Estrategia y Comercio para 2 Jugadores',
     description:
       'Asmodee / Space Cowboys - Jaipur es un juego táctico simple y rápido para 2 jugadores. Creado por Sebastian Pauchon, ha recibido varios premios y se ha convertido en todo un clásico de los juegos de mesa. Esta edición actualizada presenta hermosas ilustraciones de Vincent Dutrait manteniendo las mismas dinámicas que lo hacen tan grande. Ambientado en la ciudad de Jaipur en India, los jugadores compiten por ser el comerciante oficial del Maharajá. Un juego fácil de aprender que ofrece mucha profundidad y estrategia donde debes gestionar tu mano de cartas para conseguir las mejores combinaciones de bienes. Incluye 55 cartas, 60 fichas y 1 reglamento. De la colección de 2 jugadores de Space Cowboys. 2 jugadores, 30 minutos por partida, a partir de 10 años.',
@@ -1372,7 +1372,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: '7 Wonders Duel',
-    asin: 'B014DMSTXK',
+    asin: 'B01GTU9A2I',
     title: '7 Wonders Duel - Juego de Civilizaciones para 2 Jugadores',
     description:
       'Asmodee - 7 Wonders Duel es un juego de estrategia ganador de varios premios, diseñado específicamente para dos jugadores. Sumérgete en un mundo de intensa estrategia construyendo tu civilización, seleccionando cuidadosamente las cartas y desarrollando tu tablero de juego. Cada elección tiene consecuencias, creando una experiencia estratégica y envolvente. Ofrece gran variedad de opciones tácticas: puedes optar por la vía militar, científica, comercial o cultural. Los jugadores tienen varias formas de construir su civilización y alcanzar la victoria. Partidas rápidas y dinámicas de 30 minutos, ideales para jugadores ocasionales y aficionados. Material de alta calidad con diseño artístico atractivo. Incluye tablero, cartas de 3 eras, cartas de gremios y maravillas, fichas militares y de progreso, medidor de conflicto, monedas y reglamento. 2 jugadores, 30 minutos por partida, a partir de 10 años.',
@@ -1394,7 +1394,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Hive',
-    asin: 'B0014KJW0Q',
+    asin: 'B0FW2Q3WDJ',
     title:
       'Hive Pocket - Juego de Mesa de Estrategia Abstracta para 2 Jugadores',
     description:
@@ -1422,7 +1422,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
 
   {
     gameName: 'Virus!',
-    asin: 'B01N7RWDE6',
+    asin: '8460659666',
     title: 'Virus! - El Juego de Cartas Más Contagioso',
     description:
       'Virus! es un juego de cartas rápido y divertido donde tendrás que competir por ser el primero en conseguir un cuerpo sano. Roba órganos, infecta a tus rivales y protege tu cuerpo de los virus. Adictivo, divertido y fácil de llevar. Un juego fácil de aprender y muy adictivo para toda la familia. De 2 a 6 jugadores, a partir de 8 años.',
@@ -1444,7 +1444,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Dobble',
-    asin: 'B0031QBHMA',
+    asin: 'B008EK6XEK',
     title: 'Dobble Clásico - Juego de Cartas de Acción y Reflejos',
     description:
       'Dobble es un juego con más de 50 símbolos y 55 cartas, con uno, y solamente un símbolo idéntico entre cada carta. ¿Serás capaz de descubrirlo? Es un juego adictivo y estimulante que permite trabajar la atención (selectiva, mantenida), los reflejos, control de impulsividad, asociación de semejanzas visuales y vocabulario. Perfecto para jugar en familia o con amigos. Contiene varios mini-juegos, cada cual más divertido e hilarante, aunque el objetivo siempre es el mismo: ser el más rápido, ya que todos los jugadores juegan a la vez. Cartas coloridas, reglas claras y partidas rápidas. Juego totalmente recomendable para tener en casa o para regalar. De 2 a 8 jugadores, a partir de 6 años.',
@@ -1466,7 +1466,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Fantasma Blitz',
-    asin: 'B004D7XY14',
+    asin: 'B007XDQIOO',
     title: 'Fantasma Blitz - Juego de Mesa de Reflejos y Rapidez Mental',
     description:
       'Juego divertido de reflejos y rapidez mental, para mentes muy despiertas. Un fantasma aparece en cada carta junto con varios objetos. Debes ser el más rápido en agarrar el objeto correcto de la mesa. Entrena tu velocidad de reacción y observación. Desarrolla características psicopedagógicas como la inteligencia y la sociabilidad. Perfecto para toda la familia. Partidas de 20-30 minutos. De 2 a 8 jugadores, a partir de 8 años.',
@@ -1510,7 +1510,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'UNO',
-    asin: 'W2087',
+    asin: 'B005I5M2F8',
     title: 'UNO Original - Juego de Cartas Familiar Clásico',
     description:
       'Mattel Games - UNO Original es el clásico juego de cartas de emparejar colores y números que ha entretenido a generaciones. Baraja multicolor de 112 cartas con reglas sencillas y divertidas. Los jugadores se turnan para jugar una carta que coincida en color o número con la última carta de la pila de descarte. Las cartas especiales y los comodines le dan más diversión al juego, incluyendo la carta Intercambio de manos para cambiar todas tus cartas por las de otro jugador. Incluso puedes escribir tus propias reglas de juego con las cartas personalizables. ¡Y no olvides gritar "UNO" cuando te quede una sola carta en la mano! Perfecto para toda la familia, tanto niños como adultos. De 2 a 10 jugadores, a partir de 7 años.',
@@ -1532,7 +1532,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Jungle Speed',
-    asin: 'B0002HY4DW',
+    asin: 'B08DRRS4VN',
     title: 'Jungle Speed - Juego de Cartas Divertido para Amigos y Familia',
     description:
       'Zygomatic - Jungle Speed es un top ventas ahora con empaquetado 100% ecológico, sin plásticos y la etiqueta FSC. Fue inventado hace alrededor de 3000 años en la Spidopotamia subtropical por los hombres de la tribu Abulú. El objetivo del juego es conseguir deshacerte lo más rápido posible de todas tus cartas. El primer jugador que lo consiga será nombrado jefe Abulú. Se reparten las 70 cartas lo más equitativamente posible, boca abajo, entre todos los jugadores y se coloca el Tótem de madera en el centro. Cuando 2 jugadores tengan dos cartas con símbolos idénticos (el color no importa), tendrá lugar un duelo, que ganará el que consiga atrapar el Tótem. Un juego frenético de reflejos, velocidad y observación que garantiza diversión y risas. Incluye bolsa de transporte para llevarlo a cualquier sitio. De 2 a 10 jugadores, a partir de 7 años, 10 minutos por partida.',
@@ -1554,7 +1554,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Story Cubes',
-    asin: 'B003NFJMBM',
+    asin: 'B0FMRVJ8G7',
     title: "Rory's Story Cubes - Cubos para Contar Historias",
     description:
       "Rory's Story Cubes es una herramienta de narración portátil y versátil con 9 dados que presentan 54 imágenes icónicas bellamente ilustradas. Mejora las habilidades lingüísticas, la creatividad y la interacción social. Perfecto para la escuela, viajes, campamentos o momentos de unión familiar. No hay reglas especiales: simplemente lanza los 9 dados y conecta todos los elementos para crear una historia única e imaginativa cada vez. Fácil de llevar en bolsillo o mochila, deja que tu imaginación lleve la delantera donde sea que estés. Ofrece oportunidades ilimitadas para contar historias sin repetición. Despierta tu creatividad y embárcate en aventuras emocionantes cada vez que juegas. Ideal para adultos y niños. De 1 a 12+ jugadores, 10-20 minutos por partida, a partir de 5 años.",
@@ -1576,7 +1576,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Primer Frutal',
-    asin: 'B001P3Z7EE',
+    asin: 'B00D6JM5EQ',
     title: 'HABA - Mi Primer Frutal - Juego Infantil Cooperativo',
     description:
       'HABA - Mi Primer Frutal es un juego infantil de mesa cooperativo de la colección Mis Primeros Juegos, para niños y niñas a partir de 2 años. El cuervo Teo vuelve a merodear por los árboles frutales intentando coger la fruta. Para evitarlo, los jugadores deben conseguir recolectar todas las manzanas, peras y ciruelas antes de que Teo llegue al final del camino. Incluye 16 piezas grandes de frutas, una figura de cuervo y un dado hechos con madera de haya procedente de bosques de gestión sostenible, con acabado de pintura al agua no tóxica. Made in Germany. Adaptación a edades más tempranas del clásico juego de HABA El Frutal, con material de alta calidad y acabados de tacto muy agradable. La introducción perfecta a los juegos con reglas a una edad muy temprana, desarrollando el lenguaje, el conteo y el reconocimiento de colores y formas. De 1 a 4 jugadores, 10-15 minutos por partida, a partir de 2 años.',
@@ -1621,7 +1621,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Rhino Hero',
-    asin: 'B005ISL38G',
+    asin: 'B01MYCC05O',
     title: 'HABA Rhino Hero - Juego Infantil de Mesa de Habilidad',
     description:
       'HABA - Rhino Hero es un juego infantil de mesa de habilidad para superhéroes y superheroínas a partir de 5 años. Rhino Hero vuelve a la acción para escalar el rascacielos tridimensional de cartas más alto que se pueda crear. Cada nuevo piso será un reto tambaleante a superar. Incluye una estupenda figura de Rhino Hero en madera de haya procedente de bosques de gestión sostenible, con acabado de pintura al agua no tóxica. Made in Germany. Diversión en familia y amigos con este juego que une a generaciones en torno a la mesa. Pon a prueba tu maña y pulso en este juego de reglas sencillas que desafía la gravedad. Incluye 31 tejados (cartas de acción), 28 paredes, 1 cimiento (carta de inicio), 1 Rhino Hero e instrucciones. De 2 a 5 jugadores, 10-15 minutos por partida, a partir de 5 años.',
@@ -1643,7 +1643,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Dragomino',
-    asin: 'B08N5VJ1X6',
+    asin: 'B08BZFF5TX',
     title: 'Dragomino - Kinderspiel des Jahres 2021 (Kingdomino para Niños)',
     description:
       'Blue Orange Games - Dragomino es un juego de Bruno Cathala con Marie y Wilfried Fort, versión infantil del exitoso Kingdomino. Explora una isla misteriosa y descubre huevos de dragón mientras colocas losetas de dominó. Un juego de colocación de losetas simplificado y adaptado para los más pequeños. Los jugadores exploran islas y buscan huevos de dragón bebé. Cada loseta de dominó muestra dos paisajes diferentes, y al colocarlas los niños intentan reunir conjuntos del mismo tipo de terreno para encontrar dragones. Ganador del premio Kinderspiel des Jahres 2021 (Mejor Juego Infantil del Año). Edición para niños con reglas sencillas y componentes atractivos. De 2 a 4 jugadores, 15-20 minutos por partida, a partir de 5 años.',
@@ -1665,7 +1665,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Pillado',
-    asin: 'B09V3HRV4S',
+    asin: 'B07Q4X195G',
     title: 'Pillado - Juego de Mesa Cooperativo (Outfoxed en Español)',
     description:
       'Ludilo - Pillado es un juego de mesa cooperativo para niños 5 años o más, donde se debe colaborar para descubrir el sospechoso que se llevó la tarta. Un zorro ha robado un pastel y los jugadores deben trabajar juntos siguiendo las pistas para descubrir quién fue antes de que escape. Juego educativo que estimula habilidades como la lógica, la cooperación, la solución de problemas y la planificación. Perfecto para jugar en familia y fomentar el trabajo en equipo. Las partidas duran aproximadamente 20 minutos, ideal para niños dado que no son muy largas. Incluye 332 cartas, 12 pistas, 4 fichas, 3 dados, 1 figura de zorro, 1 decodificador de pistas, tablero y reglas. Un juego cooperativo de deducción perfecto para niños. De 2 a 4 jugadores, 20 minutos por partida, a partir de 5 años.',
@@ -1709,7 +1709,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Qwirkle',
-    asin: 'B09FKWR9YP',
+    asin: 'B00WG343EI',
     title: 'Qwirkle - Juego de Mesa de Estrategia y Táctica',
     description:
       'Ludilo - Qwirkle es un juego de mesa de táctica que consiste en conectar colores y formas. Planifica bien los movimientos y la estrategia. Puntúa creando líneas de fichas del mismo color o forma sin repetirlas. ¡Crea una línea de seis y puntúa un Qwirkle! Perfecto tanto para niños como para adultos. Desarrolla varias habilidades como la visión espacial, estrategia y toma de decisiones. Hay que pensar bien la táctica para conectar los colores y las formas y sumar más puntos que tus adversarios. Un juego abstracto premiado con pensamiento lógico. Fácil de aprender pero con estrategia profunda. Incluye 108 fichas de madera, bolsa de tela y reglas de juego. De 2 a 4 jugadores, 30 minutos por partida, a partir de 6 años.',
@@ -1731,7 +1731,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Labyrinth',
-    asin: 'B0CT3GBKH7',
+    asin: 'B01HRGX0N8',
     title: 'Ravensburger Laberinto Mágico - Glow in the Dark',
     description:
       'Ravensburger - El Laberinto Mágico es uno de los juegos de mesa familiares más emblemáticos. Navega por el laberinto encantado para alcanzar tus objetivos secretos antes que los demás jugadores. Versión que brilla en la oscuridad con dos modos de juego: "Día" y "Noche", con piezas que brillan en la oscuridad. Una experiencia única llena de fantasía. Desliza las piezas del laberinto para crear caminos y alcanzar los tesoros. Juego de estrategia y memoria donde los caminos cambian en cada turno, poniendo a prueba tu lógica y orientación. Un clásico de estrategia y planificación para toda la familia. Simple de entender pero lleno de decisiones. Combina aventura y emoción, perfecto para tardes de juegos familiares o partidas entre amigos. Forma parte del universo Laberinto con versiones temáticas como Super Mario, Harry Potter. De 2 a 4 jugadores, 20-30 minutos por partida, a partir de 7 años.',
@@ -1753,7 +1753,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'Survive The Island',
-    asin: 'B0DDMZ5GJT',
+    asin: 'B0DDY112WF',
     title: 'Survive The Island - Juego de Mesa Familiar de Supervivencia',
     description:
       'Asmodee Zygomatic - Survive The Island es un juego familiar de tipo battle royale ligero. Los jugadores intentan escapar de una isla que está hundiéndose, mientras evitan criaturas y buscan tesoros. Perfecto para introducirse en los juegos de mesa modernos. Dirige a 10 supervivientes en su huida de una isla en erupción. Recolecta tesoros y evita monstruos marinos y terrestres. Llega a tierra firme antes de que los volcanes hagan erupción y afronta la traición de otros jugadores. Incluye 1 tablero, 40 fichas de terreno, 75 fichas de madera (50 supervivientes, 13 criaturas, 12 balsas), 5 ayudas de juego y 1 dado de criatura. Con un juego inmersivo lleno de peligros y suspense, ofrece una experiencia de traiciones y trucos sucios que mantendrá a los jugadores en vilo hasta el final. De 2 a 5 jugadores, a partir de 8 años, 45 minutos por partida.',
@@ -1775,7 +1775,7 @@ export const PRODUCTS_DATABASE: ProductData[] = [
   },
   {
     gameName: 'La Isla Prohibida',
-    asin: 'B003I630CG',
+    asin: 'B007XDQX1C',
     title: 'La Isla Prohibida - Juego de Mesa Cooperativo',
     description:
       'Devir - La Isla Prohibida es un juego cooperativo familiar donde entraréis en la piel de 4 aventureros que deben recuperar los tesoros de una isla. Premio Juego del Año 2011. Los jugadores deben trabajar juntos para recuperar cuatro tesoros sagrados antes de que la isla se hunda bajo las olas. Cada jugador asume el rol de un aventurero con habilidades únicas. Temática de aventura cooperativa donde la comunicación y la estrategia en equipo son esenciales para ganar. Un juego cooperativo de mesa perfecto para familias. De 2 a 4 jugadores, a partir de 10 años, duración aproximada de 30 minutos por partida.',

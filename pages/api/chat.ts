@@ -19,6 +19,27 @@ import {
 import { ENV_CONFIG } from '@lib/env.config';
 import { getSupabaseAdminClient } from '@server/_shared/infrastructure/supabase-client';
 import { ChatDataService } from '@server/chat-data/application/chat-data-service';
+import { waitUntil } from '@vercel/functions';
+
+/**
+ * Guarda en Supabase sin hacer esperar al usuario.
+ *
+ * Cada turno hacía hasta 7 escrituras seguidas (sesión, contador, mensajes,
+ * preferencias, recomendaciones) ANTES de contestar, y ninguna cambia la
+ * respuesta. En producción eso eran ~2 s por turno. waitUntil deja que la
+ * función conteste ya y siga viva hasta que terminen. Pages Router no admite
+ * after() de Next, por eso se usa la primitiva de Vercel directamente.
+ */
+function guardarEnSegundoPlano(
+  descripcion: string,
+  tarea: () => Promise<unknown>
+): void {
+  waitUntil(
+    tarea().catch((error) => {
+      console.error(`Error guardando ${descripcion}:`, error);
+    })
+  );
+}
 import { enforceRateLimit } from '@lib/rate-limit';
 
 // El cuerpo de una conversación son unos pocos KB. Un tope explícito evita que
@@ -889,13 +910,20 @@ export default async function handler(
 
     // Initialize chat data service if session_id is provided
     let chatDataService: ChatDataService | null = null;
+    // Las escrituras del turno esperan a que exista la sesión, pero el usuario no.
+    let sesionLista: Promise<unknown> = Promise.resolve();
     if (session_id) {
       try {
         const supabaseAdmin = getSupabaseAdminClient();
-        chatDataService = new ChatDataService(supabaseAdmin);
+        const servicio = new ChatDataService(supabaseAdmin);
+        chatDataService = servicio;
 
-        // Create or update session
-        await chatDataService.sessions.createOrUpdateSession(session_id, context || null);
+        sesionLista = servicio.sessions
+          .createOrUpdateSession(session_id, context || null)
+          .catch((error) => {
+            console.error('Error creating/updating chat session:', error);
+          });
+        waitUntil(sesionLista);
       } catch (error) {
         console.error('Error initializing chat data service:', error);
         // Continue without saving data if there's an error
@@ -1985,36 +2013,38 @@ Sé breve (máximo 2 frases) y amigable.`;
 
         // Save messages and recommendations (when recommendations are confirmed)
         if (session_id && chatDataService) {
-          try {
+          const datos = chatDataService;
+          guardarEnSegundoPlano('final chat data', async () => {
+            await sesionLista;
             const lastUserMessage = userMessages[userMessages.length - 1];
 
             // Get current message count from session (more efficient than COUNT query)
-            const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+            const nextOrder = await datos.sessions.getMessageCount(session_id);
 
             if (lastUserMessage) {
               // Save user message with correct order
-              await chatDataService.messages.saveMessage({
+              await datos.messages.saveMessage({
                 session_id,
                 role: 'user',
                 content: lastUserMessage.content,
                 question_type: lastUserMessage.questionType || null,
                 message_order: nextOrder,
               });
-              await chatDataService.sessions.incrementMessageCount(session_id);
+              await datos.sessions.incrementMessageCount(session_id);
             }
 
             // Assistant message comes right after the user message
-            await chatDataService.messages.saveMessage({
+            await datos.messages.saveMessage({
               session_id,
               role: 'assistant',
               content: confirmationMessage,
               question_type: null,
               message_order: nextOrder + 1,
             });
-            await chatDataService.sessions.incrementMessageCount(session_id);
+            await datos.sessions.incrementMessageCount(session_id);
 
             // Save preferences
-            await chatDataService.preferences.savePreferences({
+            await datos.preferences.savePreferences({
               session_id,
               recipient: preferences.recipient,
               child_age: preferences.childAge,
@@ -2029,16 +2059,14 @@ Sé breve (máximo 2 frases) y amigable.`;
             });
 
             // Save recommendations
-            await chatDataService.recommendations.saveRecommendations({
+            await datos.recommendations.saveRecommendations({
               session_id,
               game_names: games,
               products: productsForResponse,
             });
 
-            await chatDataService.sessions.markSessionCompleted(session_id);
-          } catch (error) {
-            console.error('Error saving final chat data:', error);
-          }
+            await datos.sessions.markSessionCompleted(session_id);
+          });
         }
 
         return res.status(200).json({
@@ -2166,36 +2194,36 @@ Preferencias del usuario (para contexto):
 
       // Save messages to database (general question response)
       if (session_id && chatDataService) {
-        try {
+        const datos = chatDataService;
+        guardarEnSegundoPlano('messages to database', async () => {
+          await sesionLista;
           const lastUserMessage = userMessages[userMessages.length - 1];
 
           // Get current message count from session (more efficient than COUNT query)
-          const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+          const nextOrder = await datos.sessions.getMessageCount(session_id);
 
           if (lastUserMessage) {
             // Save user message with correct order
-            await chatDataService.messages.saveMessage({
+            await datos.messages.saveMessage({
               session_id,
               role: 'user',
               content: lastUserMessage.content,
               question_type: lastUserMessage.questionType || null,
               message_order: nextOrder,
             });
-            await chatDataService.sessions.incrementMessageCount(session_id);
+            await datos.sessions.incrementMessageCount(session_id);
           }
 
           // Assistant message comes right after the user message
-          await chatDataService.messages.saveMessage({
+          await datos.messages.saveMessage({
             session_id,
             role: 'assistant',
             content: response.content,
             question_type: null,
             message_order: nextOrder + 1,
           });
-          await chatDataService.sessions.incrementMessageCount(session_id);
-        } catch (error) {
-          console.error('Error saving messages to database:', error);
-        }
+          await datos.sessions.incrementMessageCount(session_id);
+        });
       }
 
       return res.status(200).json({
@@ -2630,9 +2658,11 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
 
       // Save preferences and recommendations to database
       if (session_id && chatDataService) {
-        try {
+        const datos = chatDataService;
+        guardarEnSegundoPlano('final chat data', async () => {
+          await sesionLista;
           // Save preferences
-          await chatDataService.preferences.savePreferences({
+          await datos.preferences.savePreferences({
             session_id,
             recipient: preferences.recipient,
             child_age: preferences.childAge,
@@ -2647,18 +2677,15 @@ Responde SOLO con un array JSON válido de nombres de juegos en español, sin te
           });
 
           // Save recommendations
-          await chatDataService.recommendations.saveRecommendations({
+          await datos.recommendations.saveRecommendations({
             session_id,
             game_names: games,
             products: productsForResponse,
           });
 
           // Mark session as completed
-          await chatDataService.sessions.markSessionCompleted(session_id);
-        } catch (error) {
-          console.error('Error saving final chat data:', error);
-          // Continue even if saving fails
-        }
+          await datos.sessions.markSessionCompleted(session_id);
+        });
       }
 
       return res.status(200).json({
@@ -2849,39 +2876,38 @@ ${conversationContext}`;
         }
     }
 
-    // Save messages to database in real-time (before returning response)
+    // Guardar los mensajes del turno (en segundo plano: no retrasa la respuesta)
     if (session_id && chatDataService) {
-      try {
+      const datos = chatDataService;
+      guardarEnSegundoPlano('messages to database', async () => {
+        await sesionLista;
         // Get current message count from session (more efficient than COUNT query)
-        const nextOrder = await chatDataService.sessions.getMessageCount(session_id);
+        const nextOrder = await datos.sessions.getMessageCount(session_id);
         const lastUserMessage = userMessages[userMessages.length - 1];
 
         // Save last user message if it exists (it's the new one just sent)
         if (lastUserMessage) {
           // Save user message with correct order
-          await chatDataService.messages.saveMessage({
+          await datos.messages.saveMessage({
             session_id,
             role: 'user',
             content: lastUserMessage.content,
             question_type: lastUserMessage.questionType || null,
             message_order: nextOrder,
           });
-          await chatDataService.sessions.incrementMessageCount(session_id);
+          await datos.sessions.incrementMessageCount(session_id);
         }
 
         // Assistant message comes right after the user message
-        await chatDataService.messages.saveMessage({
+        await datos.messages.saveMessage({
           session_id,
           role: 'assistant',
           content: finalMessage,
           question_type: nextQuestionType || null,
           message_order: nextOrder + 1,
         });
-        await chatDataService.sessions.incrementMessageCount(session_id);
-      } catch (error) {
-        console.error('Error saving messages to database:', error);
-        // Continue even if saving fails
-      }
+        await datos.sessions.incrementMessageCount(session_id);
+      });
     }
 
     return res.status(200).json({
