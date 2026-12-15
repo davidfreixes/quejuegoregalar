@@ -10,6 +10,7 @@
     "lint": "eslint",
     "check:filters": "tsx scripts/check-chat-filters.ts",
     "check:catalog": "tsx scripts/check-catalog.ts",
+    "check:links": "tsx scripts/check-catalog.ts --online",
     "db:types": "npx supabase gen types typescript --project-id \"lbesqmqviefxmghwbylb\" --schema public > lib/db/types.ts"
   },
   "dependencies": {
@@ -18,6 +19,7 @@
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.112.3",
     "@tanstack/react-query": "^5.90.5",
+    "@vercel/functions": "^4.0.1",
     "axios": "^1.16.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -73,13 +73,80 @@ for (const fila of sinAsin) {
   );
 }
 
-console.log(
-  `\n${catalogo.length} productos, ${porJuego.size} juegos, ${porAsin.size} ASIN distintos.`
-);
-
-if (fallos > 0) {
-  console.error(`\n${fallos} problema(s) en el catálogo.`);
-  process.exit(1);
+// 4. Un ASIN de Amazon son 10 caracteres alfanuméricos (o un ISBN-10). Lo que
+//    no tiene esa forma es un código de editorial o un dato inventado.
+const FORMATO_ASIN = /^[A-Z0-9]{10}$/;
+for (const fila of catalogo) {
+  if (fila.asin && !FORMATO_ASIN.test(fila.asin)) {
+    fallos++;
+    console.error(
+      `✗ ASIN con formato inválido: "${fila.gameName ?? fila.title}" tiene "${fila.asin}"`
+    );
+  }
 }
 
-console.log('Catálogo correcto.');
+/**
+ * 5. (--online) El ASIN tiene que ser el del producto al que lleva el enlace.
+ *
+ * En dic. 2026, 73 de 80 ASIN no coincidían con su propio enlace de afiliado:
+ * los enlaces iban bien, pero el campo asin era de otro producto. Esta
+ * comprobación sigue cada enlace acortado (amzn.to) y lee el ASIN de la URL
+ * final de Amazon. Va aparte porque necesita red.
+ */
+async function comprobarEnlaces() {
+  const filas = PRODUCTS_DATABASE as unknown as (Fila & { amazonUrl?: string })[];
+  const asinDelEnlace = new Map<string, string[]>();
+
+  for (const fila of filas) {
+    if (!fila.amazonUrl) continue;
+    const nombre = fila.gameName ?? fila.title ?? '?';
+    let destino = '';
+    try {
+      const res = await fetch(fila.amazonUrl, { method: 'HEAD', redirect: 'manual' });
+      destino = res.headers.get('location') ?? fila.amazonUrl;
+    } catch {
+      fallos++;
+      console.error(`✗ enlace sin respuesta: "${nombre}" (${fila.amazonUrl})`);
+      continue;
+    }
+    const real = destino.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/)?.[1];
+    if (!real) {
+      fallos++;
+      console.error(`✗ el enlace de "${nombre}" no lleva a una ficha de producto`);
+      continue;
+    }
+    asinDelEnlace.set(real, [...(asinDelEnlace.get(real) ?? []), nombre]);
+    if (real !== fila.asin) {
+      fallos++;
+      console.error(
+        `✗ "${nombre}": el ASIN es ${fila.asin} pero su enlace lleva a ${real}`
+      );
+    }
+  }
+
+  for (const [asin, juegos] of asinDelEnlace) {
+    if (juegos.length > 1) {
+      fallos++;
+      console.error(
+        `✗ el mismo producto de Amazon (${asin}) enlazado desde: ${juegos.join(' | ')}`
+      );
+    }
+  }
+}
+
+async function main() {
+  if (process.argv.includes('--online')) await comprobarEnlaces();
+
+  console.log(
+    `\n${catalogo.length} productos, ${porJuego.size} juegos, ${porAsin.size} ASIN distintos.`
+  );
+
+  if (fallos > 0) {
+    console.error(`\n${fallos} problema(s) en el catálogo.`);
+    process.exit(1);
+  }
+
+  console.log('Catálogo correcto.');
+}
+
+main();
